@@ -118,6 +118,7 @@ body.edition-site {
 .edition-chapter .portfolio-project-feature-detail dd { font-size:12px; line-height:1.7; color:var(--ed-copy); }
 .edition-chapter .portfolio-project-cover { border-radius:4px; background:transparent; }
 .edition-chapter .portfolio-project-item--featured .portfolio-project-cover { aspect-ratio:1.72; }
+.edition-chapter [data-project-id="varco3d"] .portfolio-project-cover img { transform:none; }
 .edition-site .edition-chapter :is(.portfolio-project-cover,.portfolio-blog-preview-cover) img { filter:none; }
 /* Treat intact paper figures as compact editorial plates. A mild, reversible
    luminance reduction includes their container so letterboxing stays coherent. */

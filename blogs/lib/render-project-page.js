@@ -53,13 +53,33 @@ function renderMathRuntime(contentHtml) {
   <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>`;
 }
 
+function renderTurntable({ models, columns, rows }) {
+    const first = models[0];
+    return `<figure class="case-visual turntable" aria-label="Generated meshes without textures">
+        <div class="turntable-frame" data-columns="${escapeHtml(columns)}" data-rows="${escapeHtml(rows)}">
+            <div class="turntable-view">
+                <img class="turntable-still" src="${escapeHtml(first.path)}/00.webp" alt="${escapeHtml(first.alt)}" width="1440" height="1080" fetchpriority="high">
+            </div>
+        </div>
+        <div class="turntable-controls" hidden>
+            <div class="turntable-models" role="group" aria-label="Choose a model">
+                ${models.map((model, i) => `<button type="button" aria-pressed="${i === 0}" aria-label="${escapeHtml(model.name)}" data-path="${escapeHtml(model.path)}" data-alt="${escapeHtml(model.alt)}">
+                    <img src="${escapeHtml(model.path)}/thumb.webp" width="176" height="132" alt="">
+                </button>`).join('\n                ')}
+            </div>
+            <span class="turntable-hint">Drag to rotate</span>
+            <button class="turntable-zoom" type="button" aria-label="2× magnification" aria-pressed="false">2×</button>
+        </div>
+    </figure>`;
+}
+
 function renderProjectPage({ project, contentHtml, projectNav = null, canonicalUrl, socialImage }) {
     const title = project.title || 'Project';
     const heroTitle = project.heroTitle || title;
     const colon = heroTitle.indexOf(':');
     const heroHtml = colon >= 0 ? `<span>${escapeHtml(heroTitle.slice(0,colon+1))}</span>${escapeHtml(heroTitle.slice(colon+1).trim())}` : escapeHtml(heroTitle);
     const fragment = JSDOM.fragment(contentHtml);
-    const entries = [['overview','Overview']];
+    const entries = [['overview',project.overviewHeading || 'Overview']];
     const usedIds = new Set(['overview','contributions']);
     if (project.contributions?.length) entries.push(['contributions','Core contributions']);
     fragment.querySelectorAll('h2').forEach((heading) => {
@@ -73,12 +93,18 @@ function renderProjectPage({ project, contentHtml, projectNav = null, canonicalU
     const template = fragment.ownerDocument.createElement('template');
     template.content.append(fragment);
     const article = template.innerHTML;
+    const overview = (project.overview || []).map(value => `<p>${renderInlineStrong(value)}</p>`);
+    const hasTurntable = project.turntable?.models?.length > 0;
+    if (hasTurntable) overview.splice(1, 0, renderTurntable(project.turntable));
     const media = project.overviewMedia;
-    const mediaHtml = media?.src ? `<figure class="case-visual project-overview-media">
+    const caption = media?.caption || media?.captionUrl
+        ? `<figcaption>${escapeHtml(media.caption || '')} ${media.captionUrl ? `<a href="${escapeHtml(media.captionUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(media.captionLinkLabel || 'Source')}</a>` : ''}</figcaption>`
+        : '';
+    const mediaHtml = !hasTurntable && media?.src ? `<figure class="case-visual project-overview-media">
         <video muted loop playsinline preload="none" poster="${escapeHtml(media.poster || '')}" aria-label="${escapeHtml(media.ariaLabel || 'Project showcase')}">
             <source src="${escapeHtml(media.src)}" type="${escapeHtml(media.mimeType || 'video/mp4')}">
         </video>
-        <div class="case-caption"><figcaption>${escapeHtml(media.caption || '')} ${media.captionUrl ? `<a href="${escapeHtml(media.captionUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(media.captionLinkLabel || 'Source')}</a>` : ''}</figcaption><button class="case-media-toggle" type="button">Play</button></div>
+        <div class="case-caption">${caption}<button class="case-media-toggle" type="button">Play</button></div>
     </figure>` : '';
     const pager = projectNav?.previous && projectNav?.next ? `<nav class="edition-next project-page-nav" aria-label="Previous and next projects">
         <a class="project-page-nav-prev" href="../${escapeHtml(projectNav.previous.slug)}/" rel="prev"><span>← Previous project</span><strong>${escapeHtml(projectNav.previous.label)}</strong></a>
@@ -115,14 +141,16 @@ ${renderMathRuntime(contentHtml)}
 ${renderSiteHeader()}
     <main id="main" class="portfolio-details"><div class="case-shell">
         <header class="case-opening project-hero-header">
-            <a class="case-breadcrumb" href="/#portfolio"><span aria-hidden="true">←</span> Projects</a>
-            <p class="case-kicker">01 / PROJECT CASE STUDY</p>
+            <div class="case-trail">
+                <a class="case-breadcrumb" href="/#portfolio"><span aria-hidden="true">←</span> Projects</a>
+                <p class="case-kicker">PROJECT CASE STUDY</p>
+            </div>
             <h1>${heroHtml}</h1>
             <p class="case-byline">${(project.subtitles || []).map(value => `<span>${escapeHtml(value)}</span>`).join('')}</p>
         </header>
         <div class="case-layout">
-            <section class="case-overview project-overview" aria-labelledby="overview"><h2 id="overview">Project Overview</h2>
-                ${(project.overview || []).map(value => `<p>${escapeHtml(value)}</p>`).join('')}
+            <section class="case-overview project-overview" aria-labelledby="overview"><h2 id="overview">${escapeHtml(project.overviewHeading || 'Project Overview')}</h2>
+                ${overview.join('')}
             </section>
             <aside class="case-meta" aria-label="Project details">
                 <div class="portfolio-info"><h2>Project Details</h2><ul>${(project.details || []).map(renderProjectDetailItem).join('')}</ul></div>

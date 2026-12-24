@@ -569,17 +569,13 @@ or additional accent color. Below `768px`, stack projects media-first; signal
 the flagship with its larger title, fuller editorial brief, and closing space
 rather than a different surface.
 
-The VARCO 3D flagship cover uses a deterministic asymmetric mosaic of public
-Explore thumbnails rather than a synthetic hero render. Mix several asset
-categories at unequal panel sizes, preserving breathing room around compact
-objects while allowing the primary panels to carry a fuller crop. The center
-gutter divides material states without cutting an object: the left half begins
-textured and the right half begins as untextured geometry. On fine-pointer hover
-or keyboard focus, crossfade once to a matching image with those states reversed;
-touch layouts retain the initial mixed still. Do not autoplay or loop this
-transition, and remove its duration under reduced-motion preferences. Keep both
-images free of labels, interface chrome, and decorative effects so the asset
-variety and material-state change own the contrast.
+The VARCO 3D flagship cover centers the Bronze Red Dragon Bust from 3.0
+Preview on Explore. Keep the entire silhouette visible from horns to base.
+Show bare geometry on the left and the textured eye and muzzle on the right.
+On fine-pointer hover or keyboard focus, swap the two halves in a single
+crossfade with no shift in position or scale. Touch layouts retain the initial
+view. Remove the transition duration under reduced motion. Keep both states
+free of labels and interface chrome.
 
 The CaPa index cover is a purpose-built `3:1` editorial extraction of the
 official pipeline artwork, not the complete paper figure or a second asset
@@ -976,9 +972,10 @@ The common project template follows the approved VARCO3D reference and extends t
 header, navigation, typography and accent roles to long-form reading. Preserve
 the actual project prose, contributions, metadata and original video pixels.
 Use native document scrolling, a 720 px reading column and a quiet right-hand
-metadata/contents column inside the 1180 px shell. Keep the title at 40 px,
-section headings at 24 px and body at 15 px / 1.75; on phones use 28 px, 22 px
-and 14 px respectively. Metadata remains 10–12 px. Below 800 px, metadata follows
+metadata/contents column inside the 1180 px shell. Place the Projects link and
+case study label on one line, 8 px below the fixed header. Leave 28 px after the byline on desktop and 24 px on compact
+layouts. Keep the title at 40 px, section headings at 24 px and body at 15 px
+with 1.75 line height. On phones use 28 px, 22 px and 14 px respectively. Metadata remains 10–12 px. Below 800 px, metadata follows
 the overview figure in the single-column flow. The faint cover atmosphere is a
 static image under a charcoal veil; do not run another 3D scene behind the text.
 Pause the embedded showcase when offscreen, hidden or explicitly paused, and
@@ -987,6 +984,26 @@ provide a quiet play/pause control, and preserve the optional light surface.
 Previous/next project links use the compact 440 px rail. This layout is scoped to `.case-study` and applies to every generated project.
 Retain authored image sizes within the reading rail, make video/iframe media
 responsive, and contain wide equations and tables in native horizontal scroll.
+
+Place the interactive 4:3 turntable after the first paragraph of the VARCO 3D
+overview. Follow the controls with the paragraph on the 3D representation,
+before project metadata on phones. Show one untextured mesh at a time
+and keep the small model selector, drag hint and
+2× zoom below it. At compact widths, place the hint and zoom below the
+thumbnails. Use a five-column thumbnail grid on phones. Support pointer
+and keyboard rotation, then panning when magnified. Start with a single static image. Load the rotation sheet on
+interaction and request the full-resolution frame when the view settles.
+For each model, use one fixed camera, magnification and vertical rotation
+axis for the entire sweep. Match the 24 positions on the 6 × 4 preview sheet
+to the 24 high-resolution stills, in 15° increments.
+Keep source geometry out of the site.
+
+For VARCO 3D, compare the original and quad remesh under one keyboard-accessible
+divider. Keep the camera, zoom and split consistent across views. Use a hairline
+and two small chevrons with the entire frame as the drag target. Place the
+measured face counts below the image. Keep topology and surface views flat.
+Baked and textured views use the supplied normals and tangent-space normal map.
+Render both sides in all views and keep the studio colors intact in both themes.
 
 ### Cover material and compatibility rules
 

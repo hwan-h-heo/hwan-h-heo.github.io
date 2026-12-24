@@ -49,6 +49,189 @@
         record.sync();
     }));
     reduced.addEventListener('change', () => { if (reduced.matches) records.forEach(record => {record.manualPaused = true; record.sync();}); });
+
+    for (const gallery of document.querySelectorAll('.turntable')) {
+        const frame = gallery.querySelector('.turntable-frame');
+        const view = gallery.querySelector('.turntable-view');
+        const still = gallery.querySelector('.turntable-still');
+        const spin = new Image();
+        const zoom = gallery.querySelector('.turntable-zoom');
+        const hint = gallery.querySelector('.turntable-hint');
+        const models = [...gallery.querySelectorAll('.turntable-models button')];
+        // Scrub through a single small sheet. Fetch the full-resolution view only at rest.
+        const columns = Number(frame.dataset.columns), rows = Number(frame.dataset.rows);
+        const count = columns * rows;
+        spin.className = 'turntable-spin';
+        spin.alt = '';
+        spin.style.width = columns * 100 + '%';
+        spin.style.height = rows * 100 + '%';
+        spin.hidden = true;
+        let model = models[0], angle = 0, zoomed = false, x = 50, y = 50;
+        let drag, settle;
+        const path = () => model.dataset.path + '/' + String(angle).padStart(2, '0') + '.webp';
+
+        function updateLabel() {
+            const action = zoomed ? 'pan' : 'rotate';
+            frame.setAttribute('aria-label', model.getAttribute('aria-label') + ', ' + (angle * 360 / count) +
+                '°. Drag or use arrow keys to ' + action + '. Press Enter to toggle zoom.');
+            hint.textContent = 'Drag to ' + action;
+        }
+
+        function pan(left, top) {
+            x = Math.max(0, Math.min(100, left));
+            y = Math.max(0, Math.min(100, top));
+            view.style.transformOrigin = x + '% ' + y + '%';
+        }
+
+        function setZoom(active, left = 50, top = 50) {
+            zoomed = active;
+            pan(left, top);
+            frame.classList.toggle('is-zoomed', active);
+            zoom.setAttribute('aria-pressed', String(active));
+            updateLabel();
+        }
+
+        function prepareSpin() {
+            if (spin.hasAttribute('src')) return;
+            spin.src = model.dataset.path + '/spin.webp';
+            view.append(spin);
+        }
+
+        function showAngle(next) {
+            angle = ((next % count) + count) % count;
+            spin.style.left = -(angle % columns) * 100 + '%';
+            spin.style.top = -Math.floor(angle / columns) * 100 + '%';
+            spin.hidden = !spin.naturalWidth || (still.getAttribute('src') === path() && still.complete && !!still.naturalWidth);
+            updateLabel();
+        }
+
+        function showStill() {
+            clearTimeout(settle);
+            if (still.getAttribute('src') !== path()) still.src = path();
+            if (still.complete && still.naturalWidth) spin.hidden = true;
+        }
+
+        still.addEventListener('load', () => {
+            if (still.getAttribute('src') === path()) spin.hidden = true;
+        });
+        spin.addEventListener('error', () => {
+            spin.hidden = true;
+            spin.removeAttribute('src');
+        });
+        spin.addEventListener('load', () => {
+            showAngle(angle);
+        });
+        for (const button of models) button.addEventListener('click', () => {
+            if (model !== button) {
+                spin.remove();
+                spin.removeAttribute('src');
+            }
+            model = button;
+            drag = null;
+            angle = 0;
+            for (const option of models) option.setAttribute('aria-pressed', String(option === model));
+            still.alt = model.dataset.alt;
+            spin.hidden = true;
+            setZoom(false);
+            showStill();
+        });
+
+        zoom.addEventListener('click', () => setZoom(!zoomed));
+        frame.addEventListener('pointerdown', event => {
+            if (!event.isPrimary || event.button !== 0) return;
+            clearTimeout(settle);
+            frame.setPointerCapture(event.pointerId);
+            drag = {id:event.pointerId, startX:event.clientX, startY:event.clientY, angle, x, y};
+        });
+        // Keep a completed turn or pan from swallowing the next tap as a
+        // scroll stop. Leave vertical page scrolling and pinch zoom native.
+        frame.addEventListener('touchmove', event => {
+            if (!drag || event.touches.length !== 1 || !event.cancelable) return;
+            const touch = event.touches[0];
+            if (zoomed || Math.abs(touch.clientX - drag.startX) > Math.abs(touch.clientY - drag.startY)) {
+                event.preventDefault();
+            }
+        }, {passive:false});
+        frame.addEventListener('pointermove', event => {
+            if (drag?.id !== event.pointerId) return;
+            const dx = event.clientX - drag.startX, dy = event.clientY - drag.startY;
+            if (!drag.moved && Math.hypot(dx, dy) < 4) return;
+            if (!zoomed && !drag.moved && Math.abs(dy) > Math.abs(dx)) return;
+            drag.moved = true;
+            if (zoomed) pan(drag.x - dx * 100 / frame.clientWidth, drag.y - dy * 100 / frame.clientHeight);
+            else {
+                const steps = Math.round(dx * count / frame.clientWidth);
+                if (steps) prepareSpin();
+                showAngle(drag.angle - steps);
+            }
+        });
+        function release(event) {
+            if (drag?.id !== event.pointerId) return;
+            if (!drag.moved && event.type === 'pointerup') {
+                const rect = frame.getBoundingClientRect();
+                setZoom(!zoomed, (event.clientX - rect.left) * 100 / rect.width, (event.clientY - rect.top) * 100 / rect.height);
+            }
+            drag = null;
+            showStill();
+        }
+        frame.addEventListener('pointerup', release);
+        frame.addEventListener('pointercancel', release);
+        frame.addEventListener('lostpointercapture', release);
+        frame.addEventListener('keydown', event => {
+            if (event.key === 'Enter' || event.key === ' ') setZoom(!zoomed);
+            else if (event.key === 'Escape' && zoomed) setZoom(false);
+            else if (zoomed && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) {
+                pan(x + (event.key === 'ArrowRight' ? 10 : event.key === 'ArrowLeft' ? -10 : 0),
+                    y + (event.key === 'ArrowDown' ? 10 : event.key === 'ArrowUp' ? -10 : 0));
+            } else if (!zoomed && ['ArrowLeft', 'ArrowRight', 'Home'].includes(event.key)) {
+                prepareSpin();
+                showAngle(event.key === 'Home' ? 0 : angle + (event.key === 'ArrowRight' ? 1 : -1));
+                clearTimeout(settle);
+                settle = setTimeout(showStill, 100);
+            } else return;
+            event.preventDefault();
+        });
+        frame.tabIndex = 0;
+        frame.setAttribute('role', 'group');
+        updateLabel();
+        gallery.querySelector('.turntable-controls').hidden = false;
+    }
+
+    for (const comparison of document.querySelectorAll('.mesh-comparison')) {
+        const controls = comparison.querySelector('.mesh-controls');
+        const zoom = controls.querySelector('.mesh-zoom');
+        const slider = comparison.querySelector('input[type="range"]');
+        const modes = [...controls.querySelectorAll('button[aria-controls]')];
+        function selectMode(selected) {
+            for (const button of modes) {
+                const active = button === selected;
+                document.getElementById(button.getAttribute('aria-controls')).hidden = !active;
+                button.setAttribute('aria-pressed', String(active));
+            }
+        }
+        function updateSplit() {
+            const value = slider.valueAsNumber;
+            comparison.style.setProperty('--split', value + '%');
+            slider.setAttribute('aria-valuetext', value + '% original, ' + (100 - value) + '% quad remesh');
+        }
+        slider.addEventListener('input', updateSplit);
+        for (const button of modes) button.addEventListener('click', () => selectMode(button));
+        zoom.addEventListener('click', () => {
+            const magnified = comparison.classList.toggle('is-zoomed');
+            zoom.setAttribute('aria-pressed', String(magnified));
+        });
+        function openLinkedMode() {
+            const mode = modes.find(button => '#' + button.getAttribute('aria-controls') === location.hash);
+            if (!mode) return;
+            selectMode(mode);
+            comparison.scrollIntoView({block: 'start'});
+        }
+        controls.hidden = slider.hidden = false;
+        updateSplit();
+        addEventListener('hashchange', openLinkedMode);
+        openLinkedMode();
+    }
+
     const headings = [...document.querySelectorAll('#overview,#contributions,.case-article h2')];
     const contents = [...document.querySelectorAll('.case-contents a')];
     let queued = false;

@@ -1,54 +1,67 @@
-## System Focus
+<h2 id="mesh-comparison">Geometry Processing</h2>
 
-The practical target of VARCO 3D is not just to synthesize geometry.
-The service path extends native high-poly output into 4K PBR-aware textured assets, detail-preserving decimation with baked normals, and animation workflows through AI auto-rigging and retargeting.
+<p>I built an in-house <strong>quad remesher</strong> based on mixed-integer programming (MIP) and implemented its lattice quadratic solver in CUDA. Compared with the commercial tool Quad Remesher, my implementation ran <strong>at least 5× as fast</strong> and produced meshes of comparable visual quality.</p>
 
-I worked across three connected layers, from setting the research direction and training 1B+ parameter models from scratch to shipping the GPU-native systems around them:
+<p>I also developed a <abbr title="quadric error metric">QEM</abbr>-based triangle decimator and a tile-based UV unwrapper. The high-poly mesh below has about 3M faces after an initial decimation pass.</p>
 
-1. **Native 3D generation** — train large in-house geometry models rather than relying on slow per-asset SDS optimization.
-2. **Production inference** — profile and rewrite the expensive denoising path so the model can run under service latency constraints.
-3. **Mesh and texture processing** — convert generated geometry into cleaned, decimated, unwrapped, textured mesh assets.
+<figure class="mesh-comparison" aria-label="Original high-poly mesh and quad remesh">
+    <div class="mesh-controls" role="group" aria-label="Rendering mode" hidden>
+        <button type="button" aria-controls="mesh-wire" aria-pressed="true">Topology</button>
+        <button type="button" aria-controls="mesh-shape" aria-pressed="false">Surface</button>
+        <button type="button" aria-controls="mesh-normals" aria-pressed="false" aria-label="Baked normals">Baked</button>
+        <button type="button" aria-controls="mesh-result" aria-pressed="false">Textured</button>
+        <button type="button" class="mesh-zoom" aria-label="2× magnification" aria-pressed="false">2×</button>
+    </div>
+    <div class="mesh-frame">
+        <div class="mesh-pass" id="mesh-wire">
+            <img loading="lazy" src="./assets/troll-source.webp" width="1440" height="1440" alt="Original troll bust with a deeply creased brow and braided hair">
+            <img loading="lazy" src="./assets/troll-50k-wire.webp" width="1440" height="1440" alt="Quad edge loops following the eyes, nose and mouth">
+        </div>
+        <div class="mesh-pass" id="mesh-shape" hidden>
+            <img loading="lazy" src="./assets/troll-source.webp" width="1440" height="1440" alt="Flat-shaded high-poly geometry">
+            <img loading="lazy" src="./assets/troll-50k-clay.webp" width="1440" height="1440" alt="Flat-shaded quad geometry before baking">
+        </div>
+        <div class="mesh-pass" id="mesh-normals" hidden>
+            <img loading="lazy" src="./assets/troll-source-shaded.webp" width="1440" height="1440" alt="High-poly surface under neutral lighting">
+            <img loading="lazy" src="./assets/troll-50k-baked.webp" width="1440" height="1440" alt="Quad mesh with fine skin folds restored by the baked 2K normal map">
+        </div>
+        <div class="mesh-pass" id="mesh-result" hidden>
+            <img loading="lazy" src="./assets/troll-source-textured.webp" width="1440" height="1440" alt="Textured high-poly troll">
+            <img loading="lazy" src="./assets/troll-50k-textured.webp" width="1440" height="1440" alt="Quad remesh with 4K base color and 2K baked normals">
+        </div>
+        <input type="range" min="0" max="100" value="50" aria-label="Reveal more of the original mesh" hidden>
+        <div class="mesh-divider" aria-hidden="true">
+            <svg width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 2 6l4 4M16 2l4 4-4 4"/></svg>
+        </div>
+    </div>
+    <figcaption>
+        <span>Original <small>2,897,730 triangles</small></span>
+        <span>Quad remesh <small>48,087 quads · 112 triangles</small></span>
+    </figcaption>
+</figure>
 
-## Architecture Shift
+<table class="mesh-benchmarks" id="asset-delivery">
+    <caption>Production benchmarks</caption>
+    <thead><tr><th scope="col">Stage</th><th scope="col">Workload</th><th scope="col">Time</th></tr></thead>
+    <tbody>
+        <tr><th scope="row">Cleanup, remeshing and QEM decimation</th><td>3M → 10K faces</td><td>~5 s</td></tr>
+        <tr><th scope="row">UV unwrapping</th><td>Up to 3M faces</td><td>&lt;30 s avg.</td></tr>
+        <tr><th scope="row">Multi-view texture projection</th><td>8K UV map</td><td>~2 s</td></tr>
+    </tbody>
+</table>
 
-The model stack moved from dense latent generation to sparse active-structure generation.
-That shift mattered because it changed both the training target and the serving bottleneck.
+<h2 id="inference">Inference Optimization</h2>
 
-### VARCO 3D 1.0
+<p>I reduced 15-step denoising latency in <a href="https://3d.varco.ai/resources/release-notes/2026-07-01-varco-3d-2-0">VARCO 3D 2.0</a> by <strong>25.66% without quantization</strong>. In 2.0, we moved from a dense DiT and a VecSet-based ShapeVAE to a sparse DiT and a Sparse DC VAE. The number of active tokens varies with the shape, so I profiled ten production assets spanning 3,664 to 30,227 tokens.</p>
 
-**VecSet-based ShapeVAE and Dense DiT Denoiser**
+<p>I cached the output of null-context attention and fused memory-bound operations with CUDA kernels and cuBLASLt epilogues. I measured each change separately, then ran them together.</p>
 
-The first stack used dense geometry generation with lattice-conditioned refinement, focused on producing stable mesh structure from native 3D latents.
+<figure class="latency-chart">
+    <figcaption>Reduction in 15-step denoising latency vs. eager execution</figcaption>
+    <div><span>Null-context cache</span><b>4.37%</b><meter min="0" max="30" value="4.37" aria-label="Null-context cache" aria-valuetext="4.37% reduction"></meter></div>
+    <div><span>Kernel fusion</span><b>18.73%</b><meter min="0" max="30" value="18.734" aria-label="Kernel fusion" aria-valuetext="18.73% reduction"></meter></div>
+    <div><strong>Combined</strong><strong>25.66%</strong><meter min="0" max="30" value="25.66" aria-label="Combined" aria-valuetext="25.66% reduction"></meter></div>
+    <p>Mean per-asset reduction across 10 assets · NVIDIA A100 · BF16 · CUDA-synchronized timings</p>
+</figure>
 
-### VARCO 3D 2.0
-
-**Sparse DC VAE and Sparse DiT Denoiser**
-
-The second stack moved generation onto active sparse 3D structure for higher-detail outputs and a more scalable inference path.
-Sparse assets are less uniform at runtime, however: token count and active layout vary by input.
-Serving therefore needed model-aware profiling and custom CUDA work rather than only generic graph-level acceleration.
-
-## Production Inference Optimization
-
-On the VARCO 3D 2.0 sparse denoiser, I profiled the forward path and identified null-context attention as arithmetic the model did not need to repeat.
-The optimized path replaces unconditional cross-attention with a fixed-vector path, then fuses memory-bound tensor operations through custom CUDA kernels and cuBLASLt epilogues.
-
-Across ten production assets with 3,664 to 30,227 active tokens, the combined path reduced CUDA-synchronized 15-step denoising latency by **25.66% on average** on A100 BF16.
-The gain came from forward-path and kernel optimization alone, without quantizing the model.
-
-This was not a benchmark-only shortcut.
-The optimized path entered production serving with numerical validation and fallback rules around the fused kernels.
-
-[Read the VARCO 3D 2.0 inference optimization write-up](/blogs/posts/optimizing-sparse-3d-generation-inference/)
-
-## Mesh and Texture Delivery
-
-To extend geometry generation into textured-mesh delivery, I implemented and optimized the post-generation pipeline around GPU execution:
-
-- **CUDA-based topology cleaning, remeshing, and QEM decimation** that robustly reduces meshes from 1M to 1K faces in about five seconds.
-- **Custom UDF kernels** for fast solid correction from generated geometry.
-- **Flood-fill acceleration kernels** to make occupancy and solidness correction practical at service scale.
-- **Optimized tile-based UV unwrapping** that processes meshes with over 1M faces in under 30 seconds on average while keeping UV-space utilization above 50% even in worst-case inputs.
-- **CUDA rasterizer–based back-projection** with visibility-aware view selection and blending that projects multi-view generated images into an 8K UV texture map in approximately two seconds.
-
-This layer is where the generated result becomes a deployable asset: cleaned geometry, controlled face count, valid UVs, and texture maps produced without a slow CPU-bound handoff.
+<p>I validated numerical accuracy and added fallback paths before deploying the fused kernels. <a href="/blogs/posts/optimizing-sparse-3d-generation-inference/">Read the profiling and benchmark results</a>.</p>

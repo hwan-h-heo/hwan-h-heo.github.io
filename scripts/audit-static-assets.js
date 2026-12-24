@@ -91,6 +91,22 @@ const sourceText = sourceFiles
     .map((filePath) => fs.readFileSync(path.join(repoRoot, filePath), 'utf8'))
     .join('\n');
 const errors = [];
+// Turntable frame names are constructed at runtime. Check each declared
+// sequence in both directions so missing frames and unused renders fail CI.
+const turntableAssets = new Set();
+for (const source of sourceFiles.filter(file => /^projects\/[^/]+\/project\.json$/.test(file))) {
+    const { turntable } = JSON.parse(fs.readFileSync(path.join(repoRoot, source), 'utf8'));
+    if (!turntable) continue;
+    const { columns, rows, models } = turntable;
+    const names = ['thumb', 'spin', ...Array.from({ length: columns * rows }, (_, i) => String(i).padStart(2, '0'))];
+    for (const model of models) {
+        for (const name of names) {
+            const file = path.resolve(repoRoot, path.dirname(source), model.path, name + '.webp');
+            turntableAssets.add(file);
+            if (!fs.existsSync(file)) errors.push(`Missing turntable asset: ${path.relative(repoRoot, file)}`);
+        }
+    }
+}
 const auditedAssets = collectAuditedAssets().filter((filePath) => {
     const relativePath = normalizePath(path.relative(repoRoot, filePath));
     return !ignoredAssetPatterns.some((pattern) => pattern.test(relativePath));
@@ -98,7 +114,10 @@ const auditedAssets = collectAuditedAssets().filter((filePath) => {
 
 auditedAssets.forEach((filePath) => {
     const fileName = path.basename(filePath);
-    if (!sourceText.includes(fileName)) {
+    const referenced = normalizePath(filePath).includes('/assets/turntable/')
+        ? turntableAssets.has(filePath)
+        : sourceText.includes(fileName);
+    if (!referenced) {
         errors.push(`Unreferenced asset: ${normalizePath(path.relative(repoRoot, filePath))}`);
     }
 });

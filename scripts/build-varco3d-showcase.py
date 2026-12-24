@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import io
 import json
+import math
 import ssl
 import subprocess
 import urllib.parse
@@ -14,7 +15,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont, ImageOps
+from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 try:
     import certifi
@@ -23,45 +24,17 @@ except ImportError:
 
 
 SITE_ORIGIN = "https://3d.varco.ai"
-API_ENDPOINT = f"{SITE_ORIGIN}/api/trpc/task.getSharedTasks"
+API_ENDPOINT = f"{SITE_ORIGIN}/api/trpc/task"
+SHOWCASE_MODEL = "varco-3d-3.0-preview"
 CANVAS_SIZE = (1920, 1080)
 FPS = 30
-DEFAULT_SCENE_LAYOUT = (2, 2, 2, 2, 1, 1)
-SCENE_SECONDS = {2: 1.7, 1: 2.0}
+DEFAULT_SCENE_LAYOUT = (1, 1, 1, 1, 1, 1)
+SCENE_SECONDS = {2: 2.4, 1: 3.5}
 SCENE_TRANSITION_SECONDS = 0.2
-TILE_SIZES = {2: 760, 1: 880}
+TILE_SIZE = 760
 TILE_GAP_X = 32
-GRID_Y = {2: 190, 1: 158}
-HERO_ASSET_TITLES = ("Feathered Skull Shaman", "Monstrous Feathered Claw")
-PORTFOLIO_COVER_LAYOUT = (
-    ("Fantasy Rogue Miniature", (20, 20, 500, 640), 1.04),
-    ("Selected Ember Eye Relic", (20, 672, 500, 388), 1.0),
-    ("Scene to Props 2026-08-06 15:35", (532, 20, 420, 300), 0.96),
-    ("SciFi Combat Mech", (532, 332, 420, 440), 1.12),
-    ("Geometric Manhole Cover", (532, 784, 420, 276), 1.08),
-    ("Green Crowned King", (964, 20, 450, 490), 1.0),
-    ("Ornate Wooden Armchair", (964, 522, 450, 538), 1.0),
-    ("Marble Pieta Sculpture", (1426, 20, 474, 702), 1.0),
-    ("Black Cruiser Motorcycle", (1426, 734, 474, 326), 1.5),
-)
-PORTFOLIO_COVER_CENTERING = {
-    "Marble Pieta Sculpture": (0.53, 0.5),
-    "Black Cruiser Motorcycle": (0.5, 0.64),
-}
-PORTFOLIO_COVER_HORIZONTAL_OFFSETS = {
-    "Selected Ember Eye Relic": 12,
-}
-PORTFOLIO_COVER_CUSTOM_ASSETS = (
-    {
-        "id": "5e555c26-9c3e-4b6b-a010-d64a9e26dd23",
-        "title": "Selected Ember Eye Relic",
-        "creator": "u285584236",
-        "sharedAt": "",
-        "thumbnail": "https://3d.varco.ai/api/objects/92a5d32f320e3cd30de07ce7de3765f5.png@512",
-        "overlayThumbnail": "https://3d.varco.ai/api/objects/2ee0d38bc3e66ab0fdedc1956150fd0a.png@512",
-        "exploreUrl": "https://3d.varco.ai/assets/5e555c26-9c3e-4b6b-a010-d64a9e26dd23",
-    },
-)
+GRID_Y = 190
+PORTFOLIO_COVER_ID = "2e3c9227-51ed-4b2c-9fbc-4a8863bf6922"  # Bronze Red Dragon Bust
 ACCENT = (53, 207, 255)
 BACKGROUND_TOP = (7, 9, 11)
 BACKGROUND_BOTTOM = (17, 20, 24)
@@ -78,7 +51,8 @@ def parse_args() -> argparse.Namespace:
         default=",".join(str(count) for count in DEFAULT_SCENE_LAYOUT),
         help="Comma-separated asset count per scene; supported scene sizes are 1 and 2.",
     )
-    parser.add_argument("--request-limit", type=int, default=60)
+    parser.add_argument("--request-limit", type=int, default=50)
+    parser.add_argument("--asset-ids", nargs="+", help="Public Explore asset IDs in playback order.")
     parser.add_argument("--output", type=Path, default=default_assets / "community-showcase.mp4")
     parser.add_argument("--poster", type=Path, default=default_assets / "community-showcase-poster.webp")
     parser.add_argument("--manifest", type=Path, default=default_assets / "community-showcase.json")
@@ -110,85 +84,76 @@ def absolute_asset_url(path: str) -> str:
     return urllib.parse.urljoin(f"{SITE_ORIGIN}/", path)
 
 
-def fetch_shared_assets(request_limit: int) -> list[dict[str, str]]:
-    payload = {
-        "0": {
-            "isFeaturedOnly": False,
-            "limit": request_limit,
-            "offset": 0,
-            "sortBy": "sharedAt",
-            "outputTypes": [],
-        }
-    }
+def request_task_data(method: str, payload: dict) -> dict:
     query = urllib.parse.urlencode({
         "batch": "1",
-        "input": json.dumps(payload, separators=(",", ":")),
+        "input": json.dumps({"0": payload}, separators=(",", ":")),
     })
-    response = request_json(f"{API_ENDPOINT}?{query}")
-    tasks = response[0]["result"]["data"]["tasks"]
+    response = request_json(f"{API_ENDPOINT}.{method}?{query}")[0]
+    if "error" in response:
+        raise RuntimeError(f'VARCO 3D Explore request failed: {response["error"]["message"]}')
+    return response["result"]["data"]
 
-    selected: list[dict[str, str]] = []
+
+def shared_asset(item: dict) -> dict[str, str] | None:
+    task = item.get("task") or {}
+    output = task.get("output") or {}
+    thumbnail = output.get("thumbnail")
+    overlay_thumbnail = output.get("overlayThumbnail")
+    if task.get("type") != "GENERATE_TEXTURED_MESH" or not task.get("isShared") or not thumbnail or not overlay_thumbnail:
+        return None
+    return {
+        "id": task["id"],
+        "title": str(task.get("title") or "Untitled").strip(),
+        "creator": str(item.get("name") or ""),
+        "sharedAt": task.get("sharedAt") or "",
+        "model": (task.get("metadata") or {}).get("generationModel") or "",
+        "license": task.get("license") or "",
+        "thumbnail": absolute_asset_url(thumbnail),
+        "overlayThumbnail": absolute_asset_url(overlay_thumbnail),
+        "exploreUrl": f"{SITE_ORIGIN}/assets/{task['id']}",
+    }
+
+
+def is_showcase_asset(asset: dict[str, str]) -> bool:
+    return asset["model"] == SHOWCASE_MODEL and asset["license"] == "CC0_1_0"
+
+
+def fetch_shared_assets(request_limit: int, showcase_only: bool = False) -> list[dict[str, str]]:
+    catalog = request_task_data("getSharedTasks", {
+        "isFeaturedOnly": False,
+        "limit": request_limit,
+        "offset": 0,
+        "sortBy": "sharedAt",
+        "outputTypes": [],
+    })
+    selected = []
     seen_titles: set[str] = set()
-    for item in tasks:
-        task = item.get("task") or {}
-        output = task.get("output") or {}
-        title = str(task.get("title") or "Untitled").strip()
-        title_key = title.casefold()
-        thumbnail = output.get("thumbnail")
-        overlay_thumbnail = output.get("overlayThumbnail")
-        if task.get("type") != "GENERATE_TEXTURED_MESH":
+    for item in catalog["tasks"]:
+        asset = shared_asset(item)
+        if asset is None or (showcase_only and not is_showcase_asset(asset)):
             continue
-        if not thumbnail or not overlay_thumbnail or title_key in seen_titles:
+        title_key = asset["title"].casefold()
+        if title_key in seen_titles:
             continue
-
-        selected.append({
-            "id": task["id"],
-            "title": title,
-            "creator": str(item.get("name") or ""),
-            "sharedAt": task.get("sharedAt") or "",
-            "thumbnail": absolute_asset_url(thumbnail),
-            "overlayThumbnail": absolute_asset_url(overlay_thumbnail),
-            "exploreUrl": f"{SITE_ORIGIN}/assets/{task['id']}",
-        })
+        selected.append(asset)
         seen_titles.add(title_key)
-
     return selected
 
 
 def fetch_recent_assets(count: int, request_limit: int) -> list[dict[str, str]]:
-    selected = fetch_shared_assets(request_limit)
+    selected = fetch_shared_assets(request_limit, showcase_only=True)
 
     if len(selected) < count:
-        raise RuntimeError(f"Only found {len(selected)} recent assets with both thumbnails; requested {count}.")
+        raise RuntimeError(f"Only found {len(selected)} public CC0 {SHOWCASE_MODEL} assets with both thumbnails; requested {count}.")
     return selected[:count]
 
 
-def select_assets_by_title(assets: list[dict[str, str]], titles: tuple[str, ...]) -> list[dict[str, str]]:
-    assets_by_title = {asset["title"]: asset for asset in assets}
-    missing_titles = [title for title in titles if title not in assets_by_title]
-    if missing_titles:
-        quoted_titles = ", ".join(f'"{title}"' for title in missing_titles)
-        raise RuntimeError(f"Could not find portfolio cover assets: {quoted_titles}.")
-    return [assets_by_title[title] for title in titles]
-
-
-def arrange_assets(assets: list[dict[str, str]], layout: tuple[int, ...]) -> list[dict[str, str]]:
-    hero_assets = []
-    for title in HERO_ASSET_TITLES:
-        hero = next((asset for asset in assets if asset["title"] == title), None)
-        if not hero:
-            raise RuntimeError(f'Could not find hero asset "{title}" in the recent Explore response.')
-        hero_assets.append(hero)
-
-    regular_count = sum(layout) - len(hero_assets)
-    regular_assets = [
-        asset
-        for asset in assets
-        if asset["title"] not in HERO_ASSET_TITLES
-    ][:regular_count]
-    if len(regular_assets) < regular_count:
-        raise RuntimeError(f"Only found {len(regular_assets)} non-hero assets; requested {regular_count}.")
-    return regular_assets + hero_assets
+def fetch_showcase_asset(asset_id: str) -> dict[str, str]:
+    asset = shared_asset(request_task_data("getSharedTask", {"taskId": asset_id}))
+    if asset is None or not is_showcase_asset(asset):
+        raise ValueError(f"Asset {asset_id} must be a public CC0 {SHOWCASE_MODEL} mesh with both thumbnails.")
+    return asset
 
 
 def download_image(url: str) -> Image.Image:
@@ -204,6 +169,41 @@ def crop_tile(image: Image.Image, tile_size: int) -> Image.Image:
         method=Image.Resampling.LANCZOS,
         centering=(0.5, 0.5),
     )
+
+
+def mesh_view(geometry: Image.Image) -> tuple[float, float, float, float]:
+    # The neutral Explore render is brighter than its floor and reflection.
+    sample = geometry.convert("L").resize((256, 256), Image.Resampling.LANCZOS)
+    bounds = sample.point(lambda value: 255 if value >= 90 else 0).getbbox() or (0, 0, 256, 256)
+    left, top, right, bottom = bounds
+    width, height = geometry.size
+    mesh_width = (right - left) * width / 256
+    mesh_height = (bottom - top) * height / 256
+    center_x = (left + right) * width / 512
+    center_y = (top + bottom) * height / 512
+    aspect = CANVAS_SIZE[0] / CANVAS_SIZE[1]
+    view_height = min(height, max(mesh_height, mesh_width / aspect) / 0.91)
+    view_width = view_height * aspect
+    view_left = center_x - view_width / 2
+    view_top = max(0, min(center_y - view_height / 2, height - view_height))
+    return view_left, view_top, view_left + view_width, view_top + view_height
+
+
+def crop_mesh_view(image: Image.Image, view: tuple[float, float, float, float]) -> Image.Image:
+    left, top, right, bottom = view
+    width, height = image.size
+    left_pad = max(0, math.ceil(-left))
+    right_pad = max(0, math.ceil(right - width))
+    if left_pad or right_pad:
+        # Extend the studio backdrop at the sides of tall assets.
+        expanded = Image.new("RGB", (width + left_pad + right_pad, height))
+        expanded.paste(image, (left_pad, 0))
+        for edge_x, pad, destination_x in ((0, left_pad, 0), (width - 1, right_pad, left_pad + width)):
+            if pad:
+                edge = image.crop((edge_x, 0, edge_x + 1, height)).filter(ImageFilter.GaussianBlur(12))
+                expanded.paste(edge.resize((pad, height)), (destination_x, 0))
+        image = expanded
+    return image.resize(CANVAS_SIZE, Image.Resampling.LANCZOS, box=(left + left_pad, top, right + left_pad, bottom))
 
 
 def download_asset_pair(asset: dict[str, str]) -> dict[str, object]:
@@ -269,20 +269,19 @@ def rounded_tile(image: Image.Image, tile_size: int) -> Image.Image:
     return rounded
 
 
-def add_tile_label(image: Image.Image, title: str, tile_size: int, asset_count: int) -> Image.Image:
+def add_tile_label(image: Image.Image, title: str, tile_size: int) -> Image.Image:
     labeled = image.convert("RGBA")
     overlay = Image.new("RGBA", labeled.size, (0, 0, 0, 0))
     overlay_draw = ImageDraw.Draw(overlay)
-    label_height = 104 if asset_count == 2 else 116
-    font = FONT_LABEL_TWO if asset_count == 2 else FONT_LABEL_SINGLE
+    label_height = 104
     for offset in range(label_height):
         alpha = round(185 * (offset / label_height) ** 1.65)
         overlay_draw.line(
             (0, tile_size - label_height + offset, tile_size, tile_size - label_height + offset),
             fill=(2, 4, 6, alpha),
         )
-    safe_title = truncate_text(overlay_draw, title, font, tile_size - 64)
-    overlay_draw.text((30, tile_size - 60), safe_title, fill=(244, 247, 250, 245), font=font)
+    safe_title = truncate_text(overlay_draw, title, FONT_LABEL_TWO, tile_size - 64)
+    overlay_draw.text((30, tile_size - 60), safe_title, fill=(244, 247, 250, 245), font=FONT_LABEL_TWO)
     return Image.alpha_composite(labeled, overlay)
 
 
@@ -292,7 +291,6 @@ def prepare_scenes(assets: list[dict[str, str]], layout: tuple[int, ...]) -> lis
     scenes: list[list[dict[str, object]]] = []
     asset_index = 0
     for asset_count in layout:
-        tile_size = TILE_SIZES[asset_count]
         scene = []
         for asset in downloaded[asset_index:asset_index + asset_count]:
             metadata = {
@@ -300,18 +298,21 @@ def prepare_scenes(assets: list[dict[str, str]], layout: tuple[int, ...]) -> lis
                 for key, value in asset.items()
                 if key not in {"geometryImage", "textureImage"}
             }
-            geometry = crop_tile(asset["geometryImage"], tile_size)
-            texture = crop_tile(asset["textureImage"], tile_size)
+            geometry = asset["geometryImage"]
+            texture = asset["textureImage"]
+            if asset_count == 1:
+                view = mesh_view(geometry)
+                if texture.size != geometry.size:
+                    texture = ImageOps.fit(texture, geometry.size, Image.Resampling.LANCZOS)
+                geometry = crop_mesh_view(geometry, view)
+                texture = crop_mesh_view(texture, view)
+            else:
+                geometry = rounded_tile(add_tile_label(crop_tile(geometry, TILE_SIZE), asset["title"], TILE_SIZE), TILE_SIZE)
+                texture = rounded_tile(add_tile_label(crop_tile(texture, TILE_SIZE), asset["title"], TILE_SIZE), TILE_SIZE)
             scene.append({
                 **metadata,
-                "geometryTile": rounded_tile(
-                    add_tile_label(geometry, asset["title"], tile_size, asset_count),
-                    tile_size,
-                ),
-                "textureTile": rounded_tile(
-                    add_tile_label(texture, asset["title"], tile_size, asset_count),
-                    tile_size,
-                ),
+                "geometryTile": geometry,
+                "textureTile": texture,
             })
         scenes.append(scene)
         asset_index += asset_count
@@ -321,14 +322,14 @@ def prepare_scenes(assets: list[dict[str, str]], layout: tuple[int, ...]) -> lis
 def tile_position(index: int, asset_count: int, tile_size: int) -> tuple[int, int]:
     total_width = asset_count * tile_size + max(0, asset_count - 1) * TILE_GAP_X
     start_x = round((CANVAS_SIZE[0] - total_width) / 2)
-    return start_x + index * (tile_size + TILE_GAP_X), GRID_Y[asset_count]
+    return start_x + index * (tile_size + TILE_GAP_X), GRID_Y
 
 
 def draw_header(image: Image.Image, page_index: int, page_count: int) -> None:
     draw = ImageDraw.Draw(image)
     draw.rounded_rectangle((64, 42, 102, 47), radius=3, fill=ACCENT)
     draw.text((64, 58), "RECENT COMMUNITY CREATIONS", font=FONT_TITLE, fill=(244, 247, 250))
-    draw.text((64, 110), "VARCO 3D 2.0  ·  GEOMETRY → TEXTURE", font=FONT_SUBTITLE, fill=(142, 151, 163))
+    draw.text((64, 110), "VARCO 3D 3.0 PREVIEW  ·  GEOMETRY → TEXTURE", font=FONT_SUBTITLE, fill=(142, 151, 163))
     source = "3D.VARCO.AI/EXPLORE"
     source_width = draw.textbbox((0, 0), source, font=FONT_META)[2]
     draw.text((CANVAS_SIZE[0] - 64 - source_width, 64), source, font=FONT_META, fill=(142, 151, 163))
@@ -347,11 +348,29 @@ def reveal_progress(local_time: float, tile_index: int) -> float:
     return smoothstep((local_time - start) / 0.42)
 
 
+def render_mesh_closeup(asset: dict[str, object], local_time: float) -> Image.Image:
+    width, height = CANVAS_SIZE
+    wipe = round(width * smoothstep((local_time - 1.15) / 0.8))
+    frame = asset["geometryTile"].copy()
+    if wipe > 0:
+        frame.paste(asset["textureTile"].crop((0, 0, wipe, height)), (0, 0))
+
+    draw = ImageDraw.Draw(frame)
+    if 0 < wipe < width:
+        draw.line((wipe, 0, wipe, height), fill=(205, 227, 232), width=2)
+    draw.text((58, 42), "VARCO 3D 3.0 PREVIEW", font=FONT_SUBTITLE, fill=(237, 242, 244), stroke_width=1, stroke_fill=(16, 18, 21))
+    title = truncate_text(draw, asset["title"], FONT_LABEL_SINGLE, width - 116)
+    draw.text((58, height - 80), title, font=FONT_LABEL_SINGLE, fill=(244, 247, 250), stroke_width=1, stroke_fill=(16, 18, 21))
+    return frame
+
+
 def render_scene(scene_assets: list[dict[str, object]], scene_index: int, scene_count: int, local_time: float) -> Image.Image:
+    if len(scene_assets) == 1:
+        return render_mesh_closeup(scene_assets[0], local_time)
     frame = BACKGROUND.copy().convert("RGBA")
     draw_header(frame, scene_index, scene_count)
     asset_count = len(scene_assets)
-    tile_size = TILE_SIZES[asset_count]
+    tile_size = TILE_SIZE
 
     for index, asset in enumerate(scene_assets):
         x, y = tile_position(index, asset_count, tile_size)
@@ -377,89 +396,6 @@ def render_scene(scene_assets: list[dict[str, object]], scene_index: int, scene_
             border.line((edge_x, y + 2, edge_x, y + tile_size - 3), fill=(226, 249, 255, 235), width=2)
 
     return frame.convert("RGB")
-
-
-def prepare_portfolio_cover_assets(assets: list[dict[str, str]]) -> list[dict[str, object]]:
-    titles = tuple(title for title, _, _ in PORTFOLIO_COVER_LAYOUT)
-    selected_assets = select_assets_by_title([*assets, *PORTFOLIO_COVER_CUSTOM_ASSETS], titles)
-    with ThreadPoolExecutor(max_workers=8) as executor:
-        return list(executor.map(download_asset_pair, selected_assets))
-
-
-def adjust_thumbnail_scale(image: Image.Image, scale: float) -> Image.Image:
-    if scale == 1:
-        return image
-    if scale < 1:
-        expanded_size = (
-            round(image.width / scale),
-            round(image.height / scale),
-        )
-        expanded = Image.new("RGB", expanded_size, BACKGROUND_TOP)
-        expanded.paste(
-            image,
-            (
-                (expanded.width - image.width) // 2,
-                (expanded.height - image.height) // 2,
-            ),
-        )
-        return expanded
-
-    crop_width = round(image.width / scale)
-    crop_height = round(image.height / scale)
-    left = (image.width - crop_width) // 2
-    top = (image.height - crop_height) // 2
-    return image.crop((left, top, left + crop_width, top + crop_height))
-
-
-def offset_thumbnail_horizontally(image: Image.Image, offset_x: int) -> Image.Image:
-    if offset_x == 0:
-        return image
-
-    shifted = Image.new(image.mode, image.size)
-    shifted.paste(image, (offset_x, 0))
-    if offset_x > 0:
-        left_edge = image.crop((0, 0, 1, image.height)).resize((offset_x, image.height))
-        shifted.paste(left_edge, (0, 0))
-    else:
-        right_edge = image.crop((image.width - 1, 0, image.width, image.height)).resize((-offset_x, image.height))
-        shifted.paste(right_edge, (image.width + offset_x, 0))
-    return shifted
-
-
-def render_portfolio_cover(
-    downloaded_assets: list[dict[str, object]],
-    left_image_key: str,
-    right_image_key: str,
-) -> Image.Image:
-    valid_image_keys = {"geometryImage", "textureImage"}
-    if left_image_key not in valid_image_keys or right_image_key not in valid_image_keys:
-        raise ValueError("Portfolio cover image keys must be geometryImage or textureImage.")
-    downloaded_by_title = {asset["title"]: asset for asset in downloaded_assets}
-    midpoint = CANVAS_SIZE[0] // 2
-
-    cover = BACKGROUND.copy()
-    draw = ImageDraw.Draw(cover)
-    for title, (x, y, width, height), scale in PORTFOLIO_COVER_LAYOUT:
-        if x < midpoint < x + width:
-            raise ValueError(f'Portfolio cover panel "{title}" crosses the state divider.')
-        asset = downloaded_by_title[title]
-        image_key = left_image_key if x + width <= midpoint else right_image_key
-        size = (width, height)
-        tile = ImageOps.fit(
-            adjust_thumbnail_scale(asset[image_key], scale),
-            size,
-            method=Image.Resampling.LANCZOS,
-            centering=PORTFOLIO_COVER_CENTERING.get(title, (0.5, 0.5)),
-        )
-        tile = offset_thumbnail_horizontally(tile, PORTFOLIO_COVER_HORIZONTAL_OFFSETS.get(title, 0))
-        cover.paste(tile, (x, y))
-        draw.rectangle(
-            (x, y, x + width - 1, y + height - 1),
-            outline=(45, 50, 56),
-            width=2,
-        )
-
-    return cover
 
 
 def render_frame(scenes: list[list[dict[str, object]]], layout: tuple[int, ...], time_seconds: float) -> Image.Image:
@@ -532,10 +468,16 @@ def encode_video(scenes: list[list[dict[str, object]]], layout: tuple[int, ...],
     return duration
 
 
-def write_manifest(assets: list[dict[str, str]], layout: tuple[int, ...], duration: float, path: Path) -> None:
+def write_manifest(
+    assets: list[dict[str, str]],
+    layout: tuple[int, ...],
+    duration: float,
+    path: Path,
+    curated: bool,
+) -> None:
     payload = {
         "source": f"{SITE_ORIGIN}/explore",
-        "sort": "sharedAt",
+        "sort": "curated" if curated else "sharedAt",
         "capturedAt": datetime.now(timezone.utc).isoformat(),
         "sceneLayout": list(layout),
         "durationSeconds": duration,
@@ -553,35 +495,39 @@ def main() -> None:
         raise ValueError("--portfolio-cover-hover requires --portfolio-cover.")
 
     if args.portfolio_cover:
-        shared_assets = fetch_shared_assets(args.request_limit)
-        downloaded_assets = prepare_portfolio_cover_assets(shared_assets)
-        cover = render_portfolio_cover(downloaded_assets, "textureImage", "geometryImage")
-        args.portfolio_cover.parent.mkdir(parents=True, exist_ok=True)
-        cover.save(args.portfolio_cover, "WEBP", quality=88, method=6)
-        print(f"Mixed-state portfolio cover: {args.portfolio_cover}")
+        dragon = fetch_showcase_asset(PORTFOLIO_COVER_ID)
+        renderer = Path(__file__).with_name("render-varco3d-cover.js")
+        outputs = [args.portfolio_cover]
         if args.portfolio_cover_hover:
-            hover_cover = render_portfolio_cover(downloaded_assets, "geometryImage", "textureImage")
-            args.portfolio_cover_hover.parent.mkdir(parents=True, exist_ok=True)
-            hover_cover.save(args.portfolio_cover_hover, "WEBP", quality=88, method=6)
-            print(f"Reversed portfolio cover: {args.portfolio_cover_hover}")
+            outputs.append(args.portfolio_cover_hover)
+        subprocess.run(
+            ["node", renderer, dragon["overlayThumbnail"], dragon["thumbnail"], *outputs],
+            check=True,
+        )
         if args.cover_only:
             return
 
     layout = tuple(int(value.strip()) for value in args.layout.split(",") if value.strip())
-    if not layout or any(asset_count not in TILE_SIZES for asset_count in layout):
+    if not layout or any(asset_count not in SCENE_SECONDS for asset_count in layout):
         raise ValueError("--layout must contain only scene sizes 1 and 2.")
 
-    recent_assets = fetch_recent_assets(sum(layout) + 8, args.request_limit)
-    assets = arrange_assets(recent_assets, layout)
+    asset_count = sum(layout)
+    if args.asset_ids:
+        if len(set(args.asset_ids)) != asset_count or len(args.asset_ids) != asset_count:
+            raise ValueError(f"--asset-ids needs {asset_count} distinct IDs for the selected layout.")
+        with ThreadPoolExecutor(max_workers=8) as executor:
+            assets = list(executor.map(fetch_showcase_asset, args.asset_ids))
+    else:
+        assets = fetch_recent_assets(asset_count, args.request_limit)
     scenes = prepare_scenes(assets, layout)
     duration = encode_video(scenes, layout, args.output)
     first_scene_content_duration = SCENE_SECONDS[layout[0]] - SCENE_TRANSITION_SECONDS
     poster_frame = render_scene(scenes[0], 0, len(scenes), first_scene_content_duration)
     args.poster.parent.mkdir(parents=True, exist_ok=True)
     poster_frame.save(args.poster, "WEBP", quality=88, method=6)
-    write_manifest(assets, layout, duration, args.manifest)
+    write_manifest(assets, layout, duration, args.manifest, curated=bool(args.asset_ids))
 
-    print(f"Built {args.output} from {len(assets)} recent shared assets in scenes {layout}.")
+    print(f"Built {args.output} from {len(assets)} shared assets in scenes {layout}.")
     print(f"Poster: {args.poster}")
     print(f"Manifest: {args.manifest}")
 

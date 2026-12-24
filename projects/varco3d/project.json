@@ -1,34 +1,72 @@
 {
   "title": "VARCO 3D: Production 3D Generative AI",
-  "heroTitle": "VARCO 3D: Production 3D Generative AI",
+  "heroTitle": "VARCO 3D",
   "subtitles": [
+    "Research Lead",
     "NC AI",
-    "Production 3D Generation"
+    "3.0 Preview"
   ],
   "layout": "case-study",
+  "overviewHeading": "3D Generative Modeling",
   "overview": [
-    "VARCO 3D is NC AI’s production 3D generative AI service for creating detailed meshes with 4K PBR-aware textures, AI auto-rigging and retargeting, and decimation with normals baked from native high-poly detail.",
-    "I led the overall research direction while working across the full generation stack: training in-house 3D generative models with more than 1B parameters, optimizing their production inference paths, and building GPU-native mesh and texture-processing systems for asset delivery."
+    "I built a **3B-parameter 3D generative foundation model** from scratch. I designed and trained its sparse 3D diffusion transformer (DiT) and variational autoencoder (VAE), and implemented efficient sparse 3D attention.",
+    "I designed the 3D representation to preserve sharp creases, fine ridges, and intricate relief while maintaining stable topology on **grids of 2048³ and above**. The mesh itself captures the dragon’s overlapping scales and the carvings on the arcade’s pillars."
   ],
-  "overviewMedia": {
-    "src": "./assets/community-showcase.mp4",
-    "poster": "./assets/community-showcase-poster.webp",
-    "ariaLabel": "Recent VARCO 3D community creations transitioning from geometry to textured assets",
-    "caption": "Ten recent creations published on",
-    "captionLinkLabel": "VARCO 3D Explore.",
-    "captionUrl": "https://3d.varco.ai/explore"
+  "turntable": {
+    "columns": 6,
+    "rows": 4,
+    "models": [
+      {
+        "path": "./assets/turntable/dragon",
+        "name": "Dragon",
+        "alt": "A horned dragon with ridged wings and layers of pointed scales"
+      },
+      {
+        "path": "./assets/turntable/arcade",
+        "name": "Stone arcade",
+        "alt": "A carved stone arcade with recessed arches, deep passageways and an open courtyard"
+      },
+      {
+        "path": "./assets/turntable/tuatara",
+        "name": "Tuatara",
+        "alt": "A tuatara with pebbled skin and a row of spines along its back"
+      },
+      {
+        "path": "./assets/turntable/watermill",
+        "name": "Watermill",
+        "alt": "A timber and stone watermill with overlapping shingles and a large wooden wheel"
+      },
+      {
+        "path": "./assets/turntable/shoebill",
+        "name": "Shoebill",
+        "alt": "A shoebill with layered flight feathers, a broad bill and slender legs"
+      },
+      {
+        "path": "./assets/turntable/stone-troll",
+        "name": "Stone troll",
+        "alt": "A broad-shouldered troll with overlapping slabs of stone across its chest"
+      },
+      {
+        "path": "./assets/turntable/orc",
+        "name": "Orc",
+        "alt": "An orc with tusks, braided hair and creases across the forehead"
+      },
+      {
+        "path": "./assets/turntable/shuttle",
+        "name": "Tunnel shuttle",
+        "alt": "A rail shuttle with an arched hull, recessed doors and exposed wheel assemblies"
+      },
+      {
+        "path": "./assets/turntable/vise",
+        "name": "Mechanical vise",
+        "alt": "A mechanical vise with interlocking jaws on a ribbed rotating base"
+      }
+    ]
   },
-  "contributions": [
-    "Led the overall VARCO 3D research direction and trained dense and sparse in-house 3D generative models with more than 1B parameters.",
-    "Reduced 15-step denoising latency by **25.66% without quantization** through forward-path analysis and CUDA kernel optimization.",
-    "Built a CUDA mesh pipeline that cleans, remeshes, and decimates geometry from **1M to 1K faces in approximately five seconds**.",
-    "Developed a tile-based UV unwrapper that processes meshes with more than **1M faces in under 30 seconds on average**, while maintaining **over 50% UV-space utilization even on challenging inputs**.",
-    "Implemented a rasterization-based CUDA multi-view texture-projection pipeline that generates an **8K texture map in approximately two seconds**."
-  ],
   "details": [
     {
       "label": "Role",
-      "value": "Research Lead · 3D Generation and Production R&D"
+      "value": "Research Lead · 3D Generation"
     },
     {
       "label": "Organization",
@@ -36,7 +74,7 @@
     },
     {
       "label": "Scale",
-      "value": "1B+ parameter models · 1M-face meshes · 8K textures"
+      "value": "3B parameters across DiT and VAE · 2048³ grids and larger · 8K texture projection"
     },
     {
       "label": "Service",
@@ -57,6 +95,6 @@
       ]
     }
   ],
-  "description": "Case study of VARCO 3D, a native 3D generation service with 4K PBR-aware textures, AI auto-rigging and retargeting, detail-preserving decimation, and GPU-native asset processing.",
-  "keywords": "VARCO 3D, NC AI, 3D Generation, 3D Generative AI, AI Auto-Rigging, Motion Retargeting, VecSet-based ShapeVAE, Dense DiT Denoiser, Sparse DC VAE, Sparse DiT Denoiser, CUDA, cuBLASLt, QEM Decimation, UV Unwrapping, Texture Back Projection"
+  "description": "How I built VARCO 3D’s 3B-parameter foundation model, from the 3D representation and sparse attention to training the diffusion transformer and VAE from scratch.",
+  "keywords": "VARCO 3D, NC AI, 3D Generative Foundation Model, 3D Representation, Sparse 3D Diffusion Transformer, Variational Autoencoder, Sparse 3D Attention, Geometry Processing, Quad Remeshing, Mixed-Integer Programming, CUDA, cuBLASLt, QEM Decimation, UV Unwrapping, Texture Back Projection"
 }
