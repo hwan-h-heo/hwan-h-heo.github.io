@@ -1,6 +1,6 @@
 const { render: renderSiteIcon } = require('../../assets/js/site-icons');
 const { renderSiteHeader } = require('./site-header');
-const cheerio = require('cheerio');
+const { JSDOM } = require('jsdom');
 const { getPortfolioAuthor } = require('./portfolio-profile');
 const { renderSocialImageMetadata } = require('./social-images');
 
@@ -58,19 +58,21 @@ function renderProjectPage({ project, contentHtml, projectNav = null, canonicalU
     const heroTitle = project.heroTitle || title;
     const colon = heroTitle.indexOf(':');
     const heroHtml = colon >= 0 ? `<span>${escapeHtml(heroTitle.slice(0,colon+1))}</span>${escapeHtml(heroTitle.slice(colon+1).trim())}` : escapeHtml(heroTitle);
-    const $ = cheerio.load(contentHtml, null, false);
+    const fragment = JSDOM.fragment(contentHtml);
     const entries = [['overview','Overview']];
     const usedIds = new Set(['overview','contributions']);
     if (project.contributions?.length) entries.push(['contributions','Core contributions']);
-    $('h2').each((_, node) => {
-        const heading = $(node), label = heading.text();
-        const base = heading.attr('id') || label.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || 'section';
+    fragment.querySelectorAll('h2').forEach((heading) => {
+        const label = heading.textContent;
+        const base = heading.id || label.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || 'section';
         let id = base, suffix = 2;
         while (usedIds.has(id)) id = `${base}-${suffix++}`;
-        usedIds.add(id); heading.attr('id',id); entries.push([id,label]);
+        usedIds.add(id); heading.id = id; entries.push([id,label]);
     });
     // Keep every authored node, including MathJax source, figures and code.
-    const article = $.html();
+    const template = fragment.ownerDocument.createElement('template');
+    template.content.append(fragment);
+    const article = template.innerHTML;
     const media = project.overviewMedia;
     const mediaHtml = media?.src ? `<figure class="case-visual project-overview-media">
         <video muted loop playsinline preload="none" poster="${escapeHtml(media.poster || '')}" aria-label="${escapeHtml(media.ariaLabel || 'Project showcase')}">

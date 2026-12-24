@@ -18,8 +18,8 @@
     <link href="/css/sidebar-nav.css" rel="stylesheet" />
     <link href="../css/typography.css" rel="stylesheet" />
     <link href="../css/post.css" rel="stylesheet" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" />
+    <link rel="stylesheet" href="/vendor/katex/katex.min.css">
+    <link rel="stylesheet" href="/vendor/prismjs/themes/prism.min.css" />
     <link href="./editor.css" rel="stylesheet" />
 </head>
 <body>
@@ -540,11 +540,12 @@
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+    <script src="/vendor/marked/marked.min.js"></script>
+    <script src="/vendor/dompurify/purify.min.js"></script>
+    <script defer src="/vendor/katex/katex.min.js"></script>
+    <script defer src="/vendor/katex/contrib/auto-render.min.js"></script>
+    <script src="/vendor/prismjs/components/prism-core.min.js"></script>
+    <script src="/vendor/prismjs/plugins/autoloader/prism-autoloader.min.js" data-autoloader-path="/vendor/prismjs/components/"></script>
     <script src="/assets/js/site-icons.js"></script>
     <script src="../js/markdown-with-math.js"></script>
     <script src="./editor.js"></script>

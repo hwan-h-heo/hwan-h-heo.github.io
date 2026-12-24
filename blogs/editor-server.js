@@ -1,8 +1,8 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
-const url = require('url');
 const { normalizeMathMarkdown } = require('./js/markdown-with-math');
+const { resolveBrowserAsset } = require('./lib/browser-assets');
 
 const {
     POST_CATEGORIES,
@@ -14,6 +14,8 @@ const {
 } = require('./lib/site-data');
 
 const PORT = 3030;
+const HOST = '127.0.0.1';
+const allowedHosts = new Set([`${HOST}:${PORT}`, `localhost:${PORT}`]);
 const ROOT_DIR = __dirname;
 const SITE_ROOT_DIR = path.join(ROOT_DIR, '..');
 const POSTS_DIR = path.join(ROOT_DIR, 'posts');
@@ -21,6 +23,10 @@ const DRAFTS_DIR = path.join(ROOT_DIR, 'editor', 'drafts');
 const DRAFT_ASSETS_DIR = path.join(ROOT_DIR, 'editor', 'draft-assets');
 const POST_ID_PATTERN = /^\d{6}_[A-Za-z0-9_]+$/;
 const CONTENT_DELIMITER = '--- 여기부터 실제 콘텐츠 ---';
+const MAX_JSON_BYTES = 2 * 1024 * 1024;
+const MAX_IMAGE_BYTES = 20 * 1024 * 1024;
+const MAX_MULTIPART_BYTES = MAX_IMAGE_BYTES + 64 * 1024;
+const draftImageExtensions = /\.(?:gif|jpe?g|png|webp)$/i;
 
 const mimeTypes = {
     '.html': 'text/html',
@@ -28,13 +34,19 @@ const mimeTypes = {
     '.css': 'text/css',
     '.json': 'application/json',
     '.png': 'image/png',
-    '.jpg': 'image/jpg',
+    '.jpg': 'image/jpeg',
     '.jpeg': 'image/jpeg',
     '.gif': 'image/gif',
     '.webp': 'image/webp',
+    '.avif': 'image/avif',
     '.svg': 'image/svg+xml',
     '.ico': 'image/x-icon',
-    '.md': 'text/markdown'
+    '.md': 'text/markdown',
+    '.mp4': 'video/mp4',
+    '.webm': 'video/webm',
+    '.woff': 'font/woff',
+    '.woff2': 'font/woff2',
+    '.ttf': 'font/ttf'
 };
 
 ensureDirSync(DRAFTS_DIR);
@@ -51,15 +63,22 @@ function sendJson(res, statusCode, payload) {
     res.end(JSON.stringify(payload));
 }
 
-function serveStaticFile(filePath, res) {
+function serveStaticFile(filePath, req, res) {
+    const ext = path.extname(filePath).toLowerCase();
+    const contentType = mimeTypes[ext] || 'application/octet-stream';
+    if (req.method === 'HEAD') {
+        res.writeHead(200, { 'Content-Type': contentType, 'Content-Length': fs.statSync(filePath).size });
+        res.end();
+        return;
+    }
+
     fs.readFile(filePath, (err, data) => {
         if (err) {
             sendJson(res, 404, { error: 'File not found' });
             return;
         }
 
-        const ext = path.extname(filePath);
-        res.writeHead(200, { 'Content-Type': mimeTypes[ext] || 'application/octet-stream' });
+        res.writeHead(200, { 'Content-Type': contentType });
         res.end(data);
     });
 }
@@ -69,6 +88,16 @@ function resolveInside(baseDir, targetPath) {
     const resolvedBase = path.resolve(baseDir);
     if (resolvedPath !== resolvedBase && !resolvedPath.startsWith(`${resolvedBase}${path.sep}`)) {
         throw new Error('Invalid path');
+    }
+    if (fs.realpathSync(resolvedBase) !== resolvedBase) {
+        throw new Error('Invalid path');
+    }
+    let current = resolvedBase;
+    for (const segment of path.relative(resolvedBase, resolvedPath).split(path.sep).filter(Boolean)) {
+        current = path.join(current, segment);
+        if (fs.lstatSync(current, { throwIfNoEntry: false })?.isSymbolicLink()) {
+            throw new Error('Invalid path');
+        }
     }
     return resolvedPath;
 }
@@ -83,84 +112,65 @@ function sanitizeFileName(fileName, defaultExtension = '') {
         : normalized;
 }
 
-function parseJsonBody(req) {
-    return new Promise((resolve, reject) => {
-        let body = '';
-
-        req.on('data', (chunk) => {
-            body += chunk.toString();
-        });
-
-        req.on('end', () => {
-            if (!body) {
-                resolve({});
-                return;
-            }
-
-            try {
-                resolve(JSON.parse(body));
-            } catch (error) {
-                reject(new Error('Invalid JSON'));
-            }
-        });
-
-        req.on('error', reject);
-    });
+function requestError(statusCode, message) {
+    return Object.assign(new Error(message), { statusCode });
 }
 
-function parseMultipart(req, callback) {
-    const contentType = req.headers['content-type'] || '';
-    const boundary = contentType.split('boundary=')[1];
-    if (!boundary) {
-        callback(new Error('No boundary found'));
-        return;
+async function readRequestBody(req, limit) {
+    if (Number(req.headers['content-length']) > limit) {
+        throw requestError(413, 'Request body is too large');
     }
-
-    let data = Buffer.alloc(0);
-    req.on('data', (chunk) => {
-        data = Buffer.concat([data, chunk]);
-    });
-
-    req.on('end', () => {
-        const parts = [];
-        const boundaryBuffer = Buffer.from(`--${boundary}`);
-        let start = 0;
-
-        while (true) {
-            const boundaryIndex = data.indexOf(boundaryBuffer, start);
-            if (boundaryIndex === -1) {
-                break;
-            }
-
-            const nextBoundaryIndex = data.indexOf(boundaryBuffer, boundaryIndex + boundaryBuffer.length);
-            if (nextBoundaryIndex === -1) {
-                break;
-            }
-
-            const partData = data.slice(boundaryIndex + boundaryBuffer.length, nextBoundaryIndex);
-            const headerEnd = partData.indexOf(Buffer.from('\r\n\r\n'));
-            if (headerEnd !== -1) {
-                const headers = partData.slice(0, headerEnd).toString();
-                const content = partData.slice(headerEnd + 4, partData.length - 2);
-                const nameMatch = headers.match(/name="([^"]+)"/);
-                const filenameMatch = headers.match(/filename="([^"]+)"/);
-                const contentTypeMatch = headers.match(/content-type:\s*([^\r\n]+)/i);
-
-                if (nameMatch) {
-                    parts.push({
-                        name: nameMatch[1],
-                        filename: filenameMatch ? path.basename(filenameMatch[1]) : null,
-                        contentType: contentTypeMatch ? contentTypeMatch[1].trim() : '',
-                        data: content
-                    });
-                }
-            }
-
-            start = nextBoundaryIndex;
+    const chunks = [];
+    let bytes = 0;
+    for await (const chunk of req.iterator({ destroyOnReturn: false })) {
+        bytes += chunk.length;
+        if (bytes > limit) {
+            throw requestError(413, 'Request body is too large');
         }
+        chunks.push(chunk);
+    }
+    return Buffer.concat(chunks, bytes);
+}
 
-        callback(null, parts);
-    });
+async function parseJsonBody(req) {
+    if (!/^application\/json(?:\s*;|$)/i.test(req.headers['content-type'] || '')) {
+        throw requestError(415, 'Expected application/json');
+    }
+    const body = await readRequestBody(req, MAX_JSON_BYTES);
+    try {
+        const payload = JSON.parse(body.toString('utf8'));
+        if (payload === null || Array.isArray(payload) || typeof payload !== 'object') {
+            throw new Error('Expected an object');
+        }
+        return payload;
+    } catch {
+        throw requestError(400, 'Invalid JSON object');
+    }
+}
+
+function isDraftImage(filename, data) {
+    switch (path.extname(filename).toLowerCase()) {
+        case '.png': return data.subarray(0, 8).equals(Buffer.from('89504e470d0a1a0a', 'hex'));
+        case '.jpg':
+        case '.jpeg': return data.subarray(0, 3).equals(Buffer.from('ffd8ff', 'hex'));
+        case '.gif': return /^GIF8[79]a$/.test(data.toString('latin1', 0, 6));
+        case '.webp': return data.toString('latin1', 0, 4) === 'RIFF' && data.toString('latin1', 8, 12) === 'WEBP';
+        default: return false;
+    }
+}
+
+function writeNewImage(filePath, data) {
+    const descriptor = fs.openSync(filePath, 'wx');
+    try {
+        try {
+            fs.writeFileSync(descriptor, data);
+        } finally {
+            fs.closeSync(descriptor);
+        }
+    } catch (error) {
+        fs.unlinkSync(filePath);
+        throw error;
+    }
 }
 
 function isValidIsoDate(value) {
@@ -267,7 +277,7 @@ function readPostBundle(postId) {
 
     const contents = {};
     POST_LANGUAGES.forEach((language) => {
-        const filePath = path.join(POSTS_DIR, postId, `content-${language}.md`);
+        const filePath = resolveInside(POSTS_DIR, path.join(postId, `content-${language}.md`));
         if (fs.existsSync(filePath)) {
             contents[language] = stripLegacyContentPreamble(fs.readFileSync(filePath, 'utf8'));
         }
@@ -556,9 +566,22 @@ function migrateDraftAssets(content, postId, migrationState) {
 
         const destinationPath = resolveInside(postAssetsDir, assetName);
         if (!migrationState.copiedAssets.has(assetName)) {
-            fs.copyFileSync(sourcePath, destinationPath);
+            if (fs.statSync(sourcePath).size > MAX_IMAGE_BYTES) {
+                throw new Error(`Draft asset "${assetName}" is too large.`);
+            }
+            const image = fs.readFileSync(sourcePath);
+            if (!isDraftImage(assetName, image)) {
+                throw new Error(`Draft asset "${assetName}" is not a supported raster image.`);
+            }
+            if (fs.existsSync(destinationPath)) {
+                if (fs.statSync(destinationPath).size !== image.length || !fs.readFileSync(destinationPath).equals(image)) {
+                    throw new Error(`A different post asset already uses the name "${assetName}".`);
+                }
+            } else {
+                writeNewImage(destinationPath, image);
+                migrationState.createdAssets.push(destinationPath);
+            }
             migrationState.copiedAssets.add(assetName);
-            migrationState.createdAssets.push(destinationPath);
         }
 
         const sourceReference = `./draft-assets/${assetName}`;
@@ -661,9 +684,8 @@ function handleDraftRead(pathname, res) {
     }
 }
 
-async function handleDraftSave(req, res) {
+function handleDraftSave(body, res) {
     try {
-        const body = await parseJsonBody(req);
         const fileName = sanitizeFileName(body.filename, '.md');
         const content = typeof body.content === 'string' ? body.content : '';
         const draftPath = resolveInside(DRAFTS_DIR, fileName);
@@ -686,33 +708,42 @@ function handleDraftDelete(pathname, res) {
     }
 }
 
-function handleUploadImage(req, res) {
-    parseMultipart(req, (err, parts) => {
-        if (err) {
-            sendJson(res, 400, { error: 'Invalid multipart data' });
-            return;
-        }
-
-        const imagePart = parts.find((part) => part.name === 'image');
-        if (!imagePart || !imagePart.filename) {
-            sendJson(res, 400, { error: 'No image file found' });
-            return;
-        }
-
-        try {
-            const safeName = sanitizeFileName(imagePart.filename);
-            const targetPath = resolveInside(DRAFT_ASSETS_DIR, safeName);
-            fs.writeFileSync(targetPath, imagePart.data);
-
-            sendJson(res, 200, {
-                success: true,
-                filename: safeName,
-                serverPath: `/editor/draft-assets/${safeName}`,
-                relativePath: `./draft-assets/${safeName}`
-            });
-        } catch (error) {
-            sendJson(res, 500, { error: 'Failed to save image' });
-        }
+async function handleUploadImage(req, res) {
+    const contentType = req.headers['content-type'] || '';
+    if (!/^multipart\/form-data\s*;/i.test(contentType)) {
+        throw requestError(415, 'Expected a multipart image upload');
+    }
+    const body = await readRequestBody(req, MAX_MULTIPART_BYTES);
+    let form;
+    try {
+        form = await new Response(body, { headers: { 'Content-Type': contentType } }).formData();
+    } catch {
+        throw requestError(400, 'Invalid multipart data');
+    }
+    const files = form.getAll('image');
+    const image = files[0];
+    if (files.length !== 1 || !(image instanceof File) || !/^[a-z\d][\w.-]*$/i.test(image.name)) {
+        throw requestError(400, 'Expected one image with a valid filename');
+    }
+    if (image.size > MAX_IMAGE_BYTES) {
+        throw requestError(413, 'Image exceeds the 20 MiB limit');
+    }
+    const data = Buffer.from(await image.arrayBuffer());
+    if (!isDraftImage(image.name, data)) {
+        throw requestError(415, 'Expected a PNG, JPEG, GIF, or WebP image');
+    }
+    const targetPath = resolveInside(DRAFT_ASSETS_DIR, image.name);
+    try {
+        writeNewImage(targetPath, data);
+    } catch (error) {
+        if (error.code === 'EEXIST') throw requestError(409, 'An image with that name already exists');
+        throw error;
+    }
+    sendJson(res, 200, {
+        success: true,
+        filename: image.name,
+        serverPath: `/editor/draft-assets/${image.name}`,
+        relativePath: `./draft-assets/${image.name}`
     });
 }
 
@@ -746,42 +777,64 @@ function handleLegacySinglePostSave(body, res) {
 }
 
 function resolveStaticPath(pathname) {
-    const normalizedPath = pathname === '/' ? '/editor/' : pathname;
-    const cleanPath = path.posix.normalize(normalizedPath);
-    const relativePath = cleanPath.startsWith('/') ? cleanPath.slice(1) : cleanPath;
-
-    if (relativePath.startsWith('assets/') || relativePath.startsWith('projects/')) {
+    const decoded = decodeURIComponent(pathname);
+    if (decoded.includes('\\') || decoded.split('/').some((part) => part.startsWith('.'))) {
+        return null;
+    }
+    if (decoded.startsWith('/vendor/')) {
+        return resolveBrowserAsset(decoded);
+    }
+    if (decoded === '/' || decoded === '/editor' || decoded === '/editor/') {
+        return resolveInside(ROOT_DIR, 'editor/index.html');
+    }
+    const relativePath = decoded.replace(/^\/+/, '');
+    if (/^editor\/(?:index\.html|edit\.html|editor\.css|editor\.js)$/.test(relativePath)) {
+        return resolveInside(ROOT_DIR, relativePath);
+    }
+    if (/^editor\/draft-assets\/[^/]+$/.test(relativePath) && draftImageExtensions.test(relativePath)) {
+        return resolveInside(DRAFT_ASSETS_DIR, path.basename(relativePath));
+    }
+    if (relativePath.startsWith('assets/') || relativePath === 'css/sidebar-nav.css' || /^projects\/[\w-]+\/assets\//.test(relativePath)) {
         return resolveInside(SITE_ROOT_DIR, relativePath);
     }
-
-    if (relativePath === 'css/sidebar-nav.css') {
-        return resolveInside(SITE_ROOT_DIR, relativePath);
+    if (/^(?:css\/[^/]+\.css|js\/[^/]+\.js|posts\/\d{6}_[A-Za-z0-9_]+\/assets\/.+)$/.test(relativePath)) {
+        return resolveInside(ROOT_DIR, relativePath);
     }
-
-    let resolvedPath = resolveInside(ROOT_DIR, relativePath);
-
-    if (fs.existsSync(resolvedPath) && fs.statSync(resolvedPath).isDirectory()) {
-        resolvedPath = path.join(resolvedPath, 'index.html');
-    }
-
-    return resolvedPath;
+    return null;
 }
 
-const server = http.createServer(async (req, res) => {
-    const parsedUrl = url.parse(req.url, true);
-    const pathname = parsedUrl.pathname;
-
-    res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-
-    if (req.method === 'OPTIONS') {
-        res.writeHead(200);
-        res.end();
+const server = http.createServer({ requestTimeout: 30_000 }, async (req, res) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
+    const host = req.headers.host;
+    if (!allowedHosts.has(host)) {
+        sendJson(res, 403, { error: 'The editor is available on the loopback interface only' });
+        return;
+    }
+    const expectedOrigin = `http://${host}`;
+    let pathname;
+    try {
+        const requestUrl = new URL(req.url, expectedOrigin);
+        if (!req.url.startsWith('/') || requestUrl.origin !== expectedOrigin) {
+            throw new Error('Invalid request URL');
+        }
+        pathname = requestUrl.pathname;
+    } catch {
+        sendJson(res, 400, { error: 'Invalid request URL' });
         return;
     }
 
     if (pathname.startsWith('/api/')) {
+        res.setHeader('Cache-Control', 'no-store');
+        const origin = req.headers.origin;
+        const fetchSite = req.headers['sec-fetch-site'];
+        const browserRequestsFromAnotherSite = fetchSite === 'cross-site' || fetchSite === 'same-site';
+        const readOnly = req.method === 'GET' || req.method === 'HEAD';
+        if (browserRequestsFromAnotherSite || (origin !== expectedOrigin && (!readOnly || origin))) {
+            sendJson(res, 403, { error: 'Editor API requests must come from the editor origin' });
+            return;
+        }
         try {
             if (pathname === '/api/editor-bootstrap' && req.method === 'GET') {
                 sendJson(res, 200, buildBootstrapPayload());
@@ -806,7 +859,7 @@ const server = http.createServer(async (req, res) => {
             }
 
             if (pathname === '/api/draft' && req.method === 'POST') {
-                await handleDraftSave(req, res);
+                handleDraftSave(await parseJsonBody(req), res);
                 return;
             }
 
@@ -816,7 +869,7 @@ const server = http.createServer(async (req, res) => {
             }
 
             if (pathname === '/api/upload-image' && req.method === 'POST') {
-                handleUploadImage(req, res);
+                await handleUploadImage(req, res);
                 return;
             }
 
@@ -846,7 +899,11 @@ const server = http.createServer(async (req, res) => {
                 }
 
                 const [postId, language] = parts.map(decodeURIComponent);
-                const filePath = resolveInside(path.join(POSTS_DIR, postId), `content-${language}.md`);
+                if (!POST_ID_PATTERN.test(postId) || !POST_LANGUAGES.includes(language)) {
+                    sendJson(res, 400, { error: 'Invalid post ID or language' });
+                    return;
+                }
+                const filePath = resolveInside(POSTS_DIR, path.join(postId, `content-${language}.md`));
                 if (!fs.existsSync(filePath)) {
                     sendJson(res, 404, { error: 'Post content not found' });
                     return;
@@ -864,7 +921,8 @@ const server = http.createServer(async (req, res) => {
 
             sendJson(res, 404, { error: 'API endpoint not found' });
         } catch (error) {
-            const statusCode = error.validationErrors ? 400 : 500;
+            const statusCode = error.statusCode || (error.validationErrors ? 400 : 500);
+            if (statusCode === 413) res.setHeader('Connection', 'close');
             sendJson(res, statusCode, {
                 error: error.message || 'Internal server error',
                 details: error.validationErrors || undefined
@@ -873,19 +931,25 @@ const server = http.createServer(async (req, res) => {
         return;
     }
 
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+        res.setHeader('Allow', 'GET, HEAD');
+        sendJson(res, 405, { error: 'Method not allowed' });
+        return;
+    }
     try {
         const filePath = resolveStaticPath(pathname);
-        if (!fs.existsSync(filePath)) {
+        if (!filePath || !fs.statSync(filePath, { throwIfNoEntry: false })?.isFile()) {
             sendJson(res, 404, { error: 'File not found' });
             return;
         }
-        serveStaticFile(filePath, res);
+        if (pathname.startsWith('/editor/draft-assets/')) res.setHeader('Cache-Control', 'no-store');
+        serveStaticFile(filePath, req, res);
     } catch (error) {
         sendJson(res, 404, { error: 'File not found' });
     }
 });
 
-server.listen(PORT, () => {
+server.listen(PORT, HOST, () => {
     console.log(`Editor server running at http://localhost:${PORT}/`);
     console.log(`Editor UI: http://localhost:${PORT}/editor/`);
     console.log(`Drafts directory: ${DRAFTS_DIR}`);

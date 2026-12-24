@@ -86,22 +86,8 @@ function addPostTarget(targets, post, language = '') {
     languages.forEach((entry) => targets.get(post.id).add(entry));
 }
 
-function isToolingFile(filePath) {
-    const toolingFiles = new Set([
-        'package.json',
-        'blogs/package.json'
-    ]);
-    const toolingPrefixes = [
-        'scripts/'
-    ];
-
-    return toolingFiles.has(filePath) || toolingPrefixes.some((prefix) => filePath.startsWith(prefix));
-}
-
 function isIgnoredFile(filePath) {
-    return filePath === 'package-lock.json'
-        || filePath === 'blogs/package-lock.json'
-        || filePath.startsWith('blogs/dist/');
+    return filePath.startsWith('blogs/dist/') || filePath.startsWith('scripts/');
 }
 
 function isStaticCopyFile(filePath) {
@@ -128,7 +114,7 @@ function analyzeChangedFiles(changedFiles, siteData) {
     const fullBuildReasons = [];
 
     unique(changedFiles.map(normalizePath)).forEach((filePath) => {
-        if (!filePath || isIgnoredFile(filePath) || isToolingFile(filePath)) {
+        if (!filePath || isIgnoredFile(filePath)) {
             return;
         }
 

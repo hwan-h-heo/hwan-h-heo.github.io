@@ -1,23 +1,23 @@
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
-const { load } = require('cheerio');
+const { JSDOM } = require('jsdom');
 const { marked } = require('marked');
 const { parseMarkdownWithMath } = require('../js/markdown-with-math');
 const { parsePostMarkdownSource } = require('./post-runtime-dependencies');
 
 function extractSearchText(markdown) {
     const { content } = parsePostMarkdownSource(markdown);
-    const $ = load(parseMarkdownWithMath(content, (source) => marked.parse(source)));
-    $('script,style,template,noscript,svg,canvas,iframe,nav,dialog,button,input,select,textarea,[hidden],[aria-hidden="true"]').remove();
-    $('img[alt]').each((index, image) => {
-        $(image).replaceWith($('<span>').text(` ${$(image).attr('alt')} `));
+    const fragment = JSDOM.fragment(parseMarkdownWithMath(content, (source) => marked.parse(source)));
+    fragment.querySelectorAll('script,style,template,noscript,svg,canvas,iframe,nav,dialog,button,input,select,textarea,[hidden],[aria-hidden="true"]').forEach((element) => element.remove());
+    fragment.querySelectorAll('img[alt]').forEach((image) => {
+        image.replaceWith(` ${image.getAttribute('alt')} `);
     });
     // Keep rendered block boundaries, while folding source-only soft line breaks.
     const paragraphBreak = '\u2029';
-    $('br').replaceWith(paragraphBreak);
-    $('h1,h2,h3,h4,h5,h6,p,li,figcaption,blockquote,pre,tr,div,section,figure,summary').append(paragraphBreak);
-    return $('body').text()
+    fragment.querySelectorAll('br').forEach((element) => element.replaceWith(paragraphBreak));
+    fragment.querySelectorAll('h1,h2,h3,h4,h5,h6,p,li,figcaption,blockquote,pre,tr,div,section,figure,summary').forEach((element) => element.append(paragraphBreak));
+    return fragment.textContent
         .normalize('NFC')
         .split(paragraphBreak)
         .map((line) => line.replace(/\s+/g, ' ').trim())

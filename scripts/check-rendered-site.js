@@ -488,17 +488,7 @@ async function main() {
     });
     const siteOrigin = new URL(baseUrl).origin;
     await context.route('**/*', async (route) => {
-        const request = route.request();
-        const requestUrl = new URL(request.url());
-        const requestOrigin = requestUrl.origin;
-        if (requestOrigin !== siteOrigin) {
-            const isEditorDependency = request.resourceType() === 'script'
-                && ['cdn.jsdelivr.net', 'cdnjs.cloudflare.com'].includes(requestUrl.hostname)
-                && request.frame().url().includes('/blogs/editor/');
-            if (isEditorDependency) {
-                await route.continue();
-                return;
-            }
+        if (new URL(route.request().url()).origin !== siteOrigin) {
             await route.abort();
             return;
         }

@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const cheerio = require('cheerio');
+const { JSDOM } = require('jsdom');
 
 const repoRoot = path.join(__dirname, '..');
 const postsRoot = path.join(repoRoot, 'blogs', 'posts');
@@ -58,27 +58,27 @@ function protectBlocks(source) {
     };
 }
 
-function normalizeLegacyTocLists($) {
-    $('ul > ul, ul > ol, ol > ul, ol > ol').each((index, list) => {
-        const parentItem = $(list).prev('li');
-        if (parentItem.length) {
+function normalizeLegacyTocLists(fragment) {
+    fragment.querySelectorAll('ul > ul, ul > ol, ol > ul, ol > ol').forEach((list) => {
+        const parentItem = list.previousElementSibling;
+        if (parentItem?.matches('li')) {
             parentItem.append(list);
         }
     });
 }
 
 function getManualTocHeadingLevels(tocHtml) {
-    const $ = cheerio.load(tocHtml, null, false);
+    const fragment = JSDOM.fragment(tocHtml);
     const levels = new Map();
 
-    normalizeLegacyTocLists($);
-    $('li').each((index, item) => {
-        const anchor = $(item).children('a[href^="#"]').first();
-        if (!anchor.length) {
+    normalizeLegacyTocLists(fragment);
+    fragment.querySelectorAll('li').forEach((item) => {
+        const anchor = item.querySelector(':scope > a[href^="#"]');
+        if (!anchor) {
             return;
         }
 
-        const rawId = anchor.attr('href').slice(1);
+        const rawId = anchor.getAttribute('href').slice(1);
         let id = rawId;
         try {
             id = decodeURIComponent(rawId);
@@ -86,7 +86,10 @@ function getManualTocHeadingLevels(tocHtml) {
             id = rawId;
         }
 
-        const nestingDepth = $(item).parents('li').length;
+        let nestingDepth = 0;
+        for (let ancestor = item.parentElement?.closest('li'); ancestor; ancestor = ancestor.parentElement?.closest('li')) {
+            nestingDepth += 1;
+        }
         levels.set(id, Math.min(4, 2 + nestingDepth));
     });
 

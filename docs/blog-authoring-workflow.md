@@ -25,7 +25,9 @@ It also adds a draft metadata entry to `blogs/data/site-data.json` with:
 - `status: "draft"`
 - `updated`
 
-Draft posts are not generated in public output.
+Draft posts are omitted from the generated pages and browser metadata. Keep
+private draft text and metadata in the local editor or another private location
+until they are ready to commit to the public repository.
 
 ## Add Images
 
@@ -140,7 +142,11 @@ cd blogs
 npm run edit
 ```
 
-The editor API runs on port `3030`. Its Publishing panel edits slug, descriptions, tags, cover, status, and updated date together with the Markdown body.
+Open `http://localhost:3030/editor/` on the machine running the editor, or use
+SSH local port forwarding. The API accepts writes from that same origin.
+The Publishing panel edits slug, descriptions, tags, cover, status, and
+updated date together with the Markdown body. Uploads accept PNG, JPEG, GIF,
+and WebP images up to 20 MiB.
 
 ## Publish
 

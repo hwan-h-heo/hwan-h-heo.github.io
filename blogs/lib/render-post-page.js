@@ -69,18 +69,18 @@ function renderConditionalHeadAssets(runtimeFeatures) {
     }
 
     if (runtimeFeatures.prism) {
-        assets.push('    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.28.0/themes/prism.min.css" rel="stylesheet" />');
+        assets.push('    <link href="/vendor/prismjs/themes/prism.min.css" rel="stylesheet" />');
         assets.push('    <link href="/blogs/css/code-copy.css" rel="stylesheet" />');
     }
 
     if (runtimeFeatures.modelViewer) {
-        assets.push('    <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>');
+        assets.push('    <script type="module" src="https://unpkg.com/@google/model-viewer@4.4.0/dist/model-viewer.min.js"></script>');
     }
 
     if (runtimeFeatures.katex) {
-        assets.push('    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">');
-        assets.push('    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>');
-        assets.push('    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>');
+        assets.push('    <link rel="stylesheet" href="/vendor/katex/katex.min.css">');
+        assets.push('    <script defer src="/vendor/katex/katex.min.js"></script>');
+        assets.push('    <script defer src="/vendor/katex/contrib/auto-render.min.js"></script>');
     }
 
     return assets.join('\n');
@@ -90,8 +90,8 @@ function renderConditionalBodyScripts(runtimeFeatures) {
     const scripts = [];
 
     if (runtimeFeatures.prism) {
-        scripts.push('    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.28.0/components/prism-core.min.js"></script>');
-        scripts.push('    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.28.0/plugins/autoloader/prism-autoloader.min.js"></script>');
+        scripts.push('    <script src="/vendor/prismjs/components/prism-core.min.js"></script>');
+        scripts.push('    <script src="/vendor/prismjs/plugins/autoloader/prism-autoloader.min.js" data-autoloader-path="/vendor/prismjs/components/"></script>');
         scripts.push('    <script src="/blogs/js/code-copy.js"></script>');
     }
 

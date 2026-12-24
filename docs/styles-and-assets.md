@@ -43,6 +43,10 @@ the pinned packages under `blogs/node_modules/` are copied selectively into
 `blogs/dist/vendor/three/` and `blogs/dist/vendor/tween/`. These generated files
 are not authored deployment assets and must not be edited or committed.
 
+KaTeX, Prism, Marked, and DOMPurify also come from the blog lockfile. The build
+copies their browser files into `blogs/dist/vendor/`. The local editor serves
+those same files from the installed packages so it can run before a build.
+
 The site icon sprite contains only the selected upstream SVG paths needed by
 the UI and has no runtime package dependency. Keep the accompanying MIT
 license at `assets/icons/LICENSE.site-icons.txt`; when adding an icon,

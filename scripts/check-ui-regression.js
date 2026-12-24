@@ -578,6 +578,8 @@ async function assertBlogHomeInteractions(page, testCase, width, options) {
             const hero = document.querySelector('.blog-editorial-hero');
             const title = hero?.querySelector('h1');
             const deck = hero?.querySelector('.blog-home-hero-deck');
+            const backdrop = hero?.querySelector('.blog-editorial-backdrop');
+            const backdropStyle = backdrop && getComputedStyle(backdrop);
             const visuals = Array.from(hero?.querySelectorAll('.blog-editorial-visual') || []);
             const featureLabel = document.querySelector('.blog-feature-label');
             const byline = hero?.querySelector('.blog-publication-byline');
@@ -585,8 +587,9 @@ async function assertBlogHomeInteractions(page, testCase, width, options) {
                 backgroundImage: hero ? getComputedStyle(hero).backgroundImage : '',
                 heroHeight: hero?.getBoundingClientRect().height || Number.POSITIVE_INFINITY,
                 technicalVisualsHidden: visuals.length === 3 && visuals.every((visual) => getComputedStyle(visual).display === 'none'),
-                sharedScene: getComputedStyle(document.body, '::before').backgroundImage.includes('/assets/hero/sculpture/poster-')
-                    && getComputedStyle(hero).backgroundColor === 'rgb(16, 16, 17)',
+                sharedScene: getComputedStyle(document.body, '::before').backgroundImage.includes('/assets/hero/sculpture/poster-'),
+                maskedCover: backdropStyle?.backgroundColor === 'rgb(16, 16, 17)'
+                    && backdropStyle.maskImage.includes('linear-gradient') && backdropStyle.pointerEvents === 'none',
                 featureOpeningGap: featureLabel && hero
                     ? featureLabel.getBoundingClientRect().top - hero.getBoundingClientRect().bottom
                     : Number.NEGATIVE_INFINITY,
@@ -608,7 +611,7 @@ async function assertBlogHomeInteractions(page, testCase, width, options) {
                     : false
             };
         });
-        assert(compactHeroState.backgroundImage === 'none' && compactHeroState.sharedScene, 'Compact Blog banner or its underlying sculpture backdrop is missing.');
+        assert(compactHeroState.backgroundImage === 'none' && compactHeroState.sharedScene && compactHeroState.maskedCover, 'Compact Blog cover or its underlying sculpture backdrop is missing.');
         assert(compactHeroState.heroHeight <= 400, `Compact Blog hero grew beyond 400px: ${compactHeroState.heroHeight}px.`);
         assert(compactHeroState.featureOpeningGap >= 30, `Compact Featured begins too close to the Hero: ${compactHeroState.featureOpeningGap}px.`);
         assert(
@@ -680,6 +683,8 @@ async function assertBlogHomeInteractions(page, testCase, width, options) {
         const heroIntro = document.querySelector('.blog-home-hero-deck');
         const hero = document.querySelector('.blog-editorial-hero');
         const heroCopy = document.querySelector('.blog-home-hero-copy');
+        const backdrop = hero?.querySelector('.blog-editorial-backdrop');
+        const backdropStyle = backdrop && getComputedStyle(backdrop);
         const heroIntroStyle = getComputedStyle(heroIntro);
         const heroIntroRange = document.createRange();
         heroIntroRange.selectNodeContents(heroIntro);
@@ -747,8 +752,8 @@ async function assertBlogHomeInteractions(page, testCase, width, options) {
                 && getComputedStyle(document.body, '::before').position === 'fixed'
                 && getComputedStyle(document.body, '::before').pointerEvents === 'none'
                 && !document.querySelector('.pbr-scene'),
-            restoredBanner: getComputedStyle(hero).backgroundColor === 'rgb(16, 16, 17)'
-                && getComputedStyle(hero, '::before').backgroundImage.includes('linear-gradient')
+            maskedCover: backdropStyle?.backgroundColor === 'rgb(16, 16, 17)'
+                && backdropStyle.maskImage.includes('linear-gradient') && backdropStyle.pointerEvents === 'none'
                 && ['hierarchy', 'sparse', 'varco'].every((name, index) => {
                     const visual = hero.querySelector(`.blog-editorial-visual--${name}`);
                     const assets = ['hero-frame-3-30.webp', 'sparse-pipeline.png', 'remote-d832175607cd.png'];
@@ -856,7 +861,7 @@ async function assertBlogHomeInteractions(page, testCase, width, options) {
         'Blog banner title lost its original light-on-dark treatment.'
     );
     assert(initialTitleState.heroIntroLineCount === 1, 'Wide Blog editorial-cover standfirst is no longer a single line.');
-    assert(initialTitleState.sharedScene && initialTitleState.restoredBanner, 'Blog must retain its original collage banner above the static sculpture reading backdrop.');
+    assert(initialTitleState.sharedScene && initialTitleState.maskedCover, 'Blog must retain its masked collage above the static sculpture reading backdrop.');
     assert(initialTitleState.heroDeckIsBelowTitle, 'Wide Blog hero standfirst no longer sits beneath its title.');
     assert(initialTitleState.heroBylineFollowsDeck, 'Wide Blog hero byline no longer follows the standfirst on a right-aligned line.');
     assert(

@@ -1,6 +1,6 @@
 (function() {
     const icons = window.SiteIcons;
-    const API_BASE = 'http://localhost:3030/api';
+    const API_BASE = '/api';
     const POST_ID_PATTERN = /^\d{6}_[A-Za-z0-9_]+$/;
     const CONTENT_DELIMITER = '--- 여기부터 실제 콘텐츠 ---';
     const SIDEBAR_COLLAPSED_KEY = 'blog-editor-sidebar-collapsed';
@@ -1085,6 +1085,17 @@
         queuePreviewDiagnostics(postId, content);
     }
 
+    DOMPurify.addHook('afterSanitizeAttributes', (node) => {
+        if (node.localName !== 'iframe') return;
+
+        const source = node.getAttribute('src') || '';
+        if (!/^https:\/\/www\.youtube(?:-nocookie)?\.com\/embed\/[\w-]+(?:[?#].*)?$/.test(source)) {
+            node.remove();
+            return;
+        }
+        node.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation');
+    });
+
     function renderMarkdownHtml(content, postId) {
         const parseMarkdown = window.blogMarkdown && typeof window.blogMarkdown.parseMarkdownWithMath === 'function'
             ? window.blogMarkdown.parseMarkdownWithMath
@@ -1101,7 +1112,12 @@
             return basePath ? `${attr}=${quote}${basePath}` : match;
         });
 
-        return html;
+        return DOMPurify.sanitize(html, {
+            ADD_TAGS: ['iframe'],
+            ADD_ATTR: ['allowfullscreen'],
+            FORBID_TAGS: ['form', 'style'],
+            FORBID_ATTR: ['srcdoc', 'data-dependencies']
+        });
     }
 
     function enhanceRenderedPreview(container) {
@@ -1117,7 +1133,8 @@
                     { left: '\\(', right: '\\)', display: false },
                     { left: '\\[', right: '\\]', display: true }
                 ],
-                throwOnError: false
+                throwOnError: false,
+                trust: false
             });
         }
 
@@ -1542,8 +1559,9 @@
             const reader = new FileReader();
             reader.onload = async (loadEvent) => {
                 try {
-                    const webpBlob = await convertToWebP(loadEvent.target.result);
-                    const uploadResult = await uploadImageBlob(webpBlob, `image-${Date.now()}.webp`);
+                    const imageBlob = await convertToWebP(loadEvent.target.result);
+                    const extension = imageBlob.type === 'image/webp' ? 'webp' : 'png';
+                    const uploadResult = await uploadImageBlob(imageBlob, `image-${Date.now()}.${extension}`);
                     if (!uploadResult.success) {
                         throw new Error(uploadResult.error || 'Image upload failed');
                     }

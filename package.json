@@ -31,8 +31,9 @@
     "check:hero": "node scripts/check-hero.js"
   },
   "devDependencies": {
-    "cheerio": "^1.2.0",
     "esbuild": "0.25.12",
+    "jquery": "4.1.0",
+    "jsdom": "31.3.0",
     "playwright": "^1.61.1",
     "three": "0.180.0"
   }

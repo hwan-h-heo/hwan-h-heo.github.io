@@ -3,7 +3,8 @@
 const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
-const cheerio = require('cheerio');
+const { jQueryFactory } = require('jquery/factory-slim');
+const { JSDOM } = require('jsdom');
 
 const { SITE_URL } = require('../blogs/lib/site-config');
 const { loadRawSiteData, loadSiteData } = require('../blogs/lib/site-data');
@@ -27,12 +28,17 @@ function readText(filePath) {
     return fs.readFileSync(filePath, 'utf8');
 }
 
+function queryDocument(source, contentType = 'text/html') {
+    return jQueryFactory(new JSDOM(source, { contentType }).window);
+}
+
 function loadHtml(relativePath) {
     const filePath = path.join(distRoot, relativePath);
+    const html = readText(filePath);
     return {
         filePath,
-        html: readText(filePath),
-        $: cheerio.load(readText(filePath))
+        html,
+        $: queryDocument(html)
     };
 }
 
@@ -151,22 +157,24 @@ function collectSitemapUrls(errors) {
         errors.push('google-sitemap.xml does not match sitemap.xml.');
     }
 
-    const $ = cheerio.load(sitemapXml, { xmlMode: true });
-    if ($('urlset').length !== 1) {
+    const { document } = new JSDOM(sitemapXml, { contentType: 'application/xml' }).window;
+    const sitemapNamespace = 'http://www.sitemaps.org/schemas/sitemap/0.9';
+    const xhtmlNamespace = 'http://www.w3.org/1999/xhtml';
+    if (document.documentElement.localName !== 'urlset' || document.documentElement.namespaceURI !== sitemapNamespace) {
         errors.push('Malformed sitemap.xml: expected one <urlset> root.');
     }
 
     const urls = [];
-    $('url').each((index, element) => {
-        const loc = $(element).find('loc').first().text().trim();
+    [...document.getElementsByTagNameNS(sitemapNamespace, 'url')].forEach((element, index) => {
+        const loc = element.getElementsByTagNameNS(sitemapNamespace, 'loc')[0]?.textContent.trim();
         if (!loc) {
             errors.push(`Sitemap entry ${index} is missing <loc>.`);
             return;
         }
-        const alternates = $(element).find('xhtml\\:link').map((alternateIndex, alternate) => ({
-            hreflang: normalizeHref($(alternate).attr('hreflang')),
-            href: normalizeHref($(alternate).attr('href'))
-        })).get();
+        const alternates = [...element.getElementsByTagNameNS(xhtmlNamespace, 'link')].map((alternate) => ({
+            hreflang: normalizeHref(alternate.getAttribute('hreflang')),
+            href: normalizeHref(alternate.getAttribute('href'))
+        }));
         urls.push({ loc, alternates });
     });
 
@@ -276,6 +284,13 @@ function checkPortfolioIndex(siteData, errors) {
 
 function checkPrivatePostSources(siteData, errors) {
     const allowed = new Set(siteData.routablePosts.map((post) => post.id));
+    const browserData = JSON.parse(readText(path.join(distRoot, 'blogs/data/site-data.json')));
+    const published = new Set(siteData.posts.map((post) => post.id));
+    browserData.posts.forEach((post) => {
+        if (!published.has(post.id)) {
+            errors.push(`Non-listed post metadata was copied into browser data: ${post.id}`);
+        }
+    });
     const postsDir = path.join(distRoot, 'blogs/posts');
     fs.readdirSync(postsDir, { withFileTypes: true }).forEach((entry) => {
         if (entry.isDirectory() && fs.existsSync(path.join(postsDir, entry.name, 'content-eng.md')) && !allowed.has(entry.name)) {
@@ -797,7 +812,7 @@ function checkLegacyRedirects(siteData, errors) {
             errors.push(`Missing retired series redirect: ${entry.path}`);
             return;
         }
-        const $ = cheerio.load(readText(filePath));
+        const $ = queryDocument(readText(filePath));
         if ($('link[rel="canonical"]').attr('href') !== `${SITE_URL}${entry.target}`
             || $('meta[name="robots"]').attr('content') !== 'noindex, follow'
             || $('meta[http-equiv="refresh"]').attr('content') !== `0;url=${entry.target}`
@@ -835,7 +850,7 @@ function checkFeed(siteData, errors) {
     }
 
     const feedXml = readText(feedPath);
-    const $ = cheerio.load(feedXml, { xmlMode: true });
+    const $ = queryDocument(feedXml, 'application/xml');
     if ($('rss').attr('version') !== '2.0' || $('channel').length !== 1) {
         errors.push('RSS feed is malformed or missing an RSS 2.0 channel.');
     }

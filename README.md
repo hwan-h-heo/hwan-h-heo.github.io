@@ -5,6 +5,7 @@ Cite: https://hwan-h-heo.github.io
 
 ## Maintenance
 
+- Use Node.js 22.22.2 or a newer release in the Node.js 22 line.
 - Run `npm run setup` once to install the root verification tools and blog build dependencies.
 - Run `npm run verify` before committing. It validates content/assets, builds `blogs/dist/`, and checks every public route in Chromium.
 - Run `npm run check:legacy-ui` after the build to reject retired framework/vendor references, legacy UI class tokens, and broken site-icon sprite hrefs in both source and generated output.

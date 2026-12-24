@@ -159,6 +159,7 @@ function checkRetiredReferences(errors, filePath, source) {
     const relativePath = normalizePath(path.relative(repoRoot, filePath));
     const provenanceFile = permittedProvenanceFiles.has(relativePath);
     const editorDataFile = permittedEditorDataFiles.has(relativePath);
+    const stataGrammar = relativePath === 'blogs/dist/vendor/prismjs/components/prism-stata.min.js';
     const rules = [
         { pattern: /\biportfolio\b/gi, label: 'iPortfolio reference' },
         {
@@ -179,7 +180,9 @@ function checkRetiredReferences(errors, filePath, source) {
             const permitted = (provenanceFile
                     && /bootstrap/i.test(match[0])
                     && isPermittedProvenanceLine(line))
-                || (editorDataFile && /bootstrap/i.test(match[0]) && isPermittedEditorDataLine(line));
+                || (editorDataFile && /bootstrap/i.test(match[0]) && isPermittedEditorDataLine(line))
+                // Stata uses bootstrap as a statistical command in this grammar.
+                || (stataGrammar && source.slice(match.index - 1, match.index + match[0].length + 1) === '|bootstrap|');
             if (!permitted) {
                 addMatch(errors, filePath, source, match.index, `contains ${label}.`);
             }

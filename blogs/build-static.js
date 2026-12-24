@@ -4,10 +4,11 @@ const { marked } = require('marked');
 const { parseMarkdownWithMath } = require('./js/markdown-with-math');
 
 const { copyRecursiveSync, ensureDirSync } = require('./lib/fs-utils');
+const { copyBrowserAssets } = require('./lib/browser-assets');
 const { generateBlogCoverPreviews } = require('./lib/blog-cover-assets');
 const { normalizeContentImageAccessibility } = require('./lib/content-image-accessibility');
 const { createContentImageSurfaceNormalizer } = require('./lib/content-image-surfaces');
-const { loadSiteData } = require('./lib/site-data');
+const { loadRawSiteData, loadSiteData } = require('./lib/site-data');
 const { SITE_URL } = require('./lib/site-config');
 const { stampDeploymentVersion } = require('./lib/deployment-version');
 const { versionStaticAssetReferences } = require('./lib/static-asset-versioning');
@@ -93,7 +94,7 @@ function isPrivateHeroGlb(filePath) {
 }
 
 function copyStaticAssets() {
-    const blogDirs = ['css', 'js', '3DViewer', 'search', 'data'];
+    const blogDirs = ['css', 'js', '3DViewer', 'search'];
     blogDirs.forEach((dir) => {
         const srcPath = path.join(__dirname, dir);
         const destPath = path.join(distDir, 'blogs', dir);
@@ -154,6 +155,18 @@ function copyStaticAssets() {
 
     copyProjectAssets();
     copyRuntimeDependencies();
+    copyBrowserAssets(distDir);
+}
+
+function writeBrowserSiteData() {
+    const data = loadRawSiteData();
+    const builtPostIds = new Set(siteData.posts.map((post) => post.id));
+    data.posts = data.posts.filter((post) => builtPostIds.has(post.id) && (post.status || 'published') === 'published');
+    const publishedIds = new Set(data.posts.map((post) => post.id));
+    data.featuredPortfolioPosts = (data.featuredPortfolioPosts || []).filter(({ id }) => publishedIds.has(id));
+    const dataDir = path.join(distDir, 'blogs', 'data');
+    ensureDirSync(dataDir);
+    fs.writeFileSync(path.join(dataDir, 'site-data.json'), `${JSON.stringify(data, null, 2)}\n`);
 }
 
 function copyPostSource(postId) {
@@ -888,13 +901,13 @@ function normalizePostContent(post, content, htmlContent, lang) {
     );
 
     updatedHtmlContent = updatedHtmlContent.replace(
-        /src=(["'])\.\/assets\//g,
-        `src=$1/blogs/posts/${post.id}/assets/`
+        /\b(src|poster)=(["'])\.\/assets\//g,
+        `$1=$2/blogs/posts/${post.id}/assets/`
     );
 
     updatedHtmlContent = updatedHtmlContent.replace(
-        /src=(["'])\.\/([0-9]{6}_[A-Za-z0-9_]+)\/assets\//g,
-        'src=$1/blogs/posts/$2/assets/'
+        /\b(src|poster)=(["'])\.\/([0-9]{6}_[A-Za-z0-9_]+)\/assets\//g,
+        '$1=$2/blogs/posts/$3/assets/'
     );
 
     updatedHtmlContent = replaceLegacyPostLinks(updatedHtmlContent, lang);
@@ -1176,6 +1189,7 @@ async function generateAllSocialImages() {
 async function buildSite() {
     resetDistDir();
     copyStaticAssets();
+    writeBrowserSiteData();
     generateProjectPages();
     await generateBlogCoverPreviews({ siteData, repoRoot, distDir });
     generatePortfolioIndex();
@@ -1206,8 +1220,9 @@ async function buildIncremental(options = {}) {
     });
     const impact = analyzeChangedFiles(changedFiles, siteData);
 
-    if (!fs.existsSync(path.join(distDir, 'index.html'))) {
-        console.log('Incremental build needs an existing blogs/dist. Running full build.');
+    if (!fs.existsSync(path.join(distDir, 'deployment-version.json'))
+        || !fs.existsSync(path.join(distDir, 'vendor', 'katex', 'katex.min.js'))) {
+        console.log('Incremental build needs a complete blogs/dist with current browser assets. Running full build.');
         await buildSite();
         return;
     }
@@ -1222,6 +1237,7 @@ async function buildIncremental(options = {}) {
     validateContentFiles();
     validateLegacyRedirects(siteData, legacyRedirects);
     copyIncrementalStaticFiles(impact.staticFiles || []);
+    writeBrowserSiteData();
     impact.postTargets.forEach((languages, postId) => {
         copyPostSource(postId);
     });

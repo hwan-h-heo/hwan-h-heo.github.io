@@ -2,7 +2,7 @@ const fs = require('fs');
 const { createRequire } = require('module');
 const path = require('path');
 
-const cheerio = require('cheerio');
+const { JSDOM } = require('jsdom');
 const requireBlogDependency = createRequire(path.join(__dirname, '..', 'blogs', 'package.json'));
 const { marked } = requireBlogDependency('marked');
 const { parseMarkdownWithMath } = require('../blogs/js/markdown-with-math');
@@ -85,28 +85,27 @@ function findTopLevelParagraphs(source) {
 }
 
 function canonicalNode(node) {
-    if (node.type === 'text') {
+    if (node.nodeType === node.TEXT_NODE) {
         const text = String(node.data || '').replace(/\s+/g, ' ').trim();
         return text ? `#${text}` : '';
     }
-    if (node.type === 'comment') {
+    if (node.nodeType === node.COMMENT_NODE) {
         return '';
     }
-    if (!node.name) {
-        return (node.children || []).map(canonicalNode).join('');
+    if (node.nodeType !== node.ELEMENT_NODE) {
+        return [...node.childNodes].map(canonicalNode).join('');
     }
 
-    const attributes = Object.entries(node.attribs || {})
-        .sort(([left], [right]) => left.localeCompare(right))
-        .map(([name, value]) => ` ${name}=${JSON.stringify(value)}`)
+    const attributes = [...node.attributes]
+        .sort((left, right) => left.name.localeCompare(right.name))
+        .map(({ name, value }) => ` ${name}=${JSON.stringify(value)}`)
         .join('');
-    const children = (node.children || []).map(canonicalNode).join('');
-    return `<${node.name}${attributes}>${children}</${node.name}>`;
+    const children = [...(node.content || node).childNodes].map(canonicalNode).join('');
+    return `<${node.localName}${attributes}>${children}</${node.localName}>`;
 }
 
 function canonicalHtml(html) {
-    const $ = cheerio.load(html, null, false);
-    return $.root().contents().toArray().map(canonicalNode).join('');
+    return canonicalNode(JSDOM.fragment(html));
 }
 
 function renderMarkdown(markdown) {
