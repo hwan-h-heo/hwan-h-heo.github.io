@@ -646,9 +646,9 @@
       "featured": true,
       "allOrder": 0,
       "title": "VARCO 3D",
-      "summary": "NC AI’s proprietary 3D generative AI service, delivering detailed 1024³ meshes, 4K PBR-aware textures, AI auto-rigging and retargeting, and decimated assets with normals baked from native high-poly detail.",
+      "summary": "VARCO 3D 3.0 Preview generates meshes on grids of 2048³ and above, preserving fine surface detail from overlapping scales to individual roof tiles.",
       "featureDetails": {
-        "contribution": "Led the VARCO 3D research direction across geometry-model training and acceleration and production CUDA systems for remeshing, UV unwrapping, and rasterization-based multi-view texture baking."
+        "contribution": "Built the 3B-parameter 3D foundation model from the ground up and developed CUDA tools for quad remeshing, UV unwrapping, and texture baking."
       },
       "url": "projects/varco3d/",
       "categories": [
@@ -663,9 +663,9 @@
       "organization": "NC AI",
       "period": "2025–Present",
       "accolade": "30K+ users · 300K+ assets generated",
-      "image": "assets/thumbnails/varco3d_community-mixed.webp",
-      "hoverImage": "assets/thumbnails/varco3d_community-mixed-reversed.webp",
-      "alt": "Nine VARCO 3D community assets alternating between textured and geometry views"
+      "image": "assets/thumbnails/varco3d-dragon-bust.webp",
+      "hoverImage": "assets/thumbnails/varco3d-dragon-bust-reversed.webp",
+      "alt": "A dragon bust with bare geometry on the left and bronze-red scales on the right"
     },
     {
       "id": "capa",
