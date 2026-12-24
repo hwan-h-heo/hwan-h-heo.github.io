@@ -15,7 +15,7 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://hwan-h-heo.github.io/blogs/posts/from-pcg-to-muon/" />
     <xhtml:link rel="alternate" hreflang="ko" href="https://hwan-h-heo.github.io/blogs/posts/from-pcg-to-muon-kor/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://hwan-h-heo.github.io/blogs/posts/from-pcg-to-muon/" />
-    <lastmod>2026-10-22</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -24,7 +24,7 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://hwan-h-heo.github.io/blogs/posts/from-pcg-to-muon/" />
     <xhtml:link rel="alternate" hreflang="ko" href="https://hwan-h-heo.github.io/blogs/posts/from-pcg-to-muon-kor/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://hwan-h-heo.github.io/blogs/posts/from-pcg-to-muon/" />
-    <lastmod>2026-10-22</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -33,7 +33,7 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://hwan-h-heo.github.io/blogs/posts/quad-remesh/" />
     <xhtml:link rel="alternate" hreflang="ko" href="https://hwan-h-heo.github.io/blogs/posts/quad-remesh-kor/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://hwan-h-heo.github.io/blogs/posts/quad-remesh/" />
-    <lastmod>2026-10-06</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -42,7 +42,7 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://hwan-h-heo.github.io/blogs/posts/quad-remesh/" />
     <xhtml:link rel="alternate" hreflang="ko" href="https://hwan-h-heo.github.io/blogs/posts/quad-remesh-kor/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://hwan-h-heo.github.io/blogs/posts/quad-remesh/" />
-    <lastmod>2026-10-06</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -51,7 +51,7 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://hwan-h-heo.github.io/blogs/posts/gemm-on-nvidia-gpus/" />
     <xhtml:link rel="alternate" hreflang="ko" href="https://hwan-h-heo.github.io/blogs/posts/gemm-on-nvidia-gpus-kor/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://hwan-h-heo.github.io/blogs/posts/gemm-on-nvidia-gpus/" />
-    <lastmod>2026-08-12</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -60,7 +60,7 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://hwan-h-heo.github.io/blogs/posts/gemm-on-nvidia-gpus/" />
     <xhtml:link rel="alternate" hreflang="ko" href="https://hwan-h-heo.github.io/blogs/posts/gemm-on-nvidia-gpus-kor/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://hwan-h-heo.github.io/blogs/posts/gemm-on-nvidia-gpus/" />
-    <lastmod>2026-08-12</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -69,7 +69,7 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://hwan-h-heo.github.io/blogs/posts/optimizing-sparse-3d-generation-inference/" />
     <xhtml:link rel="alternate" hreflang="ko" href="https://hwan-h-heo.github.io/blogs/posts/optimizing-sparse-3d-generation-inference-kor/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://hwan-h-heo.github.io/blogs/posts/optimizing-sparse-3d-generation-inference/" />
-    <lastmod>2026-07-27</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -78,7 +78,7 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://hwan-h-heo.github.io/blogs/posts/optimizing-sparse-3d-generation-inference/" />
     <xhtml:link rel="alternate" hreflang="ko" href="https://hwan-h-heo.github.io/blogs/posts/optimizing-sparse-3d-generation-inference-kor/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://hwan-h-heo.github.io/blogs/posts/optimizing-sparse-3d-generation-inference/" />
-    <lastmod>2026-07-27</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -434,19 +434,19 @@
   </url>
   <url>
     <loc>https://hwan-h-heo.github.io/blogs/series/3d-generation/</loc>
-    <lastmod>2026-10-22</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://hwan-h-heo.github.io/blogs/series/graphics/</loc>
-    <lastmod>2026-10-22</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://hwan-h-heo.github.io/blogs/series/cuda/</loc>
-    <lastmod>2026-08-12</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -458,13 +458,13 @@
   </url>
   <url>
     <loc>https://hwan-h-heo.github.io/blogs/tags/3d-generation/</loc>
-    <lastmod>2026-07-27</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://hwan-h-heo.github.io/blogs/tags/cuda/</loc>
-    <lastmod>2026-10-22</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -476,13 +476,13 @@
   </url>
   <url>
     <loc>https://hwan-h-heo.github.io/blogs/tags/generative-ai/</loc>
-    <lastmod>2026-07-27</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://hwan-h-heo.github.io/blogs/tags/graphics/</loc>
-    <lastmod>2026-10-22</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>

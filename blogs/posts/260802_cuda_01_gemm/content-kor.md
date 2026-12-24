@@ -430,14 +430,6 @@ Input, compute, output dtype에 맞는 reference와 tolerance도 정해 둔다. 
 
 ---
 
-## GEMM 최적화 기준
-
-Naive GEMM이 느린 이유를 thread 수에서 찾으면 안 된다. 각 output을 계산할 때 같은 operand를 계속 옮기는 것이 문제다. Shared-memory tiling은 A와 B를 CTA 안에서 재사용해 global-memory byte를 줄인다. Register blocking은 같은 방식을 warp와 thread 수준에 적용한다. 이렇게 dataflow를 정리한 다음에야 Tensor Core와 software pipeline으로 compute throughput을 높이고 latency를 숨긴다.
-
-여기까지 오면 shape가 답을 바꾼다. Small-M, short-K, tail, batching, quantization과 epilogue마다 병목이 다르고 잘 맞는 scheduler도 달라진다. cuBLAS, cuBLASLt, CUTLASS, CuTe, custom CUDA는 이런 선택을 서로 다른 높이에서 다루는 도구다. 무조건 가장 낮은 계층으로 내려갈 필요는 없다. 실제 병목을 해결하는 데 필요한 만큼만 드러내는 계층을 고르면 된다.
-
----
-
 ## References
 
 1. NVIDIA, *cuBLAS 13.3 Documentation*: [https://docs.nvidia.com/cuda/cublas/](https://docs.nvidia.com/cuda/cublas/)

@@ -428,14 +428,6 @@ Define a reference and tolerance for the input, compute, and output dtypes as we
 
 ---
 
-## GEMM Optimization Criteria
-
-Thread count is not the reason naive GEMM is slow. The problem is that each output calculation keeps moving the same operands. Shared-memory tiling reuses A and B within a CTA and cuts global-memory traffic. Register blocking applies the same idea at the warp and thread levels. Once that dataflow is in place, Tensor Cores and software pipelines can raise compute throughput and hide latency.
-
-At that point, shape changes the answer. Small-M, short-K, tails, batching, quantization, and epilogues expose different bottlenecks and call for different schedulers. cuBLAS, cuBLASLt, CUTLASS, CuTe, and custom CUDA let us make those choices at different levels. There is no reason to drop to the lowest layer by default. Use the layer that exposes enough control to remove the bottleneck in front of you.
-
----
-
 ## References
 
 1. NVIDIA, *cuBLAS 13.3 Documentation*: [https://docs.nvidia.com/cuda/cublas/](https://docs.nvidia.com/cuda/cublas/)

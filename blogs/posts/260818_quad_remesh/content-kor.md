@@ -746,12 +746,8 @@ Connectivity를 얻은 뒤에도 vertex 위치와 face 모양은 더 개선할 �
 
 ![최종 quad-dominant mesh](./assets/armadillo_final_quads.png)
 
-## 8. Fundamentals & Implementation
+## 8. Implementation Notes
 
-Quad remeshing은 direction field, 좌표, integer constraint, extraction이 함께 맞아야 하는 문제다. Cross field의 방향을 좌표로 옮기고, seam과 cycle의 integer constraint를 맞춘 뒤, 그 grid를 실제 mesh로 복원한다.
+직접 구현하면서 가장 아쉬웠던 부분은 IGM 논문에서 보여준 만큼 안정적으로 quad를 뽑아내지 못한 것이다. 지금은 MIQ 방식으로 integer constraint를 걸어 좌표를 구한 뒤 삼각형이 뒤집힌 곳은 없는지 따로 검사한다.
 
-이 구조를 수학과 graphics 관점에서 이해하고 나니, 구현을 시도하고 최적화하는 일이 훨씬 수월해졌다. 각 단계가 풀어야 할 문제와 만족해야 할 조건을 알고 있으면 agent에게 요청할 작업도, 결과를 검증할 기준도 분명해진다. 자체 CUDA solver를 활용한 이 구현은 Varco3D에 사용되고 있으며, 이 구현으로 전환하면서 상용 앱인 QuadRemesher의 계약을 더 이어가지 않게 됐다.
-
-핵심을 이해하지 않은 채 agent에게 “QuadRemesher를 만들어줘”라고만 요청하면, 공개 알고리즘을 가져다 조합하는 수준을 넘어서기가 어렵다. 결과가 어긋났을 때 어느 단계의 어떤 조건을 다시 살펴봐야 하는지 판단할 수 있어야, 구현을 원하는 방향으로 개선할 수 있다.
-
-구현의 대부분을 AI Agent에게 맡기더라도 문제의 구조를 이해한 상태에서 함께 구현하고 검증하는 과정이 있어야, 원하는 결과에 맞춰 알고리즘을 개선하고 최적화할 수 있다.
+Varco3D에서는 이제 자체 CUDA solver로 만든 이 quad remesher를 쓴다. 덕분에 기존에 쓰던 상용 앱 QuadRemesher의 계약은 갱신하지 않았다.
