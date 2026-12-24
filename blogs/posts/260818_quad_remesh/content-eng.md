@@ -746,12 +746,8 @@ The strips and singularity placement established earlier must be respected. Aggr
 
 ![The final quad-dominant mesh](./assets/armadillo_final_quads.png)
 
-## 8. Fundamentals & Implementation
+## 8. Implementation Notes
 
-Quad remeshing requires direction fields, coordinates, integer constraints, and extraction to work together. Cross-field directions are translated into coordinates, integer constraints on seams and cycles are enforced, and the grid is reconstructed as an actual mesh.
+I’m still a little disappointed that I couldn’t extract quads as reliably as the IGM paper reported. My current implementation solves for coordinates with MIQ-style integer constraints and then checks for flipped triangles separately.
 
-Understanding the underlying mathematics and graphics concepts made implementation and optimization much easier. Knowing what each stage must solve and which conditions it must satisfy makes it clear what to ask an agent to do and how to check the result. This implementation, built on a custom CUDA solver, is used in Varco3D. After switching to it, we did not renew the contract for the commercial application QuadRemesher.
-
-Without understanding the core ideas, simply asking an agent to “build me QuadRemesher” makes it difficult to get beyond combining publicly available algorithms. To improve an implementation in the desired direction, we need to be able to identify which stage and which conditions to revisit when the result goes wrong.
-
-Even when vibe coding, I found it essential to have a solid grasp of the fundamentals. Understanding the structure of the problem and working with an agent to implement and validate it lets us improve and optimize the algorithm for the results we want.
+Varco3D now uses this remesher, built around our own CUDA solver. After the switch, we didn’t renew our contract for the commercial QuadRemesher app.

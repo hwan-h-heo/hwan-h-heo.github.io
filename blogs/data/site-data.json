@@ -29,7 +29,7 @@
       ],
       "cover": "/blogs/posts/261022_pcg_muon/assets/cover-sculptural-paths-v2.webp",
       "status": "published",
-      "updated": "2026-10-22"
+      "updated": "2026-12-24"
     },
     {
       "id": "260818_quad_remesh",
@@ -46,7 +46,7 @@
       "subtitle_kor": "Manifold 위의 integer grid 설계. Tri-mesh decimation 과는 근본적으로 다른 접근법을 가진 Quad remeshing 을 이해해보기.",
       "cover": "/blogs/posts/260818_quad_remesh/assets/cover-dragon.webp",
       "status": "published",
-      "updated": "2026-10-06",
+      "updated": "2026-12-24",
       "slug": "quad-remesh",
       "tags": [
         "Graphics"
@@ -71,7 +71,7 @@
       ],
       "cover": "/blogs/posts/260802_cuda_01_gemm/assets/cover.webp",
       "status": "published",
-      "updated": "2026-08-12"
+      "updated": "2026-12-24"
     },
     {
       "id": "260802_cuda_03_flashattention",
@@ -159,7 +159,7 @@
       ],
       "cover": "/blogs/posts/260727_sparse_3d/assets/varco3d2-result-a.png",
       "status": "published",
-      "updated": "2026-07-27",
+      "updated": "2026-12-24",
       "additionalSeries": [
         "3d-generation"
       ]
