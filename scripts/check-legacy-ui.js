@@ -17,7 +17,7 @@ const authoredRuntimeRoots = [
     'projects/',
     'scripts/'
 ];
-const authoredRuntimeFiles = new Set(['index.html']);
+const authoredRuntimeFiles = new Set(['index.html', '404.html']);
 const selfPath = 'scripts/check-legacy-ui.js';
 const permittedProvenanceFiles = new Set([
     'assets/icons/LICENSE.site-icons.txt',

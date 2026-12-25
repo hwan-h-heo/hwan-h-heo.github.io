@@ -5,6 +5,8 @@ const { parseMarkdownWithMath } = require('./js/markdown-with-math');
 
 const { copyRecursiveSync, ensureDirSync } = require('./lib/fs-utils');
 const { copyBrowserAssets } = require('./lib/browser-assets');
+const { warnLargeMedia } = require('./lib/media-budget');
+const { optimizePortfolioAssets } = require('./lib/portfolio-assets');
 const { generateBlogCoverPreviews } = require('./lib/blog-cover-assets');
 const { normalizeContentImageAccessibility } = require('./lib/content-image-accessibility');
 const { createContentImageSurfaceNormalizer } = require('./lib/content-image-surfaces');
@@ -259,7 +261,7 @@ function generatePortfolioIndex() {
             `  <script type="application/ld+json">${serializeStructuredData(buildPortfolioStructuredData(siteData, portfolioProfile))}</script>\n</head>`
         );
 
-    fs.writeFileSync(path.join(distDir, 'index.html'), html);
+    fs.writeFileSync(path.join(distDir, 'index.html'), optimizePortfolioAssets(html, {repoRoot, distDir}));
 }
 
 function copyRuntimeDependencies() {
@@ -1170,6 +1172,7 @@ Sitemap: ${SITE_URL}/google-sitemap.xml
 }
 
 function generateSupportFiles() {
+    fs.copyFileSync(path.join(repoRoot, '404.html'), path.join(distDir, '404.html'));
     const redirectOldSiteHtml = fs.readFileSync(path.join(__dirname, 'redirect-old-site.html'), 'utf8');
     const oldSiteRedirectDir = path.join(distDir, 'hwan-h-heo.io');
     ensureDirSync(oldSiteRedirectDir);
@@ -1207,6 +1210,7 @@ async function buildSite() {
     await generateAllSocialImages();
     stampDeploymentVersion({ distDir });
     versionStaticAssetReferences({ distDir });
+    warnLargeMedia(distDir);
 
     console.log('\nBuild completed successfully.');
     console.log(`Total posts generated: ${siteData.routablePosts.length} (${siteData.unlistedPosts.length} unlisted)`);
@@ -1255,6 +1259,7 @@ async function buildIncremental(options = {}) {
     await generateAllSocialImages();
     stampDeploymentVersion({ distDir });
     versionStaticAssetReferences({ distDir });
+    warnLargeMedia(distDir);
 
     console.log('\nIncremental build completed successfully.');
     console.log(`Changed files: ${serializeChangedFiles(changedFiles) || '(none)'}`);

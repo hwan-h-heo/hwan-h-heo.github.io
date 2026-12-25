@@ -1,4 +1,13 @@
 /* Shared backdrop and light reading surfaces; native Blog ink and syntax colors remain. */
+/* The language switch stays readable before the full Korean font loads. */
+@font-face {
+    font-family:'Noto Sans KR Language';
+    font-weight:600;
+    font-display:swap;
+    src:url('/assets/hero/sculpture/fonts/noto-sans-kr-language.woff2') format('woff2');
+    unicode-range:U+AC00;
+}
+.site-reading .blog-home-language { font-family:'Noto Sans KR Language',var(--blog-sans); }
 html:has(.site-reading) {
     --blog-body-bg:var(--ed-paper);
     --blog-sans:'Site Inter','Inter','Noto Sans KR',system-ui,sans-serif;
@@ -56,15 +65,23 @@ html[data-theme] body.site-reading header.blog-editorial-hero {
 .site-reading .blog-editorial-backdrop {
     --blog-fade-depth:var(--blog-cover-fade-depth);
     position:absolute; inset:0 0 calc(-1 * var(--blog-cover-fade-bleed)); z-index:0;
-    overflow:hidden; pointer-events:none; background:var(--blog-home-cover);
+    overflow:hidden; pointer-events:none;
 }
+/* The solid background belongs to the header. Extend only its paint into
+   the masked gutter so the Featured label sits on the reading surface. */
+.site-reading .blog-editorial-ground {
+    position:absolute; inset:0 0 var(--blog-cover-fade-bleed); z-index:0;
+    background:var(--blog-home-cover);
+    box-shadow:0 var(--blog-cover-fade-bleed) var(--blog-home-cover);
+}
+html[data-theme="light"] .site-reading .blog-feature-label { color:#4f5967; }
 .site-reading .blog-editorial-backdrop::after {
-    content:''; position:fixed; inset:0; z-index:-1; pointer-events:none;
+    content:''; position:fixed; inset:0; z-index:1; pointer-events:none;
     background:var(--blog-scene-poster) center / cover no-repeat; opacity:.18;
 }
 .site-reading .blog-editorial-artwork {
     --blog-fade-depth:96px;
-    position:absolute; inset:0 0 var(--blog-cover-fade-bleed);
+    position:absolute; inset:0 0 var(--blog-cover-fade-bleed); z-index:2;
 }
 html[data-theme] body.site-reading.blog-home-page header.masthead.blog-home-hero:not(.blog-editorial-hero) { background:transparent; }
 html[data-theme] body.site-reading.blog-home-page header.masthead.blog-home-hero:not(.blog-editorial-hero)::before { background:none; opacity:0; }
@@ -111,7 +128,8 @@ html body.site-reading .blog-publication-brand {
 html body.site-reading .blog-publication-brand:hover { color:#4dd7b4; }
 html body.site-reading .blog-home-topbar.is-scrolled .blog-publication-brand { color:var(--blog-color-heading); }
 html body.site-reading .blog-publication-links { display:flex; flex-wrap:wrap; gap:12px 22px; margin-top:12px; }
-html body.site-reading .blog-publication-links a { color:var(--blog-color-muted); font:400 11px/1.5 'Site Inter',sans-serif; }
+html body.site-reading .blog-footer-note { color:var(--ed-soft); }
+html body.site-reading .blog-publication-links a { color:var(--ed-soft); font:400 11px/1.5 'Site Inter',sans-serif; }
 html body.site-reading .blog-publication-links a:hover { color:var(--blog-color-accent-strong); text-decoration:underline; text-underline-offset:4px; }
 html body.site-reading.blog-post-page #copyButton { left:calc(50% - var(--blog-reading-rail-offset) - var(--blog-share-control-size)); }
 html body.site-reading.blog-post-page .toc {

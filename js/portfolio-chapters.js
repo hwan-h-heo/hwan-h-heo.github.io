@@ -11,6 +11,19 @@
         const mobile = matchMedia('(max-width: 900px)');
         let continuous = mobile.matches;
         const status = document.querySelector('.edition-status');
+        // Fixed chapters overlap. In the continuous layout start loading a
+        // little before the section enters the viewport, including on resize.
+        const mediaObserver = new IntersectionObserver(entries => {
+            if (!continuous) return;
+            for (const entry of entries) if (entry.isIntersecting) revealMedia(entry.target.closest('.edition-chapter'));
+        }, {rootMargin: '120px 0px'});
+        function revealMedia(section) {
+            section.dataset.mediaReady = 'true';
+            mediaObserver.unobserve(section.querySelector('.portfolio-project-list') || section);
+        }
+        chapters.slice(1).forEach(({section}) => {
+            mediaObserver.observe(section.querySelector('.portfolio-project-list') || section);
+        });
         const positions = new Map();
         let current = '', ranges = [], frame = 0, layoutFrame = 0, historyTimer = 0;
         let navigation = null, navigationTimer = 0, viewTransition = null, heroActive;
@@ -88,6 +101,7 @@
         function syncChapterVisibility() {
             chapters.forEach(chapter => {
                 const active = chapter.id === current;
+                if (active) revealMedia(chapter.section);
                 chapter.section.classList.toggle('is-active', active);
                 chapter.section.inert = !continuous && !active;
                 if (!continuous && !active) chapter.section.setAttribute('aria-hidden', 'true');
@@ -155,12 +169,17 @@
             style(body, '--ed-cover-height', coverExtent + 'px');
             ranges = chapters.map((chapter,index) => {
                 if (!continuous) {
+                    if (changedMode && index) chapter.section.style.removeProperty('scroll-margin-top');
                     const overflow = Math.max(0, chapter.section.scrollHeight - chapter.section.clientHeight);
                     return {...chapter, extent:chapter.section.scrollHeight, start:0, end:overflow, overflow, handoff:0};
                 }
                 const extent = chapter.section.offsetHeight;
                 const padding = index === 0 ? 0 : parseFloat(getComputedStyle(chapter.section).paddingTop);
-                const start = index === 0 ? 0 : chapter.story.offsetTop + padding - top - header;
+                // Match the browser's fragment navigation to the chapter heading,
+                // including the extra space above Blog and About on phones.
+                const margin = header + top - padding;
+                if (index) style(chapter.section, 'scroll-margin-top', margin + 'px');
+                const start = index === 0 ? 0 : chapter.story.offsetTop - margin;
                 const overflow = Math.max(0, extent - (index === 0 ? viewport : stage + padding - top));
                 return {...chapter, extent, start, end:start + overflow, overflow, handoff:0};
             });
@@ -413,7 +432,6 @@
         chapters.slice(1).forEach(chapter => observer.observe(chapter.section));
         chapters.slice(1).forEach(chapter => chapter.section.querySelectorAll('.portfolio-shell').forEach(shell => observer.observe(shell)));
         observer.observe(cover.querySelector('.pbr-intro'));
-        document.fonts.ready.then(queueLayout);
 
         refreshLayout();
         const restorePosition = detailReturn || navigationType === 'reload' || navigationType === 'back_forward';
@@ -446,11 +464,19 @@
             }
         }
         restoreInitial();
+        // Fonts can change the height of preceding chapters on mobile. Align
+        // fresh deep links once, without overriding input or saved history.
+        document.fonts.ready.then(() => {
+            refreshLayout();
+            if (continuous && !restorePosition && initialId !== 'home' &&
+                !navigation && location.hash === '#' + initialId) restoreInitial();
+        });
         body.dataset.ready = 'true'; initialized = true; recordCoverActivity();
         // Native fragment focus happens after DOMContentLoaded. Restore departure
         // focus at pageshow so it does not get replaced by the fragment target.
         addEventListener('pageshow', event => {
-            if (event.persisted) {refreshLayout(); render();} else restoreInitial();
+            refreshLayout();
+            if (!event.persisted) restoreInitial();
             restoreReturnFocus();
         });
         if (document.readyState === 'complete') restoreReturnFocus();

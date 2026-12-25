@@ -962,8 +962,10 @@ Portfolio Blog links retain their new-tab behavior and use local article routes
 so preview builds and deployed pages share the same navigation. This separation
 is intentional: the Blog is an independent, information-dense reading destination
 with its own theme preference. Do not merge its theme or tab policy with Portfolio.
-Same-tab navigation between the home, project pages and Blog documents uses a
-360 ms native root crossfade where cross-document View Transitions are supported.
+Use ordinary same-tab navigation between the home, project pages and Blog.
+Cross-document snapshots can prevent the destination from painting when
+Chromium restores history without the back/forward cache. Keep the 360 ms
+native root crossfade for theme changes within the current document.
 Keep browser navigation, modified clicks, new tabs, anchors and history native;
 never delay the link with an opacity timer or replace documents with fetched HTML.
 Retain existing chapter fades for same-document navigation. Reduced motion and
@@ -1006,8 +1008,10 @@ before project metadata on phones. Show one untextured mesh at a time
 and keep the small model selector, drag hint and
 2× zoom below it. At compact widths, place the hint and zoom below the
 thumbnails. Use a five-column thumbnail grid on phones. Support pointer
-and keyboard rotation, then panning when magnified. Start with a single static image. Load the rotation sheet on
-interaction and request the full-resolution frame when the view settles.
+and keyboard rotation, then panning when magnified. Start with a single static image. Once that image is visible and loaded,
+fetch only the selected model’s rotation sheet at low priority. Under reduced
+motion, data saving or 2G connectivity, wait for explicit rotation.
+Request the full-resolution frame when the view settles.
 For each model, use one fixed camera, magnification and vertical rotation
 axis for the entire sweep. Match the 24 positions on the 6 × 4 preview sheet
 to the 24 high-resolution stills, in 15° increments.
@@ -1231,7 +1235,9 @@ Project and blog preview rows have no row-level hover state. Their media and
 title link regions respond independently:
 
 1. Hovering or focusing the media link scales its image to `1.02` with a slight
-   filter adjustment.
+   filter adjustment. A moving preview waits for 220 ms of hover or keyboard
+   focus and keeps the still visible until playback starts. Respect reduced
+   motion and data saving. Keep touch activation available for navigation.
 2. Hovering or focusing the title link moves it to `--accent-editorial` and
    reveals its destination icon where that title owns the destination cue. Use
    the boxed external-link icon for `target="_blank"` and a simple directional

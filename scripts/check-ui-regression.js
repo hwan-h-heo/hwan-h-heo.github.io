@@ -588,7 +588,7 @@ async function assertBlogHomeInteractions(page, testCase, width, options) {
                 heroHeight: hero?.getBoundingClientRect().height || Number.POSITIVE_INFINITY,
                 technicalVisualsHidden: visuals.length === 3 && visuals.every((visual) => getComputedStyle(visual).display === 'none'),
                 sharedScene: getComputedStyle(document.body, '::before').backgroundImage.includes('/assets/hero/sculpture/poster-'),
-                maskedCover: backdropStyle?.backgroundColor === 'rgb(16, 16, 17)'
+                maskedCover: backdrop && getComputedStyle(backdrop.querySelector('.blog-editorial-ground')).backgroundColor === 'rgb(16, 16, 17)'
                     && backdropStyle.maskImage.includes('linear-gradient') && backdropStyle.pointerEvents === 'none',
                 featureOpeningGap: featureLabel && hero
                     ? featureLabel.getBoundingClientRect().top - hero.getBoundingClientRect().bottom
@@ -752,7 +752,7 @@ async function assertBlogHomeInteractions(page, testCase, width, options) {
                 && getComputedStyle(document.body, '::before').position === 'fixed'
                 && getComputedStyle(document.body, '::before').pointerEvents === 'none'
                 && !document.querySelector('.pbr-scene'),
-            maskedCover: backdropStyle?.backgroundColor === 'rgb(16, 16, 17)'
+            maskedCover: backdrop && getComputedStyle(backdrop.querySelector('.blog-editorial-ground')).backgroundColor === 'rgb(16, 16, 17)'
                 && backdropStyle.maskImage.includes('linear-gradient') && backdropStyle.pointerEvents === 'none'
                 && ['hierarchy', 'sparse', 'varco'].every((name, index) => {
                     const visual = hero.querySelector(`.blog-editorial-visual--${name}`);

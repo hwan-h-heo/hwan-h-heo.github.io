@@ -6,7 +6,7 @@ The deployed site has two independent style surfaces.
 
 - [`portfolio-design-language.md`](portfolio-design-language.md) defines the
   visual grammar and review rules for portfolio-facing UI.
-- `assets/css/portfolio.css` is the framework-free shared entry point for the portfolio home and current project pages. It owns the document reset, the responsive `portfolio-shell`, and shared portfolio/sidebar foundations.
+- `assets/css/portfolio.css` owns the home page reset, responsive `portfolio-shell`, and chapter content. The static build inlines minified home styles in template order, resolves relative font URLs and omits client renderers marked `data-source-only`. Keep that attribute on source-preview fallbacks only.
 - `assets/css/project-detail.css` owns project-page layout and content components, including the project overview columns and responsive media treatments.
 - `blogs/css/blog.css` owns the framework-free blog shell, responsive reading layout, and shared blog components.
 - `blogs/css/typography.css` owns blog type and article reading styles.
@@ -103,21 +103,25 @@ even when the file modification time has not changed. The build adds
 `coverPreviews` to the deployed copy of site data so client-side search uses the
 same URLs; do not add that generated field to authored `site-data.json`.
 
-Blog indexes, search results, archive pages, and the portfolio's featured blog
-list use these previews with native lazy loading. If the configured cover or
-portfolio teaser is a GIF, the static preview remains the default and the
-original animation is requested only on pointer hover or keyboard focus.
-Reduced-motion and touch-first browsing keep the static preview.
-Set a post-level `"previewImage"` when a specific still frame should be used
-instead of the GIF's first frame; keep the GIF in `"cover"` so hover playback
-continues to work. A featured portfolio entry may point `"teaserImage"` to the
-same still.
-Omit `teaserImage` when the portfolio should follow the post's current cover;
-set it only for a deliberate alternative image. `previewImage` supplies a still
-for GIF covers and does not override a static cover.
-Set `"animatedPreview": true` on a post only when its GIF motion is part of the
-preview design. That GIF starts automatically when its preview is within 300px
-of the viewport; the generated WebP remains the lightweight placeholder.
+Blog indexes, search results, archives and the featured writing list use
+generated stills. Use `previewImage` to pick a frame for a GIF and
+`teaserImage` for an intentional portfolio override. Keep the original
+article media in place. A local `coverVideo` under the post’s assets directory
+supplies a silent MP4 for hover and keyboard previews. Encode it with H.264,
+4:2:0 chroma, fast start, even dimensions and a width up to 640 pixels.
+Use the filename `cover-preview.mp4` for the smaller preview budget.
+
+Playback begins after 220 ms of sustained hover or visible keyboard focus.
+Leaving the card or viewport restores the still. Data saving and reduced
+motion keep the still. Touch navigation opens the article directly.
+The optional `animatedPreview` flag opts a visible card into autoplay on
+devices with a fine pointer and hover support. Legacy GIF covers can play
+on demand when no video is configured.
+
+Both build modes report large files in the published output. Images and
+cover previews have a 2 MiB warning threshold. Other videos have a 15 MiB
+threshold. Run `MEDIA_REPORT=all npm run build` for the full list. Warnings
+leave the media unchanged.
 
 ### Social sharing images
 

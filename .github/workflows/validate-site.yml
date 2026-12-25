@@ -38,11 +38,17 @@ jobs:
       - name: Validate generated SEO output
         run: npm run validate:seo
 
-      - name: Install Chromium for portfolio SEO checks
+      - name: Install Chromium for browser checks
         run: npx playwright install --with-deps chromium
 
       - name: Check portfolio SEO with and without JavaScript
         run: npm run check:seo:render
+
+      - name: Check navigation, motion preferences and interactive media
+        run: npm run check:interactions
+
+      - name: Check hero layout and fallbacks
+        run: npm run check:hero
 
       - name: Run tests if present
         run: npm test --if-present

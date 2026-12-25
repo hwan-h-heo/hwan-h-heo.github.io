@@ -5,7 +5,7 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 
 const dist = path.resolve(__dirname, '../blogs/dist');
-const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.ttf': 'font/ttf', '.webp': 'image/webp', '.png': 'image/png' };
+const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.webp': 'image/webp', '.png': 'image/png' };
 
 async function main() {
     const server = http.createServer((req, res) => {
@@ -91,6 +91,7 @@ async function main() {
             const page = await browser.newPage({ javaScriptEnabled: javascriptEnabled });
             if (javascriptEnabled) await page.route('**/assets/js/hero-sculpture.js*', route => route.abort());
             await page.goto(base);
+            if (javascriptEnabled) await page.waitForFunction(() => window.portfolioHero?.state().failed);
             assert(await page.locator('.pbr-name').isVisible());
             assert.equal(await page.locator('.pbr-actions a').count(), 2);
             assert(await page.locator('.pbr-profile-link').isVisible());

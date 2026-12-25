@@ -1,3 +1,18 @@
+/* Local portfolio glyphs, including the Korean name and publication venues. */
+@font-face {
+    font-family:'Noto Sans KR';
+    font-weight:400;
+    font-display:swap;
+    src:url('../hero/sculpture/fonts/noto-sans-kr-portfolio.woff2') format('woff2');
+    unicode-range:U+AC00-D7A3;
+}
+@font-face {
+    font-family:'Cormorant Garamond';
+    font-weight:500;
+    font-style:italic;
+    font-display:swap;
+    src:url('../hero/sculpture/fonts/cormorant-garamond-latin-500-italic.woff2') format('woff2');
+}
 /* Fixed desktop chapters; continuous mobile flow over the same sculpture. */
 html:has(.edition-site), body.edition-site { height:auto; overflow-x:clip; scroll-behavior:auto; }
 html:has(.edition-site) { scrollbar-width:thin; scrollbar-color:var(--ed-line) #111; }
@@ -5,7 +20,7 @@ html:has(.edition-fixed), body.edition-fixed { height:100%; overflow:hidden; ove
 body.edition-site {
     margin:0; background:#111;
     --ed-ease:cubic-bezier(.22,1,.36,1);
-    --heading-font:'Manrope Cover',sans-serif; --default-font:'Site Inter',sans-serif; --mono-font:'Site IBM Plex Mono',monospace;
+    --heading-font:'Manrope Cover','Noto Sans KR',sans-serif; --default-font:'Site Inter','Noto Sans KR',sans-serif; --mono-font:'Site IBM Plex Mono',monospace;
     font-family:var(--default-font);
 }
 .edition-site { --ed-gutter:6vw; --ed-top:44px; --ed-bottom:60px; --ed-header-size:96px; }
@@ -85,6 +100,11 @@ body.edition-site {
     visibility:hidden; opacity:0; transform:translateY(3px);
     transition:opacity 220ms ease,transform 440ms var(--ed-ease),visibility 220ms;
 }
+/* Fixed chapters overlap the viewport. Reserve the media boxes, but keep
+   native lazy images out of layout until their chapter is first needed. */
+@media (scripting: enabled) {
+    .edition-site .edition-chapter:not([data-media-ready]):not(:target) img[loading="lazy"] { display:none; }
+}
 .edition-fixed .edition-chapter:not(.is-active) { pointer-events:none; }
 .edition-fixed .edition-chapter.is-active { visibility:visible; opacity:1; transform:none; transition:opacity 440ms ease,transform 520ms var(--ed-ease),visibility 0s; }
 /* Only the marker and heading receive a small, once-only entrance. Content stays
@@ -160,7 +180,7 @@ body.edition-site {
 .edition-chapter .about-identity h3 { color:var(--ed-ink); }
 .edition-chapter .about-identity :is(p,span) { color:var(--ed-copy); }
 .edition-chapter .about-identity .about-affiliation { color:var(--ed-soft); }
-.edition-chapter .about-name { font-family:'Manrope Cover',sans-serif; font-weight:400; }
+.edition-chapter .about-name { font-family:var(--heading-font); font-weight:400; }
 .edition-chapter .resume-subsection { background:transparent; padding-bottom:0; }
 .edition-chapter .resume-document-row { border-color:var(--ed-line); }
 .edition-chapter .resume-document-row, .edition-chapter .resume-document-download { color:var(--ed-ink); }

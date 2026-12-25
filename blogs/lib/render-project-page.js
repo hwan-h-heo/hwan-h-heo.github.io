@@ -132,7 +132,6 @@ ${renderSocialImageMetadata(socialImage, `${heroTitle} project preview`)}
     <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'CreativeWork', name: title, description: project.description, url: canonicalUrl, image: socialImage.url, author: getPortfolioAuthor() }).replace(/</g, '\\u003c')}</script>
     <link href="/assets/favicon.ico" rel="icon">
     <script src="/js/site-theme.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="/assets/css/site-theme.css" rel="stylesheet">
     <link href="/assets/css/portfolio-chapters.css" rel="stylesheet">
     <link href="/assets/css/project-detail.css" rel="stylesheet">

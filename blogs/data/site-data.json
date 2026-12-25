@@ -183,6 +183,7 @@
         "Generative AI"
       ],
       "cover": "/blogs/posts/260115_Varco3D/assets/remote-903932fc4929.gif",
+      "coverVideo": "/blogs/posts/260115_Varco3D/assets/cover-preview.mp4",
       "status": "published",
       "updated": "2026-01-15"
     },
@@ -401,6 +402,7 @@
         "Gaussian Splatting"
       ],
       "cover": "/blogs/posts/240823_grt/assets/teaser.gif",
+      "coverVideo": "/blogs/posts/240823_grt/assets/cover-preview.mp4",
       "status": "published",
       "updated": "2024-08-23"
     },
@@ -423,6 +425,7 @@
         "Gaussian Splatting"
       ],
       "cover": "/blogs/posts/240805_gs/assets/garden.gif",
+      "coverVideo": "/blogs/posts/240805_gs/assets/cover-preview.mp4",
       "previewImage": "/blogs/posts/240805_gs/assets/garden-preview.jpg",
       "status": "published",
       "updated": "2024-08-05"
@@ -465,6 +468,7 @@
         "Gaussian Splatting"
       ],
       "cover": "/blogs/posts/240602_2dgs/assets/teaser.gif",
+      "coverVideo": "/blogs/posts/240602_2dgs/assets/cover-preview.mp4",
       "status": "published",
       "updated": "2024-06-02"
     },
@@ -575,6 +579,7 @@
         "Gaussian Splatting"
       ],
       "cover": "/blogs/posts/230202_ngp/assets/ngp_nerf.gif",
+      "coverVideo": "/blogs/posts/230202_ngp/assets/cover-preview.mp4",
       "status": "published",
       "updated": "2023-02-02"
     },
@@ -758,9 +763,9 @@
       "featured": true,
       "allOrder": 0,
       "title": "VARCO 3D",
-      "summary": "VARCO 3D 3.0 Preview generates meshes on grids of 2048³ and above, preserving fine surface detail from overlapping scales to individual roof tiles.",
+      "summary": "VARCO 3D 3.0 Preview generates geometry on grids of 2048³ and above, capturing details as fine as individual scales, carved reliefs, and roof tiles.",
       "featureDetails": {
-        "contribution": "Built the 3B-parameter 3D foundation model from the ground up and developed CUDA tools for quad remeshing, UV unwrapping, and texture baking."
+        "contribution": "I led the development of a 3B-parameter foundation model from scratch, including its 3D representation, sparse DiT, and VAE. My CUDA quad remesher ran at least 5× as fast as Quad Remesher with comparable visual quality."
       },
       "url": "projects/varco3d/",
       "categories": [
@@ -783,7 +788,7 @@
       "id": "capa",
       "allOrder": 1,
       "title": "CaPa",
-      "summary": "Designed Spatially Decoupled Attention to solve the Janus problem, enabling the first 4K-texture image-to-3D system and leading to VARCO 3D.",
+      "summary": "Spatially Decoupled Attention tackles the Janus problem in 4K texturing.",
       "url": "projects/capa/",
       "categories": [
         "research"
@@ -804,7 +809,7 @@
       "id": "instant-pose",
       "allOrder": 5,
       "title": "Instant Pose for Hash-Grid NeRFs",
-      "summary": "Identified unstable hash-grid coordinate gradients and designed a smooth backward interpolation path for fast camera-pose refinement, published at ICML 2023.",
+      "summary": "Smoother hash-grid gradients stabilize camera pose refinement.",
       "url": "projects/instant_pose/",
       "categories": [
         "research"
@@ -825,7 +830,7 @@
       "id": "2dgs-viewer",
       "allOrder": 3,
       "title": "2D GS Viewer",
-      "summary": "Built a browser viewer to inspect, edit, train, and export 2D Gaussian Splatting scenes.",
+      "summary": "Switch between color, depth, and normals without pausing training.",
       "url": "projects/2dgs_viewer/",
       "categories": [
         "per",
@@ -841,14 +846,14 @@
       "period": "2024",
       "accolade": "160+ GitHub stars",
       "image": "assets/thumbnails/2dgs-viewer-diagnostics.webp",
-      "gif": "assets/2dgs_viewer_teaser.webp",
+      "video": "assets/2dgs_viewer_teaser.mp4",
       "alt": "A garden table split between a color rendering and a surface diagnostic view"
     },
     {
       "id": "deepsfm",
       "allOrder": 2,
       "title": "Deep SfM for Radiance Fields",
-      "summary": "Compared VGGSfM and MASt3R for camera recovery in Gaussian Splatting and radiance fields.",
+      "summary": "Why did a sparser point cloud yield a sharper 2DGS render?",
       "url": "projects/deepsfm/",
       "categories": [
         "per"
@@ -863,14 +868,14 @@
       "period": "2024",
       "accolade": "230+ GitHub stars",
       "image": "assets/thumbnails/deepsfm-cameras.webp",
-      "gif": "assets/sfm_teaser.webp",
+      "video": "assets/sfm_teaser.mp4",
       "alt": "Recovered camera poses around a 3D point cloud of a toy snowman and a book"
     },
     {
       "id": "nerf-in-game",
       "allOrder": 4,
       "title": "Neural Rendering in Game Engine",
-      "summary": "Built a 360° capture-to-engine pipeline, optimizing neural rendering for Unity and Unreal.",
+      "summary": "A 360° capture of a park became a walkable scene in Unity and Unreal.",
       "url": "projects/nerf_in_game/",
       "categories": [
         "app"

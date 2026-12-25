@@ -1,89 +1,57 @@
 function initPortfolioBoxes(root = document) {
-  const portfolioBoxes = root.querySelectorAll('.portfolio-project-cover-link:not([data-portfolio-bound])');
-  const isTouchDevice = !matchMedia('(hover:hover) and (pointer:fine)').matches;
-  const reduced = matchMedia('(prefers-reduced-motion:reduce)');
+  const pointer = matchMedia('(hover: hover) and (pointer: fine)');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
-  portfolioBoxes.forEach(box => {
+  root.querySelectorAll('.portfolio-project-cover-link:not([data-portfolio-bound])').forEach(box => {
+    const video = box.querySelector('video[data-src]');
+    const reverse = box.querySelector('img[data-src]');
+    if (!video && !reverse) return;
     box.dataset.portfolioBound = 'true';
 
-    const video = box.querySelector('video');
-    const image = box.querySelector('img[data-gif]');
-    const spinner = box.querySelector('.loading-spinner');
-    let staticSrc = image ? image.getAttribute('data-static') || image.src : null;
-
-    if (video && spinner) {
-      video.addEventListener('waiting', () => {
-        spinner.style.display = 'block';
-      });
-      video.addEventListener('canplay', () => {
-        spinner.style.display = 'none';
-      });
+    let timer;
+    let active = false;
+    function stop() {
+      clearTimeout(timer);
+      active = false;
+      if (!video?.hasAttribute('src')) return;
+      video.classList.remove('is-playing');
+      video.pause();
+      if (video.readyState) video.currentTime = 0;
     }
 
-    const activateMedia = () => {
-      if (reduced.matches || navigator.connection?.saveData || document.hidden) return;
-      box.classList.add('is-active');
-
-      if (video) {
-        video.play().catch(error => {
-          console.debug('Video preview was not started.', error);
-        });
+    function activate() {
+      if (document.hidden || navigator.connection?.saveData) return;
+      if (reverse) {
+        if (!reverse.hasAttribute('src')) reverse.src = reverse.dataset.src;
+        return;
       }
-
-      if (image && image.dataset.gif) {
-        if (!staticSrc || staticSrc.includes('placeholder')) {
-            staticSrc = image.src;
-        }
-
-        if (spinner) {
-          spinner.style.display = 'block';
-        }
-
-        const gifLoader = new Image();
-        gifLoader.onload = () => {
-          if (!box.classList.contains('is-active') || document.hidden || reduced.matches || navigator.connection?.saveData) return;
-          image.src = image.dataset.gif;
-          if (spinner) {
-            spinner.style.display = 'none';
-          }
-        };
-        gifLoader.onerror = () => {
-          if (spinner) {
-            spinner.style.display = 'none';
-          }
-        };
-        gifLoader.src = image.dataset.gif;
-      }
-    };
-
-    const deactivateMedia = () => {
-      box.classList.remove('is-active');
-
-      if (video) {
-        video.pause();
-        video.currentTime = 0;
-      }
-
-      if (image && staticSrc) {
-        image.src = staticSrc;
-      }
-
-      if (spinner) {
-        spinner.style.display = 'none';
-      }
-    };
-
-    document.addEventListener('portfolio:chapter-change', deactivateMedia);
-    document.addEventListener('visibilitychange', () => { if (document.hidden) deactivateMedia(); });
-    reduced.addEventListener('change', () => { if (reduced.matches) deactivateMedia(); });
-    if (isTouchDevice) {
-      return;
+      if (reduced.matches || active) return;
+      active = true;
+      // A pointer passing across the list should never start a video transfer.
+      timer = setTimeout(() => {
+        if (!video.hasAttribute('src')) video.src = video.dataset.src;
+        video.play().catch(() => video.classList.remove('is-playing'));
+      }, 220);
     }
 
-    box.addEventListener('mouseenter', activateMedia);
-    box.addEventListener('mouseleave', deactivateMedia);
-    box.addEventListener('focus', activateMedia);
-    box.addEventListener('blur', deactivateMedia);
+    reverse?.addEventListener('load', () => reverse.classList.add('is-ready'));
+    video?.addEventListener('playing', () => {
+      if (active) video.classList.add('is-playing');
+      else stop();
+    });
+    video?.addEventListener('error', () => {
+      stop();
+      video.removeAttribute('src');
+    });
+    box.addEventListener('mouseenter', () => { if (pointer.matches) activate(); });
+    box.addEventListener('mouseleave', stop);
+    box.addEventListener('focus', () => { if (box.matches(':focus-visible')) activate(); });
+    box.addEventListener('blur', stop);
+    document.addEventListener('portfolio:chapter-change', stop);
+    document.addEventListener('portfolio:filter-change', stop);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+    reduced.addEventListener('change', stop);
+    navigator.connection?.addEventListener?.('change', () => { if (navigator.connection.saveData) stop(); });
   });
 }
 

@@ -26,7 +26,9 @@ const oldHtml = fs.readFileSync(path.resolve(__dirname,'../_workspace/2026-10-07
                     await page.waitForFunction(()=>window.portfolioHero?.state().ready);
                     await page.waitForFunction(()=>portfolioHero.state().settled&&!portfolioHero.state().decoding.active,null,{timeout:30000});
                     const startState = await page.evaluate(()=>portfolioHero.state());
-                    const gpu = await page.evaluate(()=>{
+                    const gpu = startState.worker ? {
+                        vendor:info.gpu.auxAttributes.glVendor, renderer:info.gpu.auxAttributes.glRenderer
+                    } : await page.evaluate(()=>{
                         const gl=document.querySelector('.pbr-scene canvas').getContext('webgl2');
                         const ext=gl.getExtension('WEBGL_debug_renderer_info');
                         return {vendor:ext?gl.getParameter(ext.UNMASKED_VENDOR_WEBGL):gl.getParameter(gl.VENDOR),renderer:ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)};

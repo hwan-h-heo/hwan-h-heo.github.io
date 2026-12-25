@@ -41,8 +41,12 @@ pointer frames use the original PBR material and cached shadows. Pixel count is
 capped at 1.8 million, DPR at 1.25 (1 on phones). Both RAF and wake timers stop at
 rest, in reading chapters, offscreen and in hidden tabs.
 
-The lightweight `js/hero-loader.js` skips the bundle entirely on reduced-motion,
-data-saving and directly opened reading pages. A later reading-to-Cover return
+The lightweight `js/hero-loader.js` lets the cover paint before it starts the
+renderer. A dedicated worker builds the geometry and textures and draws to an
+OffscreenCanvas. The same bundle runs on the main thread when worker rendering
+is unavailable or synchronous capture is requested with `?capture`. The loader
+owns input, motion settings, chapter visibility and sizing. It skips the bundle
+on reduced-motion, data-saving, manually paused and directly opened reading pages. A later reading-to-Cover return
 loads the finished scene without replaying intro. Reduced-motion changes,
 unavailable WebGL, blocked bundle downloads and context loss retain the original
 responsive posters. Manual Motion is persisted separately as `portfolio-motion`.
@@ -59,8 +63,12 @@ module imports. Do not deploy the all-in-one experimental preview HTML.
 
 The accepted cover fonts are self-hosted under `assets/hero/sculpture/fonts/`
 using explicit cover/shared family names. `site-theme.css` shares the same local
-Manrope, Inter, IBM Plex Mono and Space Grotesk roles with the reading surfaces;
-Korean glyphs retain the established Noto Sans KR fallback.
+Manrope, Inter, IBM Plex Mono and Space Grotesk roles with the reading surfaces.
+The portfolio uses a Noto Sans KR subset for the Korean name and venues, and
+the Latin italic 500 face of Cormorant Garamond for the colophon. Regenerate
+the Korean subset with the Google Fonts text parameter when adding new Hangul
+to the portfolio. The blog has a separate local 600-weight subset for the language
+button and loads the full Korean family independently.
 Font sources are Google Fonts' Manrope, Inter, IBM Plex Mono and Space Grotesk;
 the SIL Open Font License notices are retained alongside them:
 
@@ -68,6 +76,8 @@ the SIL Open Font License notices are retained alongside them:
 - `inter-OFL.txt`
 - `ibmplexmono-OFL.txt`
 - `spacegrotesk-OFL.txt`
+- `notosanskr-OFL.txt`
+- `cormorantgaramond-OFL.txt`
 
 The original scene posters are `poster-1440.webp`, `poster-768.webp` and
 `poster-390.webp`. They depict the final surface and are selected by viewport.
@@ -80,7 +90,10 @@ Run `npm run build`, `npm run check:hero` and the affected home render check:
 `node scripts/check-rendered-site.js --route=/`. The hero check covers the three
 phrase lines, touch targets, intro once, gesture cues, idle rendering, pause,
 responsive placement and static fallback. `node scripts/check-portfolio-chapters.cjs`
-checks CTA timing/native input; `node scripts/check-portfolio-integration.cjs` checks
+checks CTA timing and native input. `node scripts/check-navigation-motion.cjs`
+checks history restoration with and without the back/forward cache.
+`node scripts/check-portfolio-media.cjs` exercises deferred downloads, keyboard
+playback, reduced motion, data saving and touch. `node scripts/check-portfolio-integration.cjs` checks
 direct URLs, history, theme, saved filters/disclosures and lazy-load races.
 Use existing content, asset and SEO
 validation before publishing the static output with

@@ -27,6 +27,7 @@ const POST_ALLOWED_KEYS = new Set([
     'tags',
     'cover',
     'previewImage',
+    'coverVideo',
     'animatedPreview',
     'socialImage',
     'translationKey',
@@ -109,7 +110,7 @@ function validatePostShape(post, seriesMap, errors) {
         }
     }
 
-    ['subtitle_eng', 'subtitle_kor', 'seoTitle', 'seoTitle_eng', 'seoTitle_kor', 'cover', 'previewImage', 'socialImage', 'translationKey', 'status', 'updated', 'slug'].forEach((key) => {
+    ['subtitle_eng', 'subtitle_kor', 'seoTitle', 'seoTitle_eng', 'seoTitle_kor', 'cover', 'previewImage', 'coverVideo', 'socialImage', 'translationKey', 'status', 'updated', 'slug'].forEach((key) => {
         validateStringField(post, key, errors, `post "${post.id || 'unknown'}"`, false);
     });
 
@@ -133,8 +134,12 @@ function validatePostShape(post, seriesMap, errors) {
         errors.push(`"animatedPreview" must be a boolean in post "${post.id}".`);
     }
 
-    if (post.animatedPreview && !/\.gif(?:[?#].*)?$/i.test(post.cover || '')) {
-        errors.push(`Post "${post.id}" can only enable "animatedPreview" for a GIF cover.`);
+    if (post.coverVideo && !/^\/blogs\/posts\/[\w-]+\/assets\/[\w.-]+\.mp4$/i.test(post.coverVideo)) {
+        errors.push(`Post "${post.id}" requires a local MP4 for "coverVideo".`);
+    }
+
+    if (post.animatedPreview && !post.coverVideo && !/\.gif(?:[?#].*)?$/i.test(post.cover || '')) {
+        errors.push(`Post "${post.id}" can only enable "animatedPreview" for a GIF cover or coverVideo.`);
     }
 
     if (post.tags !== undefined) {
@@ -190,6 +195,7 @@ function validatePostShape(post, seriesMap, errors) {
     }
 
     validateLocalFileReference(post.cover, errors, `post "${post.id || 'unknown'}"`, 'cover');
+    validateLocalFileReference(post.coverVideo, errors, `post "${post.id || 'unknown'}"`, 'coverVideo');
     validateLocalFileReference(post.previewImage, errors, `post "${post.id || 'unknown'}"`, 'previewImage');
     validateLocalFileReference(post.socialImage, errors, `post "${post.id || 'unknown'}"`, 'socialImage');
 }
@@ -258,7 +264,7 @@ function validatePortfolioProjectShape(project, index, errors) {
 
     ['id', 'title', 'summary', 'url', 'typeLabel', 'organization', 'period']
         .forEach((key) => validateStringField(project, key, errors, label));
-    ['accolade', 'image', 'gif', 'video', 'poster', 'alt']
+    ['accolade', 'image', 'hoverImage', 'video', 'poster', 'alt']
         .forEach((key) => validateStringField(project, key, errors, label, false));
 
     if (!Array.isArray(project.categories) || project.categories.length === 0) {
@@ -284,8 +290,8 @@ function validatePortfolioProjectShape(project, index, errors) {
         }
     }
 
-    if (!project.image && !project.video) {
-        errors.push(`"${label}" must define either image or video.`);
+    if (!project.image && !project.poster) {
+        errors.push(`"${label}" must define a static image or poster for the project cover.`);
     }
 
     if (project.external !== undefined && typeof project.external !== 'boolean') {
@@ -314,7 +320,7 @@ function validatePortfolioProjectShape(project, index, errors) {
     }
 
     validateLocalFileReference(project.url, errors, label, 'url', { allowGeneratedProjectRoute: true });
-    ['image', 'gif', 'video', 'poster'].forEach((key) => {
+    ['image', 'hoverImage', 'video', 'poster'].forEach((key) => {
         if (project[key] && isExternalUrl(project[key])) {
             errors.push(`"${key}" in ${label} must be local.`);
         }

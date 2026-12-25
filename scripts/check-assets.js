@@ -10,8 +10,6 @@ const postIds = new Set(routablePosts.map((post) => post.id));
 const postSlugs = new Set(routablePosts.flatMap((post) => post.languages.map((language) => language === 'eng' ? post.slug : `${post.slug}-kor`)));
 const remoteRenderedImagePattern = /^https?:\/\//i;
 const imageExtensionPattern = /\.(png|jpe?g|gif|webp|svg|avif)(\?[^\s)"']*)?$/i;
-const largeMediaWarningBytes = 15 * 1024 * 1024;
-const largeMediaPattern = /\.(gif|mp4|webm|mov)$/i;
 
 function isIgnoredReference(value) {
     return !value
@@ -90,7 +88,6 @@ function collectReferences(filePath) {
 }
 
 const errors = [];
-const warnings = new Set();
 const referencedFiles = new Set();
 const files = [
     ...collectFiles(path.join(repoRoot, 'blogs', 'posts'), (file) => /content-(eng|kor)\.md$/i.test(file)),
@@ -118,14 +115,6 @@ function checkReference(sourceFile, reference) {
         errors.push(`${path.relative(repoRoot, sourceFile)} -> ${value}`);
         return;
     }
-
-    if (largeMediaPattern.test(resolved)) {
-        const size = fs.statSync(resolved).size;
-        if (size > largeMediaWarningBytes) {
-            const sizeMb = (size / (1024 * 1024)).toFixed(1);
-            warnings.add(`${path.relative(repoRoot, resolved)} (${sizeMb} MiB); prefer compression for media over ~15 MiB.`);
-        }
-    }
 }
 
 files.forEach((file) => {
@@ -136,12 +125,13 @@ const metadataPath = path.join(repoRoot, 'blogs', 'data', 'site-data.json');
 routablePosts.forEach((post) => {
     checkReference(metadataPath, { kind: 'image', value: post.cover });
     checkReference(metadataPath, { kind: 'image', value: post.previewImage });
+    if (post.coverVideo) checkReference(metadataPath, { kind: 'video', value: post.coverVideo });
 });
 siteData.featuredPortfolioPosts.forEach((item) => {
     if (item.teaserImage) checkReference(metadataPath, { kind: 'image', value: item.teaserImage });
 });
 siteData.portfolioProjects.forEach((project) => {
-    ['image', 'gif', 'video', 'poster'].forEach((key) => {
+    ['image', 'hoverImage', 'video', 'poster'].forEach((key) => {
         if (project[key]) {
             checkReference(metadataPath, { kind: key === 'video' ? 'video' : 'image', value: project[key] });
         }
@@ -172,11 +162,6 @@ if (errors.length > 0) {
     console.error('Asset check failed.');
     errors.forEach((error) => console.error(`- ${error}`));
     process.exit(1);
-}
-
-if (warnings.size > 0) {
-    console.warn('Asset check warnings:');
-    [...warnings].sort().forEach((warning) => console.warn(`- ${warning}`));
 }
 
 console.log(`Asset check passed: ${files.length} content files, ${referencedFiles.size} local media references, ${localizedAssets.length} localized assets.`);

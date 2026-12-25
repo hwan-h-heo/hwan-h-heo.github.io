@@ -19,28 +19,20 @@
     }
 
     function renderMedia(project) {
-        if (project.video) {
-            return `
-                <video preload="none" poster="${escapeHtml(project.poster || '')}" loop muted playsinline>
-                    <source src="${escapeHtml(project.video)}" type="video/mp4">
-                </video>
-            `;
-        }
-
-        if (project.hoverImage) {
-            return `
-                <img class="portfolio-project-cover-image portfolio-project-cover-image--base" src="${escapeHtml(project.image)}" alt="${escapeHtml(project.alt || project.title)}" decoding="async">
-                <img class="portfolio-project-cover-image portfolio-project-cover-image--hover" src="${escapeHtml(project.hoverImage)}" alt="" aria-hidden="true" decoding="async">
-            `;
-        }
-
-        const gifAttrs = project.gif
-            ? ` data-static="${escapeHtml(project.image)}" data-gif="${escapeHtml(project.gif)}"`
+        const alt = escapeHtml(project.alt || project.title);
+        const image = project.image || project.poster;
+        const still = image
+            ? `<img class="portfolio-project-cover-image portfolio-project-cover-image--base" src="${escapeHtml(image)}" alt="${alt}" loading="lazy" decoding="async">`
             : '';
-
-        return `
-            <img src="${escapeHtml(project.image)}"${gifAttrs} alt="${escapeHtml(project.alt || project.title)}">
-        `;
+        if (project.video) {
+            return `${still}
+                <video data-src="${escapeHtml(project.video)}" preload="none" loop muted playsinline aria-hidden="true"></video>`;
+        }
+        if (project.hoverImage) {
+            return `${still}
+                <img class="portfolio-project-cover-image portfolio-project-cover-image--hover" data-src="${escapeHtml(project.hoverImage)}" alt="" aria-hidden="true" decoding="async">`;
+        }
+        return still;
     }
 
     function renderProjectTags(project) {
@@ -86,9 +78,6 @@
         const eyebrowHtml = project.typeLabel
             ? `<span class="portfolio-project-eyebrow">${escapeHtml(project.typeLabel)}</span>`
             : '';
-        const spinnerHtml = project.gif || project.video
-            ? '<div class="loading-spinner" style="display: none;"></div>'
-            : '';
         const tagsHtml = renderProjectTags(project);
         const featureDetailsHtml = featured ? renderProjectFeatureDetails(project) : '';
         const accoladeHtml = project.accolade
@@ -99,7 +88,6 @@
             <a class="portfolio-project-cover-link" href="${escapeHtml(project.url)}"${targetAttrs} aria-label="View ${escapeHtml(project.title)}">
                 <span class="portfolio-project-cover">
                     ${renderMedia(project)}
-                    ${spinnerHtml}
                 </span>
             </a>
         `;
@@ -184,6 +172,7 @@
 
     function setPortfolioView(section, view) {
         const resolvedView = view === 'all' ? 'all' : 'selected';
+        section.dispatchEvent(new Event('portfolio:filter-change', { bubbles: true }));
         section.dataset.portfolioView = resolvedView;
         try { sessionStorage.setItem('portfolio-project-view', resolvedView); } catch {}
 
@@ -248,18 +237,24 @@
         return;
     }
 
-    document.addEventListener('DOMContentLoaded', async function() {
+    async function mountPortfolio() {
         const section = document.getElementById('portfolio');
         const projectContainer = document.getElementById('portfolio-projects');
         const publicationsContainer = document.getElementById('portfolio-publications');
         const talksContainer = document.getElementById('portfolio-talks');
-        if (projectContainer?.querySelector('.portfolio-project-item')) initPortfolioViewToggle(section);
         const markReady = () => {
             if (!section) return;
             section.dataset.sectionReady = 'true';
             section.dispatchEvent(new CustomEvent('portfolio:section-ready'));
         };
 
+        // The static build already rendered all three lists.
+        if (projectContainer?.querySelector('.portfolio-project-item') &&
+            publicationsContainer?.querySelector('.portfolio-publication') && talksContainer?.querySelector('.portfolio-talk')) {
+            initPortfolioViewToggle(section);
+            markReady();
+            return;
+        }
         if (!projectContainer || !publicationsContainer || !talksContainer || !window.siteDataClient) {
             markReady();
             return;
@@ -290,5 +285,10 @@
         } finally {
             markReady();
         }
-    });
+    }
+
+    // On deferred builds restore All and its sort order before the chapter
+    // controller measures the list and restores the saved scroll position.
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountPortfolio, { once:true });
+    else mountPortfolio();
 })();

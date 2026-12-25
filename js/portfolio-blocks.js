@@ -255,23 +255,20 @@
 
         let coreStatus = 'true';
         try {
+            if ([...targets].every(target => target.childElementCount)) {
+                targets.forEach(markSectionReady);
+                return;
+            }
             const data = await loadPortfolioBlocks();
             const blocksById = Object.fromEntries((data.blocks || []).map((block) => [block.id, block]));
-            let renderedBlock = false;
 
             targets.forEach((target) => {
                 const block = blocksById[target.getAttribute('data-portfolio-block')];
                 if (block && !target.innerHTML.trim()) {
                     target.innerHTML = renderBlock(block);
-                    renderedBlock = true;
                 }
                 if (block) markSectionReady(target);
             });
-
-            if (!renderedBlock) {
-                return;
-            }
-
         } catch (error) {
             coreStatus = 'error';
             console.error(error);

@@ -138,7 +138,7 @@ document.addEventListener('DOMContentLoaded', async function() {
             const url = window.siteDataClient.getPostUrl(post, language);
             const seriesTitle = getSeriesTitle(post, language);
             const languageNotice = window.siteDataClient.getPostLanguageNotice(post, language);
-            const source = post.cover || '/assets/blog_bg.jpeg';
+            const source = post.coverVideo || post.cover || '/assets/blog_bg.jpeg';
             const keepAnimated = post.animatedPreview === true && coverMedia?.isAnimatedCover(source);
             const preview = coverMedia?.getBlogCoverPreviewUrl(post) || source;
             const autoplaySource = keepAnimated ? ` data-autoplay-src="${escapeHtml(source)}"` : '';

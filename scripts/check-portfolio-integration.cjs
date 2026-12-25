@@ -105,6 +105,9 @@ fs.mkdirSync(out,{recursive:true});
         report.flows.push(await checkThemePreferences(browser,base));
         // Reduced-motion static entry can become live, always finished, without focus changes.
         const live = await browser.newContext({viewport:{width:1440,height:1000},reducedMotion:'reduce'}), livePage = await live.newPage();
+        // The inline fallback owns the canvas on the main thread, so this
+        // case can explicitly lose its context. The normal path uses a worker.
+        await livePage.addInitScript(() => { HTMLCanvasElement.prototype.transferControlToOffscreen = undefined; });
         await goto(livePage,'/#about','#edition-title-about');
         assert.equal(await livePage.locator('.pbr-scene canvas').count(),0);
         await livePage.emulateMedia({reducedMotion:'no-preference'});
@@ -129,12 +132,15 @@ fs.mkdirSync(out,{recursive:true});
         // Delayed bundle response must not create WebGL after leaving the cover.
         const delayed = await browser.newContext({viewport:{width:1440,height:1000}}), delayedPage = await delayed.newPage();
         let release;
+        const requested = delayedPage.waitForRequest('**/assets/js/hero-sculpture.js*');
         const gate = new Promise(resolve => release=resolve);
-        await delayedPage.route('**/assets/js/hero-sculpture.js*', async route => {await gate;await route.continue();});
+        await delayedPage.route('**/assets/js/hero-sculpture.js*', async route => {await gate; await route.continue();});
         await goto(delayedPage,'/');
+        await requested;
         await delayedPage.locator('.pbr-actions a[href="#portfolio"]').click();
         await delayedPage.waitForFunction(() => document.body.dataset.chapter==='portfolio');
-        release(); await delayedPage.waitForFunction(() => Boolean(window.initializePortfolioHero));
+        const downloaded = delayedPage.waitForResponse('**/assets/js/hero-sculpture.js*');
+        release(); await (await downloaded).finished();
         assert.equal(await delayedPage.locator('.pbr-scene canvas').count(),0);
         await chapter(delayedPage,'home'); await delayedPage.waitForFunction(() => portfolioHero.state().ready && portfolioHero.state().settled);
         assert.equal(await delayedPage.evaluate(() => portfolioHero.state().decoding.plays),0);

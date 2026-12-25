@@ -84,8 +84,14 @@ function sendStaticFile(req, res) {
     const requestUrl = new URL(req.url, 'http://localhost');
     const filePath = resolveStaticFile(requestUrl.pathname);
     if (!filePath || !fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) {
-        res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
-        res.end('Not found');
+        const fallback = path.join(distRoot, '404.html');
+        if (req.headers.accept?.includes('text/html') && fs.existsSync(fallback)) {
+            res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
+            res.end(req.method === 'HEAD' ? undefined : fs.readFileSync(fallback));
+        } else {
+            res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+            res.end('Not found');
+        }
         return;
     }
 
@@ -180,6 +186,7 @@ async function inspectRenderedMedia(page, pageOrigin) {
             sleep(milliseconds).then(() => fallback)
         ]);
         const normalizeLocalUrl = (value) => {
+            if (!value) return '';
             try {
                 const url = new URL(value, window.location.href);
                 return url.origin === origin ? url.href : '';
@@ -256,7 +263,7 @@ async function inspectRenderedMedia(page, pageOrigin) {
 
         const videoUrls = new Set();
         document.querySelectorAll('video').forEach((video) => {
-            const currentSource = normalizeLocalUrl(video.currentSrc || video.src);
+            const currentSource = normalizeLocalUrl(video.currentSrc || video.src || video.dataset.src);
             if (currentSource) {
                 videoUrls.add(currentSource);
             }
