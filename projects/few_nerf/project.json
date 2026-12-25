@@ -1,19 +1,15 @@
 {
   "title": "Semantic-aware Occlusion Filtering Neural Radiance Fields in the Wild",
-  "heroTitle": "Semantic-aware Occlusion Filtering Neural Radiance Fields in the Wild",
+  "heroTitle": "SF-NeRF",
   "subtitles": [
     "arXiv 2023",
     "Korea University"
   ],
   "layout": "case-study",
+  "overviewHeading": "Reconstructing Landmarks from Tourist Photos",
   "overview": [
-    "SF-NeRF reconstructs neural scene representations from a small number of unconstrained, in-the-wild photographs with changing illumination and transient occluders.",
-    "The method adds a DINO-guided FilterNet that separates transient appearance from the static radiance field, making robust few-shot reconstruction possible with limited tourist-photo observations."
-  ],
-  "contributions": [
-    "Built and evaluated the project baselines for few-shot NeRF reconstruction in unconstrained image collections.",
-    "Contributed to the research discussion around semantic guidance, transient decomposition, and evaluation design.",
-    "Analyzed reconstruction quality against Latent NeRF and NeRF-W under limited training views."
+    "With only **30 photos per landmark**, a visitor walking past the camera can leave a trace in the reconstruction. SF-NeRF uses visual features from DINO to identify temporary occlusions in collections of tourist photos.",
+    "The effect is clearest at the base of the Brandenburg Gate. Several methods leave a blur of people between the columns. SF-NeRF recovers more of the open space behind them."
   ],
   "details": [
     {
@@ -30,7 +26,7 @@
     },
     {
       "label": "Paper",
-      "value": "arXiv",
+      "value": "Semantic-aware Occlusion Filtering Neural Radiance Fields in the Wild",
       "url": "https://arxiv.org/abs/2303.03966"
     },
     {
@@ -39,6 +35,6 @@
       "url": "https://github.com/2j1ejyu/SF-NeRF"
     }
   ],
-  "description": "Robust radiance fields for online image collections",
+  "description": "SF-NeRF uses DINO features to separate visitors from the landmarks behind them in a few-shot reconstruction study on Phototourism.",
   "keywords": "SF-NeRF, Neural Radiance Fields, NeRF in the Wild, Few-shot NeRF, Transient Occlusion, DINO"
 }

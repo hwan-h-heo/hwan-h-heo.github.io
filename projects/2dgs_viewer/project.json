@@ -1,19 +1,15 @@
 {
   "title": "2D GS Viewer",
-  "heroTitle": "2D Gaussian Splatting Viewer",
+  "heroTitle": "2D GS Viewer",
   "subtitles": [
     "Open-source 3D Tooling",
     "Released 2024"
   ],
   "layout": "case-study",
+  "overviewHeading": "Inspecting a Reconstruction During Training",
   "overview": [
-    "I built the 2D Gaussian Splatting Viewer to turn a research release into a workflow people could inspect, edit, and extend. The original implementation produced a new surface-oriented representation, but diagnosing a reconstruction still required separate scripts and one-off visualizations.",
-    "The Viser application brought training, renderer diagnostics, scene editing, transforms, camera paths, and mesh export into one interface. It grew from a personal debugging tool into a public utility for the 2DGS community."
-  ],
-  "contributions": [
-    "Built and maintained a broadly adopted public Viser workflow for 2DGS.",
-    "Connected live training with RGB, normal, depth, distortion, edge, and curvature diagnostics.",
-    "Implemented crop, edit/save, rigid transforms, camera-path preview, and mesh export."
+    "A patch of grass can look convincing in a color render even when the geometry underneath is uneven. During 2D Gaussian Splatting training, checking the depth and surface normals used to mean running separate scripts.",
+    "I built 2D GS Viewer to switch among six render modes without moving the camera or interrupting training. The open-source Viser app now supports scene editing, camera paths and mesh export."
   ],
   "details": [
     {
@@ -34,6 +30,6 @@
       "url": "https://github.com/hwanhuh/2D-GS-Viser-Viewer"
     }
   ],
-  "description": "Case study of an open-source 2D Gaussian Splatting workspace for training, diagnostics, editing, transforms, camera paths, and mesh export.",
+  "description": "2D GS Viewer is an open-source Viser application for inspecting 2D Gaussian Splatting during training, editing scenes and exporting meshes.",
   "keywords": "2D Gaussian Splatting, Viewer, Visualization, Editing, Rendering, Viser, Portfolio"
 }

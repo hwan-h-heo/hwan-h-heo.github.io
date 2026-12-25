@@ -1,19 +1,16 @@
 {
-  "title": "Neural Rendering in Game Engine",
-  "heroTitle": "Neural Rendering in Game Engine",
+  "title": "Neural Rendering in Game Engines",
+  "heroTitle": "Neural Rendering in Game Engines",
   "subtitles": [
+    "Research Lead",
     "NCSOFT Research",
-    "Real-time Neural Rendering"
+    "2023"
   ],
   "layout": "case-study",
+  "overviewHeading": "Bringing a 360° Capture into Unity and Unreal",
   "overview": [
-    "I led an applied research effort to move neural rendering from offline reconstruction into Unity and Unreal Engine. The pipeline covered 360-video capture, fisheye-aware Gaussian Splatting, scene optimization, and engine integration.",
-    "The core challenge was preserving quality while changing camera models, reducing millions of Gaussians, and fitting a research representation into real engine budgets."
-  ],
-  "contributions": [
-    "Built a 360-video capture-to-Gaussian-Splatting pipeline for large scenes.",
-    "Implemented a custom CUDA Gaussian rasterizer for native fisheye camera supervision.",
-    "Integrated Unity and Unreal Engine scenes with contribution-aware pruning for particle limits."
+    "We filmed a park with a 360° camera and reconstructed it with 3D Gaussian Splatting. The full scenes often contained **over 6 million Gaussians**. In our tests, Unreal Engine’s Niagara particle system could render about **2 million** efficiently.",
+    "The Unreal demo runs with fewer than 2 million Gaussians after pruning. In Unity, the player can move through the same park alongside a neural avatar."
   ],
   "details": [
     {
@@ -34,6 +31,6 @@
       "url": "/blogs/posts/can-nerf-be-used-in-game/"
     }
   ],
-  "description": "Case study of a 360-video-to-Gaussian-Splatting pipeline with fisheye CUDA rasterization and Unity and Unreal Engine deployment.",
+  "description": "A park reconstructed from 360° video runs in Unity and Unreal Engine using a CUDA rasterizer for fisheye images and a pruning algorithm that fits Niagara’s particle budget.",
   "keywords": ""
 }

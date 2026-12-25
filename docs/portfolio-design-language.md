@@ -577,17 +577,18 @@ crossfade with no shift in position or scale. Touch layouts retain the initial
 view. Remove the transition duration under reduced motion. Keep both states
 free of labels and interface chrome.
 
-The CaPa index cover is a purpose-built `3:1` editorial extraction of the
-official pipeline artwork, not the complete paper figure or a second asset
-mosaic. Present three large stages—generated geometry, geometry surrounded by
-painted multi-view images, and the back-projected 4K textured mesh—as native
-transparent artwork. Contain and vertically center that wide extraction inside
-the common `16 / 9.4` white thumbnail frame so its top and bottom paper space is
-equal. Connect the stages with quiet arrows and retain the source figure's bold
-serif stage labels, including the method-defining `w/o Janus`; do not add
-Portfolio folio numbers inside the artwork. Omit model names, longer paper
-annotations, and the redundant input so the method remains legible at preview
-scale and visually distinct from VARCO 3D.
+For the compact project rows, fill the common `16 / 9.4` frame with a result
+that reads at 300 px. Keep these covers at their original brightness in both
+themes. Use the two rear views of the mechanical tiger from CaPa's ablation
+study. Keep “Both from behind” above the pair so readers can identify the
+extra face on the left as a Janus artifact. Label the corrected example on
+the right “CaPa”.
+
+Instant Pose pairs the initial and refined cameras on a dark background.
+Deep SfM shows the reconstructed point cloud with camera poses. The 2D GS
+Viewer cover shows the split render of the garden table, and Neural Rendering
+uses the game scene without the HUD. Keep the original recordings available
+on hover and keyboard focus for Deep SfM and 2D GS Viewer.
 
 Portfolio-home Blog previews use a publication-first order:
 
@@ -984,6 +985,20 @@ provide a quiet play/pause control, and preserve the optional light surface.
 Previous/next project links use the compact 440 px rail. This layout is scoped to `.case-study` and applies to every generated project.
 Retain authored image sizes within the reading rail, make video/iframe media
 responsive, and contain wide equations and tables in native horizontal scroll.
+
+For a result-led case study, place one figure directly after the opening
+paragraph. An authored `figure[data-overview]` moves there at build time.
+Use short underlined text controls to switch between recordings or renderings
+that have different camera paths. Keep each view at the full reading width
+and show all views when scripting is unavailable. Show an embedded demo's
+local poster until the reader activates it. On compact screens, let readers
+step through individual panels of a wide training sequence. Keep optional
+derivations in a native disclosure with a descriptive summary.
+
+CaPa uses the same turntable controls as VARCO 3D. Its 2:1 frame pairs
+geometry and texture at the same camera angle. Use the four source images
+as square selectors on one row, with the input label, drag hint and zoom
+below them on compact screens. Keep the original 3D files offline.
 
 Place the interactive 4:3 turntable after the first paragraph of the VARCO 3D
 overview. Follow the controls with the paragraph on the 3D representation,

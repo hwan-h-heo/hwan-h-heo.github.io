@@ -2293,16 +2293,6 @@ section, .section { color: var(--default-color); background-color: var(--backgro
   }
 }
 
-#portfolio .portfolio-project-item[data-project-id="capa"] .portfolio-project-cover img,
-#portfolio .portfolio-project-item[data-project-id="capa"] .portfolio-project-cover video {
-  object-fit: contain;
-  object-position: center;
-}
-
-#portfolio .portfolio-project-item[data-project-id="capa"] .portfolio-project-cover {
-  background: #fff;
-}
-
 .portfolio-project-feature-details {
   display: grid;
   gap: 0.86rem;

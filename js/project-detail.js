@@ -1,5 +1,61 @@
 (() => {
     'use strict';
+    // Without scripting, all comparisons remain visible and demos link to YouTube.
+    for (const figure of document.querySelectorAll('.case-switch')) {
+        const panels = [...figure.querySelectorAll(':scope > [data-view]')];
+        const controls = document.createElement('div');
+        controls.className = 'case-options';
+        controls.setAttribute('role', 'group');
+        controls.setAttribute('aria-label', figure.getAttribute('aria-label'));
+        const buttons = panels.map(panel => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.textContent = panel.dataset.view;
+            button.addEventListener('click', () => select(panel));
+            controls.append(button);
+            return button;
+        });
+        function select(selected) {
+            panels.forEach((panel, i) => {
+                panel.hidden = panel !== selected;
+                buttons[i].setAttribute('aria-pressed', String(!panel.hidden));
+                if (panel.hidden) {
+                    panel.querySelector('iframe')?.remove();
+                    const link = panel.querySelector('.case-demo');
+                    if (link) link.hidden = false;
+                }
+            });
+        }
+        figure.prepend(controls);
+        select(panels[0]);
+    }
+
+    for (const link of document.querySelectorAll('.case-demo')) {
+        link.addEventListener('click', event => {
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            const player = document.createElement('iframe');
+            const id = new URL(link.href).searchParams.get('v');
+            player.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?autoplay=1';
+            player.title = link.getAttribute('aria-label');
+            player.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+            player.referrerPolicy = 'strict-origin-when-cross-origin';
+            link.hidden = true;
+            link.after(player);
+            player.focus();
+        });
+    }
+
+    for (const progress of document.querySelectorAll('.pose-progress')) {
+        const steps = progress.querySelector('.pose-steps');
+        const buttons = steps.querySelectorAll('button');
+        steps.hidden = false;
+        for (const button of buttons) button.addEventListener('click', () => {
+            progress.style.setProperty('--pose-position', button.value + '%');
+            buttons.forEach(option => option.setAttribute('aria-pressed', String(button === option)));
+        });
+    }
+
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const videos = [...document.querySelectorAll('.case-study video')];
     const records = videos.map(video => {

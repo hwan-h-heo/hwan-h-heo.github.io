@@ -1,20 +1,16 @@
 {
   "title": "Robust Camera Pose Refinement for Multi-Resolution Hash Encoding",
-  "heroTitle": "Robust Camera Pose Refinement for Multi-Resolution Hash Encoding",
+  "heroTitle": "Instant Pose",
   "subtitles": [
+    "First Author",
     "ICML 2023",
-    "NAVER AI Lab · Korea University"
+    "NAVER AI Lab"
   ],
   "layout": "case-study",
+  "overviewHeading": "Camera Pose Refinement in Hash-Grid NeRFs",
   "overview": [
-    "We traced the failure of joint camera-pose refinement with multi-resolution hash encoding to oscillating coordinate gradients across hash-grid cells, then redesigned the backward interpolation path with smooth weights while retaining the original trilinear forward pass.",
-    "The resulting method stabilizes SE(3) pose refinement, achieves state-of-the-art registration accuracy, and preserves hash encoding's efficiency, with training iterations running roughly 20× faster than BARF and GARF."
-  ],
-  "contributions": [
-    "Identified oscillating coordinate gradients as the failure mode of hash-grid pose refinement.",
-    "Designed smooth backward interpolation with a straight-through trilinear forward path.",
-    "Added level-wise curriculum training for stable coarse-to-fine registration.",
-    "Achieved state-of-the-art camera registration with training iterations running roughly 20× faster than BARF and GARF."
+    "While training a NeRF to recover camera poses, we found that even a small change in pose could reverse the next update. We traced the instability to the way a hash grid interpolates features at cell boundaries.",
+    "Our solution keeps trilinear interpolation in the forward pass and smooths the gradient during backpropagation. On the Hotdog scene, each iteration took **10.8 ms**, roughly **20× faster** than BARF and GARF."
   ],
   "details": [
     {
@@ -30,15 +26,11 @@
       "value": "NAVER AI Lab, Korea University"
     },
     {
-      "label": "Efficiency",
-      "value": "Training iterations roughly 20× faster than BARF and GARF"
-    },
-    {
       "label": "Paper",
-      "value": "PMLR Proceedings",
+      "value": "Robust Camera Pose Refinement for Multi-Resolution Hash Encoding",
       "url": "https://proceedings.mlr.press/v202/heo23a.html"
     }
   ],
-  "description": "ICML 2023 case study on stabilizing camera-pose gradients while retaining the rapid convergence of hash-grid Neural Radiance Fields.",
+  "description": "Instant Pose improves camera registration in hash-grid NeRFs by smoothing the gradient during backpropagation and keeping trilinear interpolation in the forward pass.",
   "keywords": ""
 }

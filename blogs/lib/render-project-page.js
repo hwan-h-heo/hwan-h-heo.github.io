@@ -53,18 +53,20 @@ function renderMathRuntime(contentHtml) {
   <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>`;
 }
 
-function renderTurntable({ models, columns, rows }) {
+function renderTurntable({ models, columns, rows, paired = false }) {
     const first = models[0];
-    return `<figure class="case-visual turntable" aria-label="Generated meshes without textures">
+    const label = paired ? 'Geometry and textured mesh, shown from the same angle' : 'Generated meshes without textures';
+    return `<figure class="case-visual turntable${paired ? ' turntable-paired' : ''}" aria-label="${label}">
         <div class="turntable-frame" data-columns="${escapeHtml(columns)}" data-rows="${escapeHtml(rows)}">
             <div class="turntable-view">
-                <img class="turntable-still" src="${escapeHtml(first.path)}/00.webp" alt="${escapeHtml(first.alt)}" width="1440" height="1080" fetchpriority="high">
+                <img class="turntable-still" src="${escapeHtml(first.path)}/00.webp" alt="${escapeHtml(first.alt)}" width="${paired ? 1600 : 1440}" height="${paired ? 800 : 1080}" fetchpriority="high">
             </div>
         </div>
         <div class="turntable-controls" hidden>
-            <div class="turntable-models" role="group" aria-label="Choose a model">
+            ${paired ? '<span class="turntable-inputs">Input images</span>' : ''}
+            <div class="turntable-models" role="group" aria-label="${paired ? 'Choose an input image' : 'Choose a model'}">
                 ${models.map((model, i) => `<button type="button" aria-pressed="${i === 0}" aria-label="${escapeHtml(model.name)}" data-path="${escapeHtml(model.path)}" data-alt="${escapeHtml(model.alt)}">
-                    <img src="${escapeHtml(model.path)}/thumb.webp" width="176" height="132" alt="">
+                    <img src="${escapeHtml(model.path)}/thumb.webp" width="${paired ? 200 : 176}" height="${paired ? 200 : 132}" alt="">
                 </button>`).join('\n                ')}
             </div>
             <span class="turntable-hint">Drag to rotate</span>
@@ -79,6 +81,9 @@ function renderProjectPage({ project, contentHtml, projectNav = null, canonicalU
     const colon = heroTitle.indexOf(':');
     const heroHtml = colon >= 0 ? `<span>${escapeHtml(heroTitle.slice(0,colon+1))}</span>${escapeHtml(heroTitle.slice(colon+1).trim())}` : escapeHtml(heroTitle);
     const fragment = JSDOM.fragment(contentHtml);
+    // Keep project-specific figures with the article's assets and markup.
+    const leadFigure = fragment.querySelector('figure[data-overview]');
+    leadFigure?.remove();
     const entries = [['overview',project.overviewHeading || 'Overview']];
     const usedIds = new Set(['overview','contributions']);
     if (project.contributions?.length) entries.push(['contributions','Core contributions']);
@@ -96,6 +101,7 @@ function renderProjectPage({ project, contentHtml, projectNav = null, canonicalU
     const overview = (project.overview || []).map(value => `<p>${renderInlineStrong(value)}</p>`);
     const hasTurntable = project.turntable?.models?.length > 0;
     if (hasTurntable) overview.splice(1, 0, renderTurntable(project.turntable));
+    if (leadFigure) overview.splice(1, 0, leadFigure.outerHTML);
     const media = project.overviewMedia;
     const caption = media?.caption || media?.captionUrl
         ? `<figcaption>${escapeHtml(media.caption || '')} ${media.captionUrl ? `<a href="${escapeHtml(media.captionUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(media.captionLinkLabel || 'Source')}</a>` : ''}</figcaption>`

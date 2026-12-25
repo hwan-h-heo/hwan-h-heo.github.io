@@ -3,17 +3,13 @@
   "heroTitle": "Deep SfM for Radiance Fields",
   "subtitles": [
     "Independent Research",
-    "Released 2024"
+    "2024"
   ],
   "layout": "case-study",
+  "overviewHeading": "Does a Denser Point Cloud Render Better?",
   "overview": [
-    "I compared VGGSfM and MASt3R as front ends for 2D Gaussian Splatting to test whether visually dense reconstruction also provides camera poses accurate enough for Radiance Fields.",
-    "Both outputs were converted into one COLMAP-compatible pipeline and evaluated with the same renderer. The key result was that reconstruction completeness and inverse-rendering accuracy are not the same."
-  ],
-  "contributions": [
-    "Built reproducible VGGSfM-to-2DGS and MASt3R-to-2DGS evaluation paths.",
-    "Implemented MASt3R-to-COLMAP conversion and a Viser reconstruction viewer.",
-    "Separated pose quality, point density, sparse-view robustness, and memory behavior."
+    "**MASt3R** recovered more of the book and the wall behind the snowman. Yet when I trained a 2D Gaussian Splatting model on each reconstruction, the lettering on the book came out sharper with **VGGSfM**’s much sparser point cloud.",
+    "Both runs used the same renderer. To understand why the sparser reconstruction worked better, I compared the camera poses the two methods recovered."
   ],
   "details": [
     {
@@ -34,6 +30,6 @@
       "url": "https://github.com/hwanhuh/Radiance-Fields-from-VGGSfM-Mast3r"
     }
   ],
-  "description": "Case study comparing VGGSfM and MASt3R camera reconstruction as front ends for 2D Gaussian Splatting.",
+  "description": "A comparison of MASt3R and VGGSfM on sparse image sets explores how camera alignment and point cloud density affect 2D Gaussian Splatting.",
   "keywords": "Radiance Fields, Gaussian Splatting, VGGSfM, Mast3r, Structure from Motion, SfM, Comparison, Portfolio"
 }

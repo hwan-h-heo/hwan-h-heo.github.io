@@ -1,45 +1,42 @@
-## Key Features
+<figure data-overview class="case-result">
+  <video controls muted loop playsinline preload="none" width="1120" height="630" poster="assets/rendering-suite.webp" aria-label="Switching between color, depth and surface diagnostics in a garden reconstruction">
+    <source src="assets/diagnostics.mp4" type="video/mp4">
+  </video>
+  <figcaption>Six render modes at a fixed viewpoint in the garden. <a href="assets/rendering-suite.mp4">Full-resolution recording</a></figcaption>
+</figure>
 
-### Rendering diagnostics
+<h2 id="key-features">Live Diagnostics</h2>
 
-<video autoplay muted loop playsinline preload="metadata" aria-label="Rendering diagnostics in the 2D Gaussian Splatting viewer">
-  <source src="assets/rendering-suite.mp4" type="video/mp4">
-</video>
+<p>The viewer connects directly to the training loop. While the optimizer updates the splats, you can move around the scene or preview a camera path.</p>
 
-RGB, edge, normal, depth, distortion, and curvature outputs share one rendering suite.
-
-### Training inside the viewer
-
-<video autoplay muted loop playsinline preload="metadata" aria-label="Interactive 2D Gaussian Splatting training workflow">
+<video class="project-media" controls muted loop playsinline preload="none" width="1920" height="1080" poster="assets/training-workflow.webp" aria-label="Training the garden scene in Viser">
   <source src="assets/training-workflow.mp4" type="video/mp4">
 </video>
 
-Training, camera navigation, and intermediate render modes share one application.
+<p>Depth shows where the surface sits. Normals and curvature reveal how it bends. Edge and distortion views help isolate areas that warrant a closer look at individual splats.</p>
 
-### Crop and general controls
+<h2 id="editing">Editing and Mesh Export</h2>
 
-<video autoplay muted loop playsinline preload="metadata" aria-label="Crop and general scene controls">
-  <source src="assets/general-controls.mp4" type="video/mp4">
-</video>
+<p>For an object like this excavator, the first step is to crop away the surrounding scene. The disk view makes it easier to inspect individual splats along the bucket. Position, rotation and scale controls let you align the object before saving the edited splats or exporting a mesh.</p>
 
-Crop regions, point-cloud display, disk visualization, and render-path preview remain synchronized.
+<figure class="case-result case-switch" aria-label="Excavator editing tools">
+  <div data-view="Crop">
+    <video controls muted loop playsinline preload="none" width="1920" height="1080" poster="assets/general-controls.webp" aria-label="Crop region, disk visualization and camera path preview">
+      <source src="assets/general-controls.mp4" type="video/mp4">
+    </video>
+  </div>
+  <div data-view="Transform">
+    <video controls muted loop playsinline preload="none" width="1920" height="1080" poster="assets/rigid-transform.webp" aria-label="Changing the scene position, rotation and scale">
+      <source src="assets/rigid-transform.mp4" type="video/mp4">
+    </video>
+  </div>
+  <div data-view="Edit and export">
+    <video controls muted loop playsinline preload="none" width="1920" height="1080" poster="assets/editing-and-export.webp" aria-label="Editing the splats and exporting a mesh">
+      <source src="assets/editing-and-export.mp4" type="video/mp4">
+    </video>
+  </div>
+</figure>
 
-### Editing and mesh export
+<h2 id="open-source">Open Source</h2>
 
-<video autoplay muted loop playsinline preload="metadata" aria-label="Splat editing and mesh export">
-  <source src="assets/editing-and-export.mp4" type="video/mp4">
-</video>
-
-Users can edit and save splats, then export the surface as a mesh.
-
-### Rigid scene transforms
-
-<video autoplay muted loop playsinline preload="metadata" aria-label="Rigid transforms for a Gaussian Splatting scene">
-  <source src="assets/rigid-transform.mp4" type="video/mp4">
-</video>
-
-Position, rotation, and scale can be adjusted in place.
-
-## Open Source
-
-The repository has evolved through more than one hundred commits and attracted over 160 GitHub stars.
+<p>The <a href="https://github.com/hwanhuh/2D-GS-Viser-Viewer">2D GS Viewer repository</a> includes the Viser interface and rendering code, with more than a hundred commits covering training, diagnostics and editing.</p>
