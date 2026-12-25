@@ -1,27 +1,5 @@
-@font-face { font-family: "Manrope Cover"; font-style: normal; font-weight: 200 800; font-display: swap; src: url("../hero/sculpture/fonts/manrope-variable.ttf") format("truetype"); }
-@font-face {
-  font-family: "Hero IBM Plex Mono";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("../hero/sculpture/fonts/ibm-plex-mono-400.ttf") format('truetype');
-}
-@font-face {
-  font-family: "Hero Inter";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("../hero/sculpture/fonts/inter-400.ttf") format('truetype');
-}
-@font-face {
-  font-family: "Hero Space Grotesk";
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url("../hero/sculpture/fonts/space-grotesk-500.ttf") format('truetype');
-}
 /* Home-only sculpture cover. Source and behavior: docs/hero-sculpture.md. */
-.pbr-hero { position: relative; isolation: isolate; overflow: hidden; height: 100svh; min-height: 720px; width: 100%; padding: 0; color: #d9dddf; font-family: "Hero Inter", Inter, sans-serif; font-synthesis: none; scroll-margin-top: 0; }
+.pbr-hero { position: relative; isolation: isolate; overflow: hidden; height: 100svh; min-height: 720px; width: 100%; padding: 0; color: #d9dddf; font-family: "Site Inter", Inter, sans-serif; font-synthesis: none; scroll-margin-top: 0; }
 .pbr-hero * { box-sizing: border-box; }
 .pbr-hero h1, .pbr-hero p, .pbr-hero figure { margin: 0; }
 .pbr-hero a { color: inherit; text-decoration: none; }
@@ -65,7 +43,7 @@
     border-top: 1px solid rgba(255, 255, 255, .1);
     padding: .58rem .08rem .62rem;
     color: rgba(238, 241, 245, .8);
-    font-family: "Hero Space Grotesk", Manrope, sans-serif;
+    font-family: "Site Space Grotesk", Manrope, sans-serif;
     font-size: .8rem;
     font-weight: 500;
     transition: color var(--motion-base, 240ms) var(--ease-standard, ease),
@@ -126,7 +104,7 @@
     align-items: center;
     gap: 13px;
     color: #b7b7b1;
-    font: 400 9px/1.5 "Hero IBM Plex Mono", monospace;
+    font: 400 9px/1.5 "Site IBM Plex Mono", monospace;
 }
 .pbr-folio::before { content: ""; width: 28px; height: 1px; background: #d0d0cc70; }
 .pbr-copy { margin-top: 20px; }
@@ -161,7 +139,7 @@
     transition: transform 480ms cubic-bezier(.22,1,.36,1);
 }
 .pbr-hero .pbr-profile-link span:last-child {
-    font: 400 12px/1 "Hero IBM Plex Mono", monospace;
+    font: 400 12px/1 "Site IBM Plex Mono", monospace;
     opacity: .62;
     transition: opacity var(--motion-base, 240ms) var(--ease-standard, ease),
         transform var(--motion-slow, 360ms) var(--ease-emphasized, cubic-bezier(.22,1,.36,1));
@@ -201,7 +179,7 @@
     border-radius: 0;
     /* Keep the 2px hover translation inside the clipped CTA. */
     padding: 10px 4px 10px 0;
-    font-family: "Hero Space Grotesk", sans-serif;
+    font-family: "Site Space Grotesk", sans-serif;
     font-size: 12px;
     font-weight: 500;
     line-height: 1.5;
@@ -210,12 +188,12 @@
 }
 .pbr-hero .pbr-actions .pbr-action-index {
     align-self: center;
-    font: 400 9px/1 "Hero IBM Plex Mono", monospace;
+    font: 400 9px/1 "Site IBM Plex Mono", monospace;
     color: #b2b2aa;
     margin: 0 9px 0 0;
 }
 .pbr-hero .pbr-action-label { line-height: 1; }
-.pbr-hero .pbr-actions a span:last-child { font: 400 15px/1 "Hero IBM Plex Mono", monospace; opacity: .62; }
+.pbr-hero .pbr-actions a span:last-child { font: 400 15px/1 "Site IBM Plex Mono", monospace; opacity: .62; }
 .pbr-hero .pbr-actions a::after { inset-block-start: -1px; }
 .pbr-hero .pbr-actions a:is(:hover, :focus-visible) { color: #fff; background: transparent; }
 .pbr-hero .pbr-veil {

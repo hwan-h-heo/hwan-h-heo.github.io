@@ -74,7 +74,7 @@
       "alternateName": "허환",
       "role": "Lead 3D AI Research Engineer",
       "affiliation": "NC AI · VARCO 3D",
-      "bodyHtml": "At <strong>NC AI</strong>, I lead research and engineering for the <a href=\"https://3d.varco.ai/explore\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>VARCO 3D</strong></a>, developing production 3D AI systems across large-scale generative model training, inference optimization, and graphics algorithms.<br><br>When I'm away from CUDA kernels and mesh pipelines, I'm usually playing guitar, making music, or following an unexpected STEM rabbit hole.",
+      "bodyHtml": "At <strong>NC AI</strong>, I lead research and engineering for <a href=\"https://3d.varco.ai/explore\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>VARCO 3D</strong></a>. My work ranges from training large-scale generative models to designing geometry algorithms and optimizing CUDA kernels for production.<br><br>When I’m away from my GPUs, I’m usually playing guitar, making music, or following an unexpected STEM rabbit hole.",
       "contactLinks": [
         {
           "label": "Email",

@@ -1,294 +1,66 @@
-(function() {
-    const icons = typeof window === 'undefined'
-        ? require('../assets/js/site-icons')
-        : window.SiteIcons;
-    function escapeHtml(value) {
-        return String(value || '')
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;')
-            .replace(/'/g, '&#39;');
-    }
-
-    function isSelectedProject(project, index) {
-        if (typeof project.selected === 'boolean') {
-            return project.selected;
-        }
-        return index < 3;
-    }
-
-    function renderMedia(project) {
-        if (project.video) {
-            return `
-                <video preload="none" poster="${escapeHtml(project.poster || '')}" loop muted playsinline>
-                    <source src="${escapeHtml(project.video)}" type="video/mp4">
-                </video>
-            `;
-        }
-
-        if (project.hoverImage) {
-            return `
-                <img class="portfolio-project-cover-image portfolio-project-cover-image--base" src="${escapeHtml(project.image)}" alt="${escapeHtml(project.alt || project.title)}" decoding="async">
-                <img class="portfolio-project-cover-image portfolio-project-cover-image--hover" src="${escapeHtml(project.hoverImage)}" alt="" aria-hidden="true" decoding="async">
-            `;
-        }
-
-        const gifAttrs = project.gif
-            ? ` data-static="${escapeHtml(project.image)}" data-gif="${escapeHtml(project.gif)}"`
-            : '';
-
-        return `
-            <img src="${escapeHtml(project.image)}"${gifAttrs} alt="${escapeHtml(project.alt || project.title)}">
-        `;
-    }
-
-    function renderProjectTags(project) {
-        return (project.tags || [])
-            .slice(0, 2)
-            .map((tag) => `<span class="portfolio-project-tag">${escapeHtml(tag)}</span>`)
-            .join('');
-    }
-
-    function renderProjectFeatureDetails(project) {
-        const featureDetails = project.featureDetails;
-        if (!featureDetails || typeof featureDetails !== 'object') {
-            return '';
-        }
-
-        const details = [
-            ['Capabilities', featureDetails.capabilities],
-            ['Contribution', featureDetails.contribution]
-        ].filter(([, value]) => typeof value === 'string' && value.trim());
-
-        if (!details.length) {
-            return '';
-        }
-
-        return `
+(function(){const d=typeof window>"u"?require("../assets/js/site-icons"):window.SiteIcons;function l(e){return String(e||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}function y(e,t){return typeof e.selected=="boolean"?e.selected:t<3}function h(e){const t=l(e.alt||e.title),o=e.image||e.poster,r=o?`<img class="portfolio-project-cover-image portfolio-project-cover-image--base" src="${l(o)}" alt="${t}" loading="lazy" decoding="async">`:"";return e.video?`${r}
+                <video data-src="${l(e.video)}" preload="none" loop muted playsinline aria-hidden="true"></video>`:e.hoverImage?`${r}
+                <img class="portfolio-project-cover-image portfolio-project-cover-image--hover" data-src="${l(e.hoverImage)}" alt="" aria-hidden="true" decoding="async">`:r}function b(e){return(e.tags||[]).slice(0,2).map(t=>`<span class="portfolio-project-tag">${l(t)}</span>`).join("")}function w(e){const t=e.featureDetails;if(!t||typeof t!="object")return"";const o=[["Capabilities",t.capabilities],["Contribution",t.contribution]].filter(([,r])=>typeof r=="string"&&r.trim());return o.length?`
             <dl class="portfolio-project-feature-details">
-                ${details.map(([label, value]) => `
+                ${o.map(([r,i])=>`
                     <div class="portfolio-project-feature-detail">
-                        <dt>${escapeHtml(label)}</dt>
-                        <dd>${escapeHtml(value)}</dd>
+                        <dt>${l(r)}</dt>
+                        <dd>${l(i)}</dd>
                     </div>
-                `).join('')}
+                `).join("")}
             </dl>
-        `;
-    }
-
-    function renderProject(project, index = 0) {
-        const selected = isSelectedProject(project, index);
-        const featured = project.featured === true;
-        const allOrder = Number.isFinite(Number(project.allOrder)) ? Number(project.allOrder) : index;
-        const targetAttrs = project.external ? ' target="_blank" rel="noopener noreferrer"' : '';
-        const externalIcon = project.external ? ` ${icons.render('box-arrow-up-right')}` : '';
-        const eyebrowHtml = project.typeLabel
-            ? `<span class="portfolio-project-eyebrow">${escapeHtml(project.typeLabel)}</span>`
-            : '';
-        const spinnerHtml = project.gif || project.video
-            ? '<div class="loading-spinner" style="display: none;"></div>'
-            : '';
-        const tagsHtml = renderProjectTags(project);
-        const featureDetailsHtml = featured ? renderProjectFeatureDetails(project) : '';
-        const accoladeHtml = project.accolade
-            ? `<span class="portfolio-project-accolade">${escapeHtml(project.accolade)}</span>`
-            : '';
-        const hidden = selected ? '' : ' hidden';
-        const coverHtml = `
-            <a class="portfolio-project-cover-link" href="${escapeHtml(project.url)}"${targetAttrs} aria-label="View ${escapeHtml(project.title)}">
+        `:""}function p(e,t=0){const o=y(e,t),r=e.featured===!0,i=Number.isFinite(Number(e.allOrder))?Number(e.allOrder):t,s=e.external?' target="_blank" rel="noopener noreferrer"':"",c=e.external?` ${d.render("box-arrow-up-right")}`:"",a=e.typeLabel?`<span class="portfolio-project-eyebrow">${l(e.typeLabel)}</span>`:"",n=b(e),H=r?w(e):"",S=e.accolade?`<span class="portfolio-project-accolade">${l(e.accolade)}</span>`:"",k=o?"":" hidden",E=`
+            <a class="portfolio-project-cover-link" href="${l(e.url)}"${s} aria-label="View ${l(e.title)}">
                 <span class="portfolio-project-cover">
-                    ${renderMedia(project)}
-                    ${spinnerHtml}
+                    ${h(e)}
                 </span>
             </a>
-        `;
-        const headerHtml = `
-            ${eyebrowHtml}
-            <a class="portfolio-project-title-link" href="${escapeHtml(project.url)}"${targetAttrs}>
-                <span class="portfolio-project-title">${escapeHtml(project.title)}${externalIcon}</span>
+        `,q=`
+            ${a}
+            <a class="portfolio-project-title-link" href="${l(e.url)}"${s}>
+                <span class="portfolio-project-title">${l(e.title)}${c}</span>
             </a>
-        `;
-        const detailsHtml = `
-            <span class="portfolio-project-summary">${escapeHtml(project.summary)}</span>
-            ${featureDetailsHtml}
-            <span class="portfolio-project-tags">${tagsHtml}</span>
+        `,I=`
+            <span class="portfolio-project-summary">${l(e.summary)}</span>
+            ${H}
+            <span class="portfolio-project-tags">${n}</span>
             <span class="portfolio-project-meta">
-                <span>${escapeHtml(project.organization)} / ${escapeHtml(project.period)}</span>
-                ${accoladeHtml}
+                <span>${l(e.organization)} / ${l(e.period)}</span>
+                ${S}
             </span>
-        `;
-        const layoutHtml = `
+        `,L=`
             <div class="portfolio-project-layout">
-                ${coverHtml}
+                ${E}
                 <div class="portfolio-project-body">
-                    ${headerHtml}
-                    ${detailsHtml}
+                    ${q}
+                    ${I}
                 </div>
             </div>
-        `;
-
-        return `
-            <article class="portfolio-project-item${featured ? ' portfolio-project-item--featured' : ''}" data-project-id="${escapeHtml(project.id)}" data-selected="${selected ? 'true' : 'false'}" data-selected-order="${index}" data-all-order="${allOrder}"${hidden}>
-                ${layoutHtml}
+        `;return`
+            <article class="portfolio-project-item${r?" portfolio-project-item--featured":""}" data-project-id="${l(e.id)}" data-selected="${o?"true":"false"}" data-selected-order="${t}" data-all-order="${i}"${k}>
+                ${L}
             </article>
-        `;
-    }
-
-    function renderLink(link) {
-        const icon = link.icon || 'link';
-        const external = /^https?:\/\//.test(link.url || '');
-        const targetAttrs = external ? ' target="_blank" rel="noopener noreferrer"' : '';
-        return `
-            <a class="portfolio-paper-link" href="${escapeHtml(link.url)}"${targetAttrs}>
-                ${icons.render(icon)}
-                ${escapeHtml(link.label)}
+        `}function f(e){const t=e.icon||"link",r=/^https?:\/\//.test(e.url||"")?' target="_blank" rel="noopener noreferrer"':"";return`
+            <a class="portfolio-paper-link" href="${l(e.url)}"${r}>
+                ${d.render(t)}
+                ${l(e.label)}
             </a>
-        `;
-    }
-
-    function renderPublication(publication) {
-        const linksHtml = (publication.links || []).length
-            ? publication.links.map(renderLink).join('')
-            : '';
-
-        return `
+        `}function u(e){const t=(e.links||[]).length?e.links.map(f).join(""):"";return`
             <li class="portfolio-publication">
                 <div class="portfolio-publication-copy">
-                    <h3>${escapeHtml(publication.title)}</h3>
-                    <p class="portfolio-publication-authors">${publication.authorsHtml}</p>
-                    <p class="portfolio-publication-venue">${publication.venueHtml}</p>
+                    <h3>${l(e.title)}</h3>
+                    <p class="portfolio-publication-authors">${e.authorsHtml}</p>
+                    <p class="portfolio-publication-venue">${e.venueHtml}</p>
                 </div>
-                ${linksHtml ? `<div class="portfolio-paper-links">${linksHtml}</div>` : ''}
+                ${t?`<div class="portfolio-paper-links">${t}</div>`:""}
             </li>
-        `;
-    }
-
-    function renderTalk(talk) {
-        const titleHtml = talk.titleHtml || escapeHtml(talk.title);
-        const linksHtml = (talk.links || []).length
-            ? talk.links.map(renderLink).join('')
-            : '';
-
-        return `
+        `}function m(e){const t=e.titleHtml||l(e.title),o=(e.links||[]).length?e.links.map(f).join(""):"";return`
             <li class="portfolio-talk">
-                <time>${escapeHtml(talk.date)}</time>
+                <time>${l(e.date)}</time>
                 <div>
-                    <h3>${titleHtml}</h3>
-                    <p>${talk.venueHtml}</p>
+                    <h3>${t}</h3>
+                    <p>${e.venueHtml}</p>
                 </div>
-                ${linksHtml ? `<div class="portfolio-paper-links portfolio-talk-links">${linksHtml}</div>` : ''}
+                ${o?`<div class="portfolio-paper-links portfolio-talk-links">${o}</div>`:""}
             </li>
-        `;
-    }
-
-    function setPortfolioView(section, view) {
-        const resolvedView = view === 'all' ? 'all' : 'selected';
-        section.dataset.portfolioView = resolvedView;
-        try { sessionStorage.setItem('portfolio-project-view', resolvedView); } catch {}
-
-        const projectList = section.querySelector('.portfolio-project-list');
-        const orderKey = resolvedView === 'all' ? 'allOrder' : 'selectedOrder';
-        const projectItems = Array.from(section.querySelectorAll('.portfolio-project-item'))
-            .sort((first, second) => Number(first.dataset[orderKey]) - Number(second.dataset[orderKey]));
-        projectItems.forEach((item) => projectList?.appendChild(item));
-
-        const visibleItems = [];
-        projectItems.forEach((item) => {
-            item.hidden = resolvedView === 'selected' && item.dataset.selected !== 'true';
-            item.classList.remove('is-last-visible');
-            if (!item.hidden) {
-                visibleItems.push(item);
-            }
-        });
-        visibleItems[visibleItems.length - 1]?.classList.add('is-last-visible');
-
-        section.querySelectorAll('[data-portfolio-view]').forEach((control) => {
-            const active = control.dataset.portfolioView === resolvedView;
-            control.classList.toggle('filter-active', active);
-            control.setAttribute('aria-pressed', active ? 'true' : 'false');
-        });
-    }
-
-    function initPortfolioViewToggle(section) {
-        if (!section || section.dataset.filtersBound === 'true') return;
-        section.dataset.filtersBound = 'true';
-
-        const projectItems = Array.from(section.querySelectorAll('.portfolio-project-item'));
-        const counts = {
-            selected: projectItems.filter((item) => item.dataset.selected === 'true').length,
-            all: projectItems.length
-        };
-
-        section.querySelectorAll('[data-portfolio-count]').forEach((count) => {
-            count.textContent = counts[count.dataset.portfolioCount] ?? '';
-        });
-
-        section.querySelectorAll('[data-portfolio-view]').forEach((control) => {
-            const activate = () => setPortfolioView(section, control.dataset.portfolioView);
-            control.addEventListener('click', activate);
-        });
-
-        let view = section.dataset.portfolioView || 'selected';
-        try { view = sessionStorage.getItem('portfolio-project-view') || view; } catch {}
-        setPortfolioView(section, view);
-    }
-
-    const api = {
-        renderProject,
-        renderPublication,
-        renderTalk
-    };
-
-    if (typeof module === 'object' && module.exports) {
-        module.exports = api;
-    }
-
-    if (typeof document === 'undefined') {
-        return;
-    }
-
-    document.addEventListener('DOMContentLoaded', async function() {
-        const section = document.getElementById('portfolio');
-        const projectContainer = document.getElementById('portfolio-projects');
-        const publicationsContainer = document.getElementById('portfolio-publications');
-        const talksContainer = document.getElementById('portfolio-talks');
-        if (projectContainer?.querySelector('.portfolio-project-item')) initPortfolioViewToggle(section);
-        const markReady = () => {
-            if (!section) return;
-            section.dataset.sectionReady = 'true';
-            section.dispatchEvent(new CustomEvent('portfolio:section-ready'));
-        };
-
-        if (!projectContainer || !publicationsContainer || !talksContainer || !window.siteDataClient) {
-            markReady();
-            return;
-        }
-
-        try {
-            const siteData = await window.siteDataClient.loadSiteData();
-
-            projectContainer.className = 'portfolio-project-list';
-
-            if (!projectContainer.querySelector('.portfolio-project-item')) {
-                projectContainer.innerHTML = (siteData.portfolioProjects || []).map(renderProject).join('');
-            }
-            if (!publicationsContainer.querySelector('.portfolio-publication')) {
-                publicationsContainer.innerHTML = (siteData.publications || []).map(renderPublication).join('');
-            }
-            if (!talksContainer.querySelector('.portfolio-talk')) {
-                talksContainer.innerHTML = (siteData.talks || []).map(renderTalk).join('');
-            }
-
-            if (window.initPortfolioBoxes) {
-                window.initPortfolioBoxes(projectContainer);
-            }
-
-            initPortfolioViewToggle(section);
-        } catch (error) {
-            console.error(error);
-        } finally {
-            markReady();
-        }
-    });
-})();
+        `}function $(e,t){const o=t==="all"?"all":"selected";e.dispatchEvent(new Event("portfolio:filter-change",{bubbles:!0})),e.dataset.portfolioView=o;try{sessionStorage.setItem("portfolio-project-view",o)}catch{}const r=e.querySelector(".portfolio-project-list"),i=o==="all"?"allOrder":"selectedOrder",s=Array.from(e.querySelectorAll(".portfolio-project-item")).sort((a,n)=>Number(a.dataset[i])-Number(n.dataset[i]));s.forEach(a=>r?.appendChild(a));const c=[];s.forEach(a=>{a.hidden=o==="selected"&&a.dataset.selected!=="true",a.classList.remove("is-last-visible"),a.hidden||c.push(a)}),c[c.length-1]?.classList.add("is-last-visible"),e.querySelectorAll("[data-portfolio-view]").forEach(a=>{const n=a.dataset.portfolioView===o;a.classList.toggle("filter-active",n),a.setAttribute("aria-pressed",n?"true":"false")})}function g(e){if(!e||e.dataset.filtersBound==="true")return;e.dataset.filtersBound="true";const t=Array.from(e.querySelectorAll(".portfolio-project-item")),o={selected:t.filter(i=>i.dataset.selected==="true").length,all:t.length};e.querySelectorAll("[data-portfolio-count]").forEach(i=>{i.textContent=o[i.dataset.portfolioCount]??""}),e.querySelectorAll("[data-portfolio-view]").forEach(i=>{const s=()=>$(e,i.dataset.portfolioView);i.addEventListener("click",s)});let r=e.dataset.portfolioView||"selected";try{r=sessionStorage.getItem("portfolio-project-view")||r}catch{}$(e,r)}const j={renderProject:p,renderPublication:u,renderTalk:m};if(typeof module=="object"&&module.exports&&(module.exports=j),typeof document>"u")return;async function v(){const e=document.getElementById("portfolio"),t=document.getElementById("portfolio-projects"),o=document.getElementById("portfolio-publications"),r=document.getElementById("portfolio-talks"),i=()=>{e&&(e.dataset.sectionReady="true",e.dispatchEvent(new CustomEvent("portfolio:section-ready")))};if(t?.querySelector(".portfolio-project-item")&&o?.querySelector(".portfolio-publication")&&r?.querySelector(".portfolio-talk")){g(e),i();return}if(!t||!o||!r||!window.siteDataClient){i();return}try{const s=await window.siteDataClient.loadSiteData();t.className="portfolio-project-list",t.querySelector(".portfolio-project-item")||(t.innerHTML=(s.portfolioProjects||[]).map(p).join("")),o.querySelector(".portfolio-publication")||(o.innerHTML=(s.publications||[]).map(u).join("")),r.querySelector(".portfolio-talk")||(r.innerHTML=(s.talks||[]).map(m).join("")),window.initPortfolioBoxes&&window.initPortfolioBoxes(t),g(e)}catch(s){console.error(s)}finally{i()}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",v,{once:!0}):v()})();

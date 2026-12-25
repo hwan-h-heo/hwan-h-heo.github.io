@@ -51,9 +51,7 @@
                 const seriesTitle = getSeriesTitle(item.post);
                 const date = formatDate(item.post.date);
                 const image = item.teaserImage || item.post.cover || '/assets/blog_bg.jpeg';
-                const animatedImage = coverMedia?.isAnimatedCover(image)
-                    ? image
-                    : item.post.cover;
+                const animatedImage = item.post.coverVideo || (coverMedia?.isAnimatedCover(image) ? image : item.post.cover);
                 const keepAnimated = item.post.animatedPreview === true && coverMedia?.isAnimatedCover(animatedImage);
                 const preview = coverMedia?.getBlogCoverPreviewUrl(item.post, 'portfolio') || image;
                 const autoplaySource = keepAnimated

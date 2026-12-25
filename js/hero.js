@@ -6,35 +6,18 @@ import { makeStoneTexture, stoneMaterial } from './hero-sculpture/stone-material
 import { contactShadow } from './hero-sculpture/contact-shadow.js';
 import { carvedGeometry, apertureGeometry, stoneBlock } from './hero-sculpture/stone-geometry.js';
 
-// The static build already includes the cover. The core-ready event also
-// supports a source checkout whose content is mounted after DOMContentLoaded.
-function initializeHero() {
-    const cover = document.querySelector('.pbr-hero');
-    if (!cover?.querySelector('.pbr-scene') || cover.dataset.rendererStarted || cover.dataset.chapterActive === 'false' || ['portfolio','blog','about'].includes(location.hash.slice(1))) return;
-    cover.dataset.rendererStarted = 'true';
-    startHero();
-}
-function startHero() {
-    const cover = document.querySelector('.pbr-hero'), host = cover.querySelector('.pbr-scene');
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)'), fine = matchMedia('(pointer: fine)');
-    const capture = new URLSearchParams(location.search).has('capture');
-    const staticPreferred = !capture && (reduced.matches || navigator.connection?.saveData);
-    const motion = cover.querySelector('.pbr-motion');
-    motion.hidden = false;
-    let refinement;
-    let renderer, scene, camera, sculptures, base, look, frame = 0, wakeTimer = 0;
-    let visible = true, paused = reduced.matches, ready = false, failed = false, settled = false;
-    let chapterActive = !['portfolio', 'blog', 'about'].includes(location.hash.slice(1));
-    let manualPaused = false, lastDraw = -Infinity;
-    try { manualPaused = localStorage.getItem('portfolio-motion') === 'off'; } catch {}
-    paused = manualPaused || reduced.matches;
+// The worker and the inline fallback use exactly the same scene and timing.
+// Only the loader interacts with the document.
+function createRenderer({canvas, size, capture, intro}, report) {
+    let refinement, renderer, scene, camera, sculptures, base, look, frame = 0, wakeTimer = 0;
+    let visible = true, paused = false, chapterActive = true, failed = false, settled = false;
+    let lastDraw = -Infinity;
     const FRAME_MS = 1000 / 30;
     let scheduledInterval = FRAME_MS, viewDirty = true, stageDirty = true;
     let cachedStage, stillMaterial, movingMaterial, staticParts = [], supportTable;
     let movingSamples = 0, movingDuration = 0, slowSamples = 0, previousMoved = false, performancePaused = false;
-    let viewWidth = 0, viewHeight = 0, introResolved = false;
+    let viewWidth = 0, viewHeight = 0, pixelRatio = 0;
     const work = {shadowUpdates:0,groundContactUpdates:0,formContactUpdates:0,geometryUpdates:0,stageBakes:0,fullSceneFrames:0,compositeFrames:0,pointerUpdates:0};
-    let reducedApplied = reduced.matches;
     let tx = 0, ty = 0, px = 0, py = 0, frames = 0, triangleCount = 0, firstFrameMs = 0;
     const geometryCounts = {}, started = performance.now();
     let scrollTarget = 0, scrollProgress = 0, supportDirty = true;
@@ -42,13 +25,6 @@ function startHero() {
     const supports = [{ x: 2.25, z: .15, halfX: .84, halfZ: .66, height: .86 }];
     const actionForms = [], actionWeights = [0, 0];
     const stageParts = {};
-
-    function syncMotion() {
-        motion.textContent = paused ? 'Motion off' : 'Motion on';
-        motion.setAttribute('aria-pressed', String(!paused));
-        motion.disabled = reduced.matches;
-    }
-    syncMotion();
 
     function add(geometry, material, name, x, y, z) {
         const mesh = new THREE.Mesh(geometry, material);
@@ -181,14 +157,14 @@ function startHero() {
         refinement.sampleForCache(sampled); fitSurfaceToSupport(true, sampled);
         stageDirty = false;
     }
-    function resize() {
-        if (!renderer || !camera) return;
-        const w = host.clientWidth, h = host.clientHeight, mobile = w <= 900;
-        if (w === viewWidth && h === viewHeight) return;
-        viewWidth = w; viewHeight = h;
+    function resize({width:w, height:h, devicePixelRatio}) {
+        if (!w || !h) return;
+        const mobile = w <= 900;
         const ratio = capture ? 1 : Math.min(devicePixelRatio, w <= 600 ? 1 : 1.25, Math.sqrt(1800000 / (w * h)));
+        if (w === viewWidth && h === viewHeight && ratio === pixelRatio) return;
+        viewWidth = w; viewHeight = h; pixelRatio = ratio;
         renderer.setPixelRatio(ratio);
-        renderer.setSize(w, h); camera.aspect = w / h; camera.fov = mobile ? 42 : 36;
+        renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = mobile ? 42 : 36;
         camera.updateProjectionMatrix();
         base = mobile ? new THREE.Vector3(4.2, 4.8, 13.5) : new THREE.Vector3(4.0, 3.7, 14);
         look = mobile ? new THREE.Vector3(2.1, 4.25, 0) : new THREE.Vector3(.20, 2.15, -.4);
@@ -198,7 +174,7 @@ function startHero() {
         supportDirty = true;
         viewDirty = stageDirty = true; positionCamera(); readScroll();
         if (paused || !chapterActive) {
-            if (chapterActive) { fitSurfaceToSupport(true); render(); viewDirty = false; }
+            if (chapterActive && visible) { fitSurfaceToSupport(true); render(); viewDirty = false; }
         } else { settled = false; request(); }
     }
     function render() {
@@ -218,36 +194,27 @@ function startHero() {
             work.compositeFrames++;
         }
         frames++;
-        if (!introResolved && refinement?.state().phase !== 'intro') {
-            introResolved = true; cover.classList.remove('pbr-entering');
-        }
-        if (!firstFrameMs) {
-            firstFrameMs = performance.now() - started;
-            host.classList.add('is-ready'); cover.querySelector('.pbr-load')?.setAttribute('hidden', '');
-        }
+        if (!firstFrameMs) firstFrameMs = performance.now() - started;
     }
     function draw(now) {
         frame = 0;
-        if (!chapterActive || !visible || document.hidden || failed) return;
-        // A media change can become observable before its change event is delivered.
-        // Resolve it in the active frame as well, rather than leaving a coarse form frozen.
-        if (reduced.matches !== reducedApplied) { syncReducedMotion(); return; }
+        if (!chapterActive || !visible || failed) return;
         // Keep the entrance bounded at 30 fps. Pointer response follows the
         // production RAF cadence and .19 damping; stop all callbacks at rest.
         if (refinement.active && now - lastDraw < FRAME_MS - .5) { request(); return; }
         const frameDuration = now - lastDraw;
         lastDraw = now;
-        const geometryChanged = !paused && !reduced.matches && (refinement?.update(now, scrollProgress) || false);
+        const geometryChanged = !paused && (refinement?.update(now, scrollProgress) || false);
         if (geometryChanged) work.geometryUpdates++;
         const previousX = px, previousY = py;
-        if (!refinement.active && !paused && !reduced.matches) {
+        if (!refinement.active && !paused) {
             // Exact production pointer damping and camera offsets (js/hero.js).
             px += (tx - px) * .19; py += (ty - py) * .19;
             if (Math.abs(tx - px) + Math.abs(ty - py) < .002) {px = tx; py = ty;}
         }
         const pointerChanged = px !== previousX || py !== previousY;
         const pointerSettled = px === tx && py === ty;
-        settled = paused || reduced.matches || (!refinement.active && pointerSettled);
+        settled = paused || (!refinement.active && pointerSettled);
         fitSurfaceToSupport(geometryChanged);
         if (pointerChanged) {positionCamera(); work.pointerUpdates++;}
         if (viewDirty || geometryChanged || pointerChanged) { render(); viewDirty = false; }
@@ -259,20 +226,21 @@ function startHero() {
                 const slow = movingDuration / movingSamples > 55 && slowSamples >= 24;
                 movingSamples = movingDuration = slowSamples = 0;
                 if (slow) {
-                    performancePaused = manualPaused = paused = true;
+                    performancePaused = paused = true;
                     refinement.finish(); fitSurfaceToSupport(true); positionCamera(); render();
-                    settled = true; syncMotion(); cancelScheduled();
+                    settled = true; cancelScheduled();
                 }
             }
         }
         previousMoved = geometryChanged;
         if (!settled) request();
+        publish();
     }
     function cancelScheduled() {
         cancelAnimationFrame(frame); clearTimeout(wakeTimer); frame = wakeTimer = 0;
     }
     function request(interval = refinement?.active ? FRAME_MS : 0) {
-        if (staticPreferred || !chapterActive || frame || !visible || document.hidden || failed) return;
+        if (!chapterActive || frame || !visible || failed) return;
         if (wakeTimer) {
             if (interval >= scheduledInterval) return;
             clearTimeout(wakeTimer); wakeTimer = 0;
@@ -283,124 +251,104 @@ function startHero() {
         const delay = Math.max(0, lastDraw + interval - performance.now() - 8);
         if (delay > 1) wakeTimer = setTimeout(() => {
             wakeTimer = 0;
-            if (chapterActive && visible && !document.hidden && !failed) frame = requestAnimationFrame(draw);
+            if (chapterActive && visible && !failed) frame = requestAnimationFrame(draw);
         }, delay);
         else frame = requestAnimationFrame(draw);
     }
-    function fail(error) {
-        failed = true; cancelScheduled();
-        cover.classList.add('pbr-static'); cover.classList.remove('pbr-entering'); motion.hidden = true;
-        cover.querySelector('.pbr-load')?.setAttribute('hidden', '');
-        console.warn('Using the static portfolio cover:', error?.message || error);
+    function layout() {
+        const projected = new THREE.Vector3();
+        return actionForms.filter(item => !item.background).map(({ mesh }) => {
+            const result = { name: mesh.name, left: Infinity, right: -Infinity, top: Infinity, bottom: -Infinity };
+            const positions = mesh.geometry.attributes.position;
+            for (let i = 0; i < positions.count; i++) {
+                projected.fromBufferAttribute(positions, i).applyMatrix4(mesh.matrixWorld).project(camera);
+                const x = (projected.x + 1) * viewWidth / 2;
+                const y = (1 - projected.y) * viewHeight / 2;
+                result.left = Math.min(result.left, x); result.right = Math.max(result.right, x);
+                result.top = Math.min(result.top, y); result.bottom = Math.max(result.bottom, y);
+            }
+            return result;
+        });
     }
-    if (staticPreferred) {
-        settled = true; cover.classList.add('pbr-static'); motion.hidden = true;
-        cover.querySelector('.pbr-load')?.setAttribute('hidden', '');
-    } else try {
-        RectAreaLightUniformsLib.init();
-        THREE.ColorManagement.enabled = true;
-        renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'low-power' });
-        renderer.outputColorSpace = THREE.SRGBColorSpace;
-        renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = .95;
-        renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.VSMShadowMap;
-        renderer.shadowMap.autoUpdate = false;
-        host.appendChild(renderer.domElement);
-        renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); fail('WebGL context lost'); });
-        buildScene(); ready = true;
-        // Refine once on a cover load; direct reading links begin finished.
-        if (!capture && !paused && chapterActive && cover.dataset.intro !== 'finished') { cover.classList.add('pbr-entering'); refinement.start(); }
-        resize();
-        if (!chapterActive || cover.dataset.intro === 'finished' || paused) { refinement.finish(); fitSurfaceToSupport(true); positionCamera(); render(); }
-        new ResizeObserver(resize).observe(host);
-        new IntersectionObserver(([entry]) => {
-            // Browser ratios can round .01 down; inspect actual visible pixels.
-            visible = entry.isIntersecting && entry.intersectionRect.width > 0 && entry.intersectionRect.height > 0;
-            if (visible) { if (chapterActive) refinement?.resume(); previousMoved = false; readScroll(); if (!settled) request(); }
-            else if (!visible) cancelScheduled();
-        }, { threshold: [0, .01] }).observe(cover);
-    } catch (error) { fail(error); }
+    function publish() {
+        report({
+            ready: frames > 0, visible, paused, settled, suspended: !chapterActive,
+            framePending: !!(frame || wakeTimer), frames, triangles: triangleCount, geometryCounts,
+            px, py, firstFrameMs, work: {...work}, performancePaused,
+            renderMode: 'intro-once-production-parallax', pixelRatio,
+            cameraOffset:{x:px * .22,y:py * .12}, scrollProgress, scrollTarget,
+            decoding:refinement.state(), actionEmphasis:[...actionWeights],
+            tilts:supportedForms.map(o => ({ x:o.pivot.rotation.x, y:o.pivot.rotation.y, z:o.pivot.rotation.z })),
+            // Projection traverses the geometry. Only sample at rest.
+            layout: settled && frames ? layout() : undefined,
+        });
+    }
 
-    function acceptsPointer(event) {
-        return ready && !failed && !staticPreferred && chapterActive && !paused && !reduced.matches && fine.matches && event.pointerType !== 'touch';
-    }
-    cover.addEventListener('pointermove', event => {
-        if (!acceptsPointer(event)) return;
-        const x = THREE.MathUtils.clamp(event.clientX / viewWidth * 2 - 1, -1, 1);
-        const y = THREE.MathUtils.clamp(1 - event.clientY / viewHeight * 2, -1, 1);
-        if (Math.abs(x - tx) + Math.abs(y - ty) < .002) return;
-        tx = x; ty = y; settled = false; request();
+    RectAreaLightUniformsLib.init();
+    THREE.ColorManagement.enabled = true;
+    renderer = new THREE.WebGLRenderer({ canvas, antialias:true, powerPreference:'low-power' });
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = .95;
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.VSMShadowMap;
+    renderer.shadowMap.autoUpdate = false;
+    canvas.addEventListener('webglcontextlost', event => {
+        event.preventDefault();
+        failed = true;
+        cancelScheduled();
+        report({error: 'WebGL context lost'});
     });
-    cover.addEventListener('pointerleave', event => {
-        if (!acceptsPointer(event) || (tx === 0 && ty === 0)) return;
-        tx = ty = 0; settled = false; request();
-    });
-    motion.addEventListener('click', () => {
-        performancePaused = false; movingSamples = movingDuration = slowSamples = 0; previousMoved = false;
-        manualPaused = !manualPaused;
-        try { localStorage.setItem('portfolio-motion', manualPaused ? 'off' : 'on'); } catch {}
-        paused = manualPaused || reduced.matches; syncMotion();
-        // Pausing freezes the current camera instead of starting another transition.
-        if (paused) {
-            tx = px; ty = py; scrollTarget = scrollProgress; settled = true; cancelScheduled();
-            if (refinement.active) {refinement.finish(); fitSurfaceToSupport(true); positionCamera();}
-            render();
+    buildScene();
+    if (intro && !capture) refinement.start();
+    resize(size);
+
+    return function update({type, value}) {
+        if (failed) return;
+        if (type === 'pointer') {
+            if (paused || !chapterActive || !visible) return;
+            const x = THREE.MathUtils.clamp(value.x, -1, 1);
+            const y = THREE.MathUtils.clamp(value.y, -1, 1);
+            if (Math.abs(x - tx) + Math.abs(y - ty) < .002) return;
+            tx = x; ty = y; settled = false; request();
+            return;
         }
-        else { refinement?.resume(); tx = ty = 0; readScroll(); settled = false; request(); }
-    });
-    function syncReducedMotion() {
-        if (reducedApplied === reduced.matches) return;
-        reducedApplied = reduced.matches;
-        paused = manualPaused || reducedApplied; syncMotion();
-        if (paused) {
-            tx = px; ty = py; scrollTarget = scrollProgress; settled = true; cancelScheduled();
-            // Switching to reduced motion leaves the authored final surface in place.
-            if (ready && !failed && refinement) { refinement.finish(); fitSurfaceToSupport(true); positionCamera(); render(); }
-        }
-        else { if (chapterActive) refinement?.resume(); readScroll(); settled = false; request(); }
-    }
-    reduced.addEventListener('change', syncReducedMotion);
-    document.addEventListener('visibilitychange', () => {
-        if (document.hidden) cancelScheduled();
-        else if (chapterActive && !settled) { refinement?.resume(); previousMoved = false; request(); }
-    });
-    window.portfolioHero = {
-        setChapterActive(active) {
-            chapterActive = !!active;
-            if (!chapterActive) {
-                cancelScheduled();
-                if (refinement?.active) { refinement.finish(); fitSurfaceToSupport(true); viewDirty = true; }
-            }
-            else if (!paused && !staticPreferred && !failed) {
-                refinement?.resume(); previousMoved = false; settled = false; request();
-            }
-        },
-        state: () => ({ engine: 'WebGL rasterization', ready, failed, staticPreferred, visible, paused, settled,
-            suspended: !chapterActive,
-            framePending: !!(frame || wakeTimer), frames, triangles: triangleCount, geometryCounts, px, py, firstFrameMs,
-            work: {...work}, performancePaused, renderMode: 'intro-once-production-parallax', pixelRatio: renderer?.getPixelRatio(),
-            cameraOffset:{x:px * .22,y:py * .12}, scrollProgress, scrollTarget, decoding: refinement?.state(), actionEmphasis: [...actionWeights],
-            tilts: supportedForms.map(o => ({ x: o.pivot.rotation.x, y: o.pivot.rotation.y, z: o.pivot.rotation.z })) }),
-        layout: () => {
-            if (!ready || failed) return [];
-            const bounds = host.getBoundingClientRect(), projected = new THREE.Vector3();
-            return actionForms.filter(item => !item.background).map(({ mesh }) => {
-                const result = { name: mesh.name, left: Infinity, right: -Infinity, top: Infinity, bottom: -Infinity };
-                const positions = mesh.geometry.attributes.position;
-                for (let i = 0; i < positions.count; i++) {
-                    projected.fromBufferAttribute(positions, i).applyMatrix4(mesh.matrixWorld).project(camera);
-                    const x = bounds.left + (projected.x + 1) * bounds.width / 2;
-                    const y = bounds.top + (1 - projected.y) * bounds.height / 2;
-                    result.left = Math.min(result.left, x); result.right = Math.max(result.right, x);
-                    result.top = Math.min(result.top, y); result.bottom = Math.max(result.bottom, y);
+        if (type === 'resize') resize(value);
+        if (type === 'pause') {
+            performancePaused = false; movingSamples = movingDuration = slowSamples = 0;
+            paused = value;
+            if (paused) {
+                tx = px; ty = py; settled = true; cancelScheduled();
+                if (refinement.active) {
+                    refinement.finish(); fitSurfaceToSupport(true); positionCamera(); viewDirty = true;
                 }
-                return result;
-            });
-        },
-        capture: () => { if (!ready || failed) return null; render(); return renderer.domElement.toDataURL('image/png'); },
+                if (visible && chapterActive && viewDirty) { render(); viewDirty = false; }
+            } else { tx = ty = 0; settled = false; }
+        }
+        if (type === 'chapter') {
+            chapterActive = value;
+            if (!chapterActive && refinement.active) {
+                refinement.finish(); fitSurfaceToSupport(true); viewDirty = true;
+            }
+        }
+        if (type === 'visible') visible = value;
+        if (!chapterActive || !visible) cancelScheduled();
+        else if (type !== 'resize' && (!settled || viewDirty)) {
+            refinement.resume(); previousMoved = false; request();
+        }
+        if (type === 'capture') {
+            render();
+            return canvas.toDataURL('image/png');
+        }
+        publish();
     };
-
 }
-window.initializePortfolioHero = initializeHero;
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initializeHero, { once: true });
-else initializeHero();
-document.addEventListener('portfolio:core-ready', initializeHero, { once: true });
+
+if (typeof document === 'undefined') {
+    let update;
+    self.onmessage = ({data}) => {
+        if (data.type === 'init') update = createRenderer(data.value, state => self.postMessage(state));
+        else update(data);
+    };
+    self.postMessage({loaded:true});
+} else {
+    window.createPortfolioRenderer = createRenderer;
+}

@@ -28,111 +28,97 @@
     }
 
     function isAnimatedCover(source) {
-        return /\.gif(?:[?#].*)?$/i.test(String(source || ''));
+        return /\.(?:gif|mp4)(?:[?#].*)?$/i.test(String(source || ''));
+    }
+
+    const active = new Map();
+    const reducedMotion = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    const hoverCapable = typeof window !== 'undefined' && window.matchMedia?.('(hover: hover) and (pointer: fine)');
+    const observer = typeof IntersectionObserver === 'function' && new IntersectionObserver(entries => {
+        for (const entry of entries) {
+            if (!entry.isIntersecting) active.get(entry.target)?.();
+        }
+    });
+
+    function stopAll() {
+        for (const stop of active.values()) stop();
     }
 
     function initializeImage(image) {
-        if (!image || initializedImages.has(image)) {
-            return;
-        }
-
+        const source = image.dataset.autoplaySrc || image.dataset.animatedSrc;
+        if (initializedImages.has(image) || !isAnimatedCover(source)) return;
         initializedImages.add(image);
-        const autoplaySource = image.dataset.autoplaySrc;
-        const animatedSource = autoplaySource || image.dataset.animatedSrc;
-        if (!animatedSource || !isAnimatedCover(animatedSource)) {
-            return;
-        }
+        const target = image.closest('a') || image;
+        const isVideo = /\.mp4(?:[?#].*)?$/i.test(source);
+        const allowed = () => !document.hidden && !reducedMotion?.matches && !navigator.connection?.saveData;
+        let motion, timer;
 
-        const previewSource = image.dataset.previewSrc || image.getAttribute('src');
-        const interactionTarget = image.closest('.post-card-cover')
-            || image.closest('.blog-feature-cover')
-            || image.closest('.portfolio-blog-preview-cover-link')
-            || image.closest('a')
-            || image;
-        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-        const hoverCapable = window.matchMedia('(hover: hover) and (pointer: fine)');
-        let active = false;
-        let animatedReady = false;
-        let loader = null;
-
-        const showAnimatedCover = () => {
-            if (reducedMotion.matches) {
-                return;
-            }
-
-            active = true;
-            if (animatedReady) {
-                image.src = animatedSource;
-                return;
-            }
-
-            if (loader) {
-                return;
-            }
-
-            interactionTarget.classList.add('is-cover-loading');
-            loader = new Image();
-            loader.decoding = 'async';
-            loader.onload = () => {
-                animatedReady = true;
-                interactionTarget.classList.remove('is-cover-loading');
-                if (active) {
-                    image.src = animatedSource;
-                }
-            };
-            loader.onerror = () => {
-                interactionTarget.classList.remove('is-cover-loading');
-            };
-            loader.src = animatedSource;
-        };
-
-        const showPreviewCover = () => {
-            active = false;
-            image.src = previewSource;
-        };
-
-        if (autoplaySource) {
-            let isNearViewport = false;
-            const syncAutoplayState = () => {
-                if (isNearViewport && !reducedMotion.matches) {
-                    showAnimatedCover();
-                } else {
-                    showPreviewCover();
-                }
-            };
-
-            if ('IntersectionObserver' in window) {
-                const observer = new IntersectionObserver((entries) => {
-                    isNearViewport = entries.some((entry) => entry.isIntersecting);
-                    syncAutoplayState();
-                }, {
-                    rootMargin: '300px 0px',
-                    threshold: 0.01
-                });
-                observer.observe(image);
+        function stop() {
+            clearTimeout(timer);
+            active.delete(image);
+            if (observer) observer.unobserve(image);
+            target.classList.remove('is-cover-loading');
+            if (!motion) return;
+            motion.style.visibility = 'hidden';
+            if (isVideo) {
+                motion.pause();
+                if (motion.readyState) motion.currentTime = 0;
             } else {
-                isNearViewport = true;
-                syncAutoplayState();
+                motion.removeAttribute('src');
             }
-
-            if (typeof reducedMotion.addEventListener === 'function') {
-                reducedMotion.addEventListener('change', syncAutoplayState);
-            }
-            return;
         }
 
-        interactionTarget.addEventListener('pointerenter', () => {
-            if (hoverCapable.matches) {
-                showAnimatedCover();
+        function start() {
+            if (!image.isConnected || !allowed()) return stop();
+            target.classList.add('is-cover-loading');
+            if (!motion) {
+                motion = document.createElement(isVideo ? 'video' : 'img');
+                motion.setAttribute('aria-hidden', 'true');
+                motion.style.cssText = 'pointer-events:none;visibility:hidden';
+                if (isVideo) {
+                    motion.muted = true;
+                    motion.loop = true;
+                    motion.playsInline = true;
+                    motion.preload = 'none';
+                } else {
+                    motion.alt = '';
+                }
+                motion.addEventListener(isVideo ? 'playing' : 'load', () => {
+                    if (!active.has(image) || !allowed()) return stop();
+                    target.classList.remove('is-cover-loading');
+                    motion.style.visibility = 'visible';
+                });
+                motion.addEventListener('error', stop);
+                image.after(motion);
             }
+            if (!motion.hasAttribute('src')) motion.src = source;
+            if (isVideo) motion.play().catch(() => {
+                if (motion.paused) stop();
+            });
+        }
+
+        function schedule() {
+            if (!allowed() || active.has(image)) return;
+            active.set(image, stop);
+            if (observer) observer.observe(image);
+            timer = setTimeout(start, 220);
+        }
+
+        target.addEventListener('pointerenter', event => {
+            if (hoverCapable?.matches && event.pointerType !== 'touch') schedule();
         });
-        interactionTarget.addEventListener('pointerleave', showPreviewCover);
-        interactionTarget.addEventListener('focusin', (event) => {
-            if (event.target.matches(':focus-visible')) {
-                showAnimatedCover();
-            }
+        target.addEventListener('pointerleave', stop);
+        target.addEventListener('focusin', event => {
+            if (event.target.matches(':focus-visible')) schedule();
         });
-        interactionTarget.addEventListener('focusout', showPreviewCover);
+        target.addEventListener('focusout', stop);
+        if (image.dataset.autoplaySrc && hoverCapable?.matches && observer) {
+            const autoplay = new IntersectionObserver(([entry]) => {
+                if (entry.isIntersecting) schedule();
+                else stop();
+            });
+            autoplay.observe(image);
+        }
     }
 
     function initializeBlogCoverMedia(container) {
@@ -143,6 +129,11 @@
     }
 
     if (typeof document !== 'undefined') {
+        document.addEventListener('visibilitychange', () => { if (document.hidden) stopAll(); });
+        document.addEventListener('portfolio:chapter-change', stopAll);
+        window.addEventListener('pagehide', stopAll);
+        reducedMotion?.addEventListener?.('change', stopAll);
+        navigator.connection?.addEventListener?.('change', () => { if (navigator.connection.saveData) stopAll(); });
         if (document.readyState === 'loading') {
             document.addEventListener('DOMContentLoaded', () => {
                 initializeBlogCoverMedia(document);

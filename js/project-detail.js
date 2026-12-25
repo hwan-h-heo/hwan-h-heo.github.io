@@ -147,35 +147,67 @@
             updateLabel();
         }
 
-        function prepareSpin() {
+        function prepareSpin(priority = 'high') {
+            spin.fetchPriority = priority;
             if (spin.hasAttribute('src')) return;
             spin.src = model.dataset.path + '/spin.webp';
             view.append(spin);
+        }
+
+        // Warm only the selected sheet after its high-resolution poster is visible.
+        let visible = false;
+        function warmSelected() {
+            const connection = navigator.connection;
+            if (!visible || document.hidden || reduced.matches || connection?.saveData ||
+                ['slow-2g', '2g'].includes(connection?.effectiveType)) return;
+            if (still.complete && still.naturalWidth && still.getAttribute('src') === path() && !spin.hasAttribute('src')) {
+                prepareSpin('low');
+            }
+        }
+
+        if ('IntersectionObserver' in window) {
+            const visibility = new IntersectionObserver(([entry]) => {
+                visible = entry.isIntersecting;
+                warmSelected();
+            });
+            visibility.observe(frame);
+            document.addEventListener('visibilitychange', warmSelected);
+            reduced.addEventListener('change', warmSelected);
+            navigator.connection?.addEventListener?.('change', warmSelected);
         }
 
         function showAngle(next) {
             angle = ((next % count) + count) % count;
             spin.style.left = -(angle % columns) * 100 + '%';
             spin.style.top = -Math.floor(angle / columns) * 100 + '%';
-            spin.hidden = !spin.naturalWidth || (still.getAttribute('src') === path() && still.complete && !!still.naturalWidth);
+            spin.hidden = !spin.complete || !spin.naturalWidth || (still.getAttribute('src') === path() && still.complete && !!still.naturalWidth);
             updateLabel();
         }
 
         function showStill() {
             clearTimeout(settle);
             if (still.getAttribute('src') !== path()) still.src = path();
-            if (still.complete && still.naturalWidth) spin.hidden = true;
+            if (still.complete && still.naturalWidth) {
+                spin.hidden = true;
+                warmSelected();
+            }
         }
 
         still.addEventListener('load', () => {
-            if (still.getAttribute('src') === path()) spin.hidden = true;
+            if (still.getAttribute('src') === path()) {
+                spin.hidden = true;
+                warmSelected();
+            }
         });
         spin.addEventListener('error', () => {
             spin.hidden = true;
             spin.removeAttribute('src');
         });
         spin.addEventListener('load', () => {
+            if (spin.getAttribute('src') !== model.dataset.path + '/spin.webp') return;
             showAngle(angle);
+            // Decoding a large sprite on the first pointermove causes a visible hitch.
+            if (spin.hidden) spin.decode().catch(() => {});
         });
         for (const button of models) button.addEventListener('click', () => {
             if (model !== button) {

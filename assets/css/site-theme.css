@@ -1,24 +1,64 @@
-@font-face { font-family: "Manrope Cover"; font-style: normal; font-weight: 200 800; font-display: swap; src: url("../hero/sculpture/fonts/manrope-variable.ttf") format("truetype"); }
+/* Keep full-script fallback faces before their smaller Latin subsets. */
+@font-face {
+  font-family: "Manrope Cover";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("../hero/sculpture/fonts/manrope-variable.woff2") format("woff2");
+  unicode-range: U+0000-2FFF,U+E000-FB02;
+}
+@font-face {
+  font-family: "Manrope Cover";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("../hero/sculpture/fonts/manrope-variable-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0300-036F, U+2000-206F, U+20AC, U+2122, U+2190-2199, U+2212, U+2215, U+25D0, U+FEFF, U+FFFD;
+}
 @font-face {
   font-family: "Site IBM Plex Mono";
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url("../hero/sculpture/fonts/ibm-plex-mono-400.ttf") format('truetype');
+  src: url("../hero/sculpture/fonts/ibm-plex-mono-400.woff2") format('woff2');
+}
+@font-face {
+  font-family: "Site IBM Plex Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../hero/sculpture/fonts/ibm-plex-mono-400-latin.woff2") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0300-036F, U+2000-206F, U+20AC, U+2122, U+2190-2199, U+2212, U+2215, U+25D0, U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: "Site Inter";
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url("../hero/sculpture/fonts/inter-400.ttf") format('truetype');
+  src: url("../hero/sculpture/fonts/inter-400.woff2") format('woff2');
+}
+@font-face {
+  font-family: "Site Inter";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../hero/sculpture/fonts/inter-400-latin.woff2") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0300-036F, U+2000-206F, U+20AC, U+2122, U+2190-2199, U+2212, U+2215, U+25D0, U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: "Site Space Grotesk";
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  src: url("../hero/sculpture/fonts/space-grotesk-500.ttf") format('truetype');
+  src: url("../hero/sculpture/fonts/space-grotesk-500.woff2") format('woff2');
+}
+@font-face {
+  font-family: "Site Space Grotesk";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../hero/sculpture/fonts/space-grotesk-500-latin.woff2") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0300-036F, U+2000-206F, U+20AC, U+2122, U+2190-2199, U+2212, U+2215, U+25D0, U+FEFF, U+FFFD;
 }
 
 :root {
@@ -41,8 +81,8 @@ html[data-theme="dark"] {
     --ed-action-line:rgba(184,201,213,.46); --ed-focus:#78c8dc;
     --ed-paper:#111113; --ed-header:rgba(17,17,19,.88);
 }
-/* Native same-tab document navigation retains history, scroll and new-tab behavior. */
-@view-transition { navigation:auto; }
+/* Keep document navigation native. Cross-document snapshots can stall the
+   destination before its first paint, including when restoring history. */
 ::view-transition-group(root),
 ::view-transition-old(root),
 ::view-transition-new(root) {
@@ -56,9 +96,6 @@ html.is-theme-changing *::before,
 html.is-theme-changing *::after { transition:none!important; }
 /* Let repeated theme clicks reach the root while its contents are captured. */
 html.is-theme-changing::view-transition { pointer-events:none; }
-@media (prefers-reduced-motion:reduce) {
-    @view-transition { navigation:none; }
-}
 .edition-header { position:fixed; z-index:20; top:0; left:0; right:0; height:96px; padding:0 6vw; display:flex; align-items:center; gap:32px; color:var(--ed-ink); background:var(--ed-header); transition:background 420ms ease,color 420ms ease; backdrop-filter:blur(12px); }
 .edition-header a { color:inherit; text-decoration:none; }
 .edition-brand { display:flex; align-items:center; min-height:44px; margin-right:auto; font:400 12px/1.5 'Site Inter',sans-serif; white-space:nowrap; }
