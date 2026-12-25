@@ -1,37 +1,37 @@
 <!DOCTYPE html>
 <html lang="en"><head>
     <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Neural Rendering in Game Engine</title><meta name="description" content="Case study of a 360-video-to-Gaussian-Splatting pipeline with fisheye CUDA rasterization and Unity and Unreal Engine deployment."><meta name="keywords" content="">
+    <title>Neural Rendering in Game Engines</title><meta name="description" content="A park reconstructed from 360° video runs in Unity and Unreal Engine using a CUDA rasterizer for fisheye images and a pruning algorithm that fits Niagara’s particle budget."><meta name="keywords" content="">
     <link rel="canonical" href="https://hwan-h-heo.github.io/projects/nerf_in_game/" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Neural Rendering in Game Engine" />
-    <meta property="og:description" content="Case study of a 360-video-to-Gaussian-Splatting pipeline with fisheye CUDA rasterization and Unity and Unreal Engine deployment." />
+    <meta property="og:title" content="Neural Rendering in Game Engines" />
+    <meta property="og:description" content="A park reconstructed from 360° video runs in Unity and Unreal Engine using a CUDA rasterizer for fisheye images and a pruning algorithm that fits Niagara’s particle budget." />
     <meta property="og:url" content="https://hwan-h-heo.github.io/projects/nerf_in_game/" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Neural Rendering in Game Engine" />
-    <meta name="twitter:description" content="Case study of a 360-video-to-Gaussian-Splatting pipeline with fisheye CUDA rasterization and Unity and Unreal Engine deployment." />
-    <meta property="og:image" content="https://hwan-h-heo.github.io/assets/generated/social/412e417fddb8c08d.jpg" />
-    <meta property="og:image:secure_url" content="https://hwan-h-heo.github.io/assets/generated/social/412e417fddb8c08d.jpg" />
+    <meta name="twitter:title" content="Neural Rendering in Game Engines" />
+    <meta name="twitter:description" content="A park reconstructed from 360° video runs in Unity and Unreal Engine using a CUDA rasterizer for fisheye images and a pruning algorithm that fits Niagara’s particle budget." />
+    <meta property="og:image" content="https://hwan-h-heo.github.io/assets/generated/social/0f930ab7e9211055.jpg" />
+    <meta property="og:image:secure_url" content="https://hwan-h-heo.github.io/assets/generated/social/0f930ab7e9211055.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Neural Rendering in Game Engine project preview" />
-    <meta name="twitter:image" content="https://hwan-h-heo.github.io/assets/generated/social/412e417fddb8c08d.jpg" />
-    <meta name="twitter:image:alt" content="Neural Rendering in Game Engine project preview" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"Neural Rendering in Game Engine","description":"Case study of a 360-video-to-Gaussian-Splatting pipeline with fisheye CUDA rasterization and Unity and Unreal Engine deployment.","url":"https://hwan-h-heo.github.io/projects/nerf_in_game/","image":"https://hwan-h-heo.github.io/assets/generated/social/412e417fddb8c08d.jpg","author":{"@type":"Person","@id":"https://hwan-h-heo.github.io/#person","name":"Hwan Heo","url":"https://hwan-h-heo.github.io/"}}</script>
+    <meta property="og:image:alt" content="Neural Rendering in Game Engines project preview" />
+    <meta name="twitter:image" content="https://hwan-h-heo.github.io/assets/generated/social/0f930ab7e9211055.jpg" />
+    <meta name="twitter:image:alt" content="Neural Rendering in Game Engines project preview" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"Neural Rendering in Game Engines","description":"A park reconstructed from 360° video runs in Unity and Unreal Engine using a CUDA rasterizer for fisheye images and a pruning algorithm that fits Niagara’s particle budget.","url":"https://hwan-h-heo.github.io/projects/nerf_in_game/","image":"https://hwan-h-heo.github.io/assets/generated/social/0f930ab7e9211055.jpg","author":{"@type":"Person","@id":"https://hwan-h-heo.github.io/#person","name":"Hwan Heo","url":"https://hwan-h-heo.github.io/"}}</script>
     <link href="/assets/favicon.ico" rel="icon">
     <script src="/js/site-theme.js?v=0d82cf4a85"></script>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="/assets/css/site-theme.css?v=447d8e8b5f" rel="stylesheet">
     <link href="/assets/css/portfolio-chapters.css?v=80947c7cd4" rel="stylesheet">
-    <link href="/assets/css/project-detail.css?v=39f253459b" rel="stylesheet">
+    <link href="/assets/css/project-detail.css?v=281488ae60" rel="stylesheet">
     <link href="/assets/css/site-icons.css?v=32957b8b04" rel="stylesheet">
     <script src="/assets/js/site-icons.js?v=76c23064c5"></script>
   <script src="../../js/mathjax-config.js?v=10bb88679c"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-RF7ETSKPK9"></script>
     <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-RF7ETSKPK9');</script>
-    <meta name="site-deploy-version" content="db25ed2db2870254">
+    <meta name="site-deploy-version" content="485cd1f0c0ebc636">
     <script defer src="/assets/js/deploy-refresh.js?v=ee9c6c8f26"></script>
 </head><body class="edition-site case-study portfolio-details-page" data-surface="reading" data-chapter="detail">
     <a class="case-skip" href="#overview">Skip to project</a>
@@ -47,101 +47,94 @@
                 <a class="case-breadcrumb" href="/#portfolio"><span aria-hidden="true">←</span> Projects</a>
                 <p class="case-kicker">PROJECT CASE STUDY</p>
             </div>
-            <h1>Neural Rendering in Game Engine</h1>
-            <p class="case-byline"><span>NCSOFT Research</span><span>Real-time Neural Rendering</span></p>
+            <h1>Neural Rendering in Game Engines</h1>
+            <p class="case-byline"><span>Research Lead</span><span>NCSOFT Research</span><span>2023</span></p>
         </header>
         <div class="case-layout">
-            <section class="case-overview project-overview" aria-labelledby="overview"><h2 id="overview">Project Overview</h2>
-                <p>I led an applied research effort to move neural rendering from offline reconstruction into Unity and Unreal Engine. The pipeline covered 360-video capture, fisheye-aware Gaussian Splatting, scene optimization, and engine integration.</p><p>The core challenge was preserving quality while changing camera models, reducing millions of Gaussians, and fitting a research representation into real engine budgets.</p>
+            <section class="case-overview project-overview" aria-labelledby="overview"><h2 id="overview">Bringing a 360° Capture into Unity and Unreal</h2>
+                <p>We filmed a park with a 360° camera and reconstructed it with 3D Gaussian Splatting. The full scenes often contained <strong>over 6 million Gaussians</strong>. In our tests, Unreal Engine’s Niagara particle system could render about <strong>2 million</strong> efficiently.</p><figure data-overview="" class="case-result case-switch" aria-label="Game engine demos">
+  <div data-view="Unreal Engine">
+    <a class="case-demo" href="https://www.youtube.com/watch?v=FzoZVsvgVW0" aria-label="Play the pruned Gaussian Splatting scene in Unreal Engine">
+      <img src="assets/unreal-demo.webp" width="1280" height="720" fetchpriority="high" alt="The reconstructed park running in the Unreal Engine editor" loading="lazy" decoding="async">
+      <span>Play Unreal demo</span>
+    </a>
+  </div>
+  <div data-view="Unity">
+    <a class="case-demo" href="https://www.youtube.com/watch?v=p5YXFOXWeW0" aria-label="Play the Unity demo with a neural avatar">
+      <img src="assets/unity-demo.webp" width="1280" height="720" alt="A character walks through the reconstructed park in Unity" loading="lazy" decoding="async">
+      <span>Play Unity demo</span>
+    </a>
+  </div>
+</figure><p>The Unreal demo runs with fewer than 2 million Gaussians after pruning. In Unity, the player can move through the same park alongside a neural avatar.</p>
             </section>
             <aside class="case-meta" aria-label="Project details">
                 <div class="portfolio-info"><h2>Project Details</h2><ul>              <li><strong>Role</strong>Research Lead, Real-time Neural Rendering</li>              <li><strong>Organization</strong>NCSOFT Research</li>              <li><strong>Output</strong>Interactive Unity and Unreal Engine scenes</li>              <li><strong>Related Writing</strong><a href="/blogs/posts/can-nerf-be-used-in-game/">Can NeRF be Used in Game?</a></li></ul></div>
-                <nav class="case-contents" aria-label="On this page"><h2>In this case study</h2><ol><li><a href="#overview"><span aria-hidden="true">01</span>Overview</a></li><li><a href="#contributions"><span aria-hidden="true">02</span>Core contributions</a></li><li><a href="#neural-rendering-with-360-video"><span aria-hidden="true">03</span>Neural Rendering with 360 Video</a></li><li><a href="#gaussian-splatting-in-game-engines"><span aria-hidden="true">04</span>Gaussian Splatting in Game Engines</a></li><li><a href="#result"><span aria-hidden="true">05</span>Result</a></li></ol></nav>
+                <nav class="case-contents" aria-label="On this page"><h2>In this case study</h2><ol><li><a href="#overview"><span aria-hidden="true">01</span>Bringing a 360° Capture into Unity and Unreal</a></li><li><a href="#gaussian-splatting-in-game-engines"><span aria-hidden="true">02</span>Pruning Gaussians for Niagara</a></li><li><a href="#neural-rendering-with-360-video"><span aria-hidden="true">03</span>Training on the Original Fisheye Images</a></li><li><a href="#unity"><span aria-hidden="true">04</span>A Third-Person Camera in Unity</a></li></ol></nav>
                 <details class="case-project-switch"><summary>Other projects</summary><a href="../varco3d/">VARCO 3D</a><a href="../capa/">CaPa</a><a href="../instant_pose/">Instant Pose for Hash-Grid NeRFs</a><a href="../2dgs_viewer/">2D GS Viewer</a><a href="../deepsfm/">Deep SfM for Radiance Fields</a></details>
             </aside>
             
             <div class="case-body">
-                <section class="case-contributions project-contributions" aria-labelledby="contributions"><h2 id="contributions">Core contributions</h2><ul><li>Built a 360-video capture-to-Gaussian-Splatting pipeline for large scenes.</li><li>Implemented a custom CUDA Gaussian rasterizer for native fisheye camera supervision.</li><li>Integrated Unity and Unreal Engine scenes with contribution-aware pruning for particle limits.</li></ul></section>
-                <article class="case-article project-case-study-article"><h2 id="neural-rendering-with-360-video">Neural Rendering with 360 Video</h2>
-<iframe width="720" height="405" src="https://www.youtube.com/embed/3OqbvUaoNFw?si=GxEnL9nG7fuVT0x0" title="Neural rendering game-engine pipeline overview" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen=""></iframe>
+                
+                <article class="case-article project-case-study-article">
 
-<h3>Capturing Large Scenes with a 360 Camera</h3>
-<p>To capture large scenes efficiently, I used 360-degree video as the ground-truth source for novel-view synthesis.
-A consumer 360 camera has two fisheye lenses positioned back to back, capturing a full spherical view with fewer camera positions than a conventional narrow-FOV setup.</p>
-<figure>
-  <img src="assets/1_360_park_sample.jpg" alt="A frame captured with the 360-camera setup" class="project-media" loading="lazy" decoding="async">
-  <figcaption>A sample frame from the large-scene 360-video capture.</figcaption>
+<h2 id="gaussian-splatting-in-game-engines">Pruning Gaussians for Niagara</h2>
+
+<p>A large splat behind a tree may contribute almost nothing to the image, while a much smaller splat can define the edge of a lamp post. Pruning by size risks losing exactly those fine details.</p>
+
+<p>I ranked each Gaussian by <strong>how much it contributed to the final image</strong> across all training views. We removed the lowest-ranked splats, briefly refined the remaining ones and repeated the process until the scene fit Niagara’s particle budget.</p>
+
+<figure class="case-result case-switch" aria-label="Unreal Engine scene optimization">
+  <div data-view="Original">
+    <a href="assets/UE_org.png"><img src="assets/original.webp" width="1440" height="815" alt="Original park reconstruction in the Unreal Engine editor" loading="lazy" decoding="async"></a>
+  </div>
+  <div data-view="Pruned and refined">
+    <a href="assets/UE_pruned.png"><img src="assets/pruned.webp" width="1440" height="807" alt="Park reconstruction in Unreal Engine after contribution-based pruning and refinement" loading="lazy" decoding="async"></a>
+  </div>
 </figure>
 
-<h3>Fisheye-Aware Gaussian Splatting</h3>
-<p>The first reconstruction pipeline trained 3D Gaussian Splatting on stitched equirectangular images.
-The results were suboptimal because the stitching process introduced seams and geometric distortions, which then became incorrect supervision for the 3D scene.</p>
-<p>I switched the training source to the original fisheye images.
-This avoided panorama stitching, but the standard Gaussian rasterizer assumed a pinhole camera and could not project splats into fisheye views.
-I therefore developed a <strong>custom CUDA Gaussian rasterization module</strong> for the fisheye camera model, extending the reconstruction pipeline to work directly with the original rays.</p>
-<table>
-  <tbody><tr>
-    <th>Fisheye camera model</th>
-    <th>Spherical camera model</th>
-  </tr>
-  <tr>
-    <td><img src="assets/fisheye.jpg" alt="Fisheye camera projection" class="project-media" loading="lazy" decoding="async"></td>
-    <td><img src="assets/spherical.jpg" alt="Spherical camera projection" class="project-media" loading="lazy" decoding="async"></td>
-  </tr>
-  <tr>
-    <th colspan="2">Gaussian Splatting reconstruction</th>
-  </tr>
-  <tr>
-    <td><img src="assets/3_comparison_01_final.jpg" alt="Fisheye-supervised reconstruction result one" class="project-media" loading="lazy" decoding="async"></td>
-    <td><img src="assets/3_comparison_01_first.jpg" alt="Spherical reconstruction result one" class="project-media" loading="lazy" decoding="async"></td>
-  </tr>
-  <tr>
-    <td><img src="assets/3_comparison_02_final.jpg" alt="Fisheye-supervised reconstruction result two" class="project-media" loading="lazy" decoding="async"></td>
-    <td><img src="assets/3_comparison_02_first.jpg" alt="Spherical reconstruction result two" class="project-media" loading="lazy" decoding="async"></td>
-  </tr>
-</tbody></table>
+<details class="case-derivation">
+  <summary>Calculating a Gaussian’s contribution</summary>
+  <p>For each pixel $p$ in training view $k$, we multiply a splat’s opacity by the fraction of light that passes through the splats in front of it. Summing over pixels and views gives the contribution of Gaussian $i$.</p>
+  $$
+  C_i = \sum_k \sum_{p \in \mathcal{P}_k}
+  \alpha_{i,k}(p)\prod_{j \prec_{k,p} i}\bigl(1-\alpha_{j,k}(p)\bigr).
+  $$
+  <p>Here $j \prec_{k,p} i$ means that splat $j$ lies in front of $i$ along the ray through that pixel.</p>
+</details>
 
-<p>The resulting scene was reconstructed directly from the dual-fisheye capture:</p>
-<iframe width="720" height="405" src="https://www.youtube.com/embed/ISm-IL3HzmM?si=OyIAPB1Cgc70ADXU" title="Gaussian Splatting scene reconstructed from 360-camera footage" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen=""></iframe>
+<h2 id="neural-rendering-with-360-video">Training on the Original Fisheye Images</h2>
 
-<h2 id="gaussian-splatting-in-game-engines">Gaussian Splatting in Game Engines</h2>
-<p>With the reconstructed scene, I moved the representation into Unity and Unreal Engine, where it could be combined with normal engine controls and interactive content.</p>
-<p>For Unity, I implemented the Gaussian rasterization path and reduced representation cost with vector quantization.
-The following virtual-world demo combines the reconstructed scene with a neural avatar, also produced with a Radiance Field technique.</p>
-<iframe width="720" height="405" src="https://www.youtube.com/embed/p5YXFOXWeW0?si=padif0-DUOVX4PHV" title="Interactive Gaussian Splatting and neural avatar scene in Unity" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen=""></iframe>
+<p>We initially trained on panoramas stitched together from two fisheye images. The reconstruction treated stitching seams and warped edges as physical features of the park.</p>
 
-<h3>Contribution-Based Pruning for Unreal Engine</h3>
-<p>The Unreal Engine path exposed a different limitation.
-The tested Niagara setup could render roughly two million particles effectively, while a complete reconstructed scene often contained more than six million Gaussians.
-Without optimization, the scene could not fit the engine's practical particle budget.</p>
-<p>I defined each Gaussian's <strong>contribution</strong> as its accumulated alpha-composited influence over all training images:</p>
-<p>$$
-C = \sum_{k=1}^{n} C_k,
-\qquad
-C_k =
-\sum_{p \in \mathcal{P}_k}
-\alpha_i(p)
-\prod_{j=1}^{i(p)-1}(1-\alpha_j).
-$$</p>
-<p>This score measures how much a splat actually contributes to rendered pixels rather than pruning only by opacity or geometric size.
-I removed the least-contributing Gaussians, briefly refined the retained scene, and repeated the prune-and-refine process for a small number of steps.</p>
-<table>
-  <tbody><tr>
-    <th>Original scene in Unreal Engine</th>
-    <th>Pruned and refined scene</th>
-  </tr>
-  <tr>
-    <td><img src="assets/UE_org.png" alt="Original Gaussian Splatting scene in Unreal Engine" class="project-media" loading="lazy" decoding="async"></td>
-    <td><img src="assets/UE_pruned.png" alt="Pruned Gaussian Splatting scene in Unreal Engine" class="project-media" loading="lazy" decoding="async"></td>
-  </tr>
-</tbody></table>
+<figure class="case-result">
+  <a href="assets/1_360_park_sample.jpg"><img src="assets/park.webp" width="1440" height="720" loading="lazy" alt="Full 360-degree capture of the park, with a path and trees" decoding="async"></a>
+  <figcaption>A single panoramic frame from the 360° recording.</figcaption>
+</figure>
 
-<h2 id="result">Result</h2>
-<p>The final demonstration runs the pruned Gaussian Splatting scene interactively inside Unreal Engine.
-The project established the practical boundaries of the complete pipeline: camera-model errors at capture time, representation cost at engine import, and the pruning signal required to preserve quality under a hard runtime budget.</p>
-<iframe width="720" height="405" src="https://www.youtube.com/embed/FzoZVsvgVW0?si=GWOYlR0Ho8pgj2Cf" title="Pruned Gaussian Splatting scene running in Unreal Engine" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen=""></iframe>
+<p>To bypass stitching, I wrote a <strong>CUDA rasterizer</strong> that projects Gaussians into each lens’s native fisheye view. That let us train directly on the two original images.</p>
 
-<p>For broader context, see <a href="/blogs/posts/can-nerf-be-used-in-game/">Can NeRF be Used in Game?</a>.</p>
+<figure class="case-result case-switch lens-comparison" aria-label="Camera projection and reconstruction quality">
+  <div data-view="Fisheye">
+    <img class="case-projection" loading="lazy" src="assets/fisheye.jpg" width="736" height="525" alt="Fisheye camera projection" decoding="async">
+    <img loading="lazy" src="assets/3_comparison_01_final.jpg" width="2183" height="1249" alt="Fisheye reconstruction of the lamp post and path" decoding="async">
+    <img loading="lazy" src="assets/3_comparison_02_final.jpg" width="1809" height="1059" alt="Second view reconstructed from fisheye images" decoding="async">
+  </div>
+  <div data-view="Stitched panorama">
+    <img class="case-projection" loading="lazy" src="assets/spherical.jpg" width="736" height="525" alt="Spherical camera projection" decoding="async">
+    <img loading="lazy" src="assets/3_comparison_01_first.jpg" width="2950" height="1723" alt="The same part of the park reconstructed from panoramas" decoding="async">
+    <img loading="lazy" src="assets/3_comparison_02_first.jpg" width="2474" height="1492" alt="Second view reconstructed from panoramas" decoding="async">
+  </div>
+</figure>
+
+<p>The <a href="https://www.youtube.com/watch?v=ISm-IL3HzmM">fly-through of the park</a> shows the reconstruction from the fisheye images.</p>
+
+<h2 id="unity">A Third-Person Camera in Unity</h2>
+
+<p>In Unity, the player controls the camera, so the renderer has to draw the park from a new viewpoint as the character moves. I implemented the Gaussian renderer in Unity and used vector quantization to reduce its memory footprint.</p>
+
+<iframe width="720" height="405" src="https://www.youtube.com/embed/3OqbvUaoNFw" loading="lazy" title="Third-person gameplay in the reconstructed park in Unity" allow="encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen=""></iframe>
+
+<p>The accompanying article, <a href="/blogs/posts/can-nerf-be-used-in-game/">Can NeRF Be Used in a Game?</a>, covers the capture process and the experiments that led to the Unity demo.</p>
 </article>
             </div>
         </div>
@@ -151,5 +144,5 @@ The project established the practical boundaries of the complete pipeline: camer
     </nav></div>
     </div></main>
     <footer class="case-footer"><div class="case-shell"><p>© Hwan Heo. All Rights Reserved.</p><a href="/#portfolio">Back to Projects ↑</a></div></footer>
-    <script src="/js/project-detail.js?v=833b2df39a"></script>
+    <script src="/js/project-detail.js?v=afff0cfe4b"></script>
 </body></html>

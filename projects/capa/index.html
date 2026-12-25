@@ -1,36 +1,36 @@
 <!DOCTYPE html>
 <html lang="en"><head>
     <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>CaPa: Efficient 4K Textured Mesh Generation</title><meta name="description" content="Case study of CaPa, a Carve-n-Paint system that generates complete 4K textured meshes in under 30 seconds."><meta name="keywords" content="CaPa, 3D Mesh Generation, Textured Mesh, 4K Texture, Neural Carving, Neural Painting, Efficient 3D, Game Assets, VR/AR Assets">
+    <title>CaPa: Efficient 4K Textured Mesh Generation</title><meta name="description" content="CaPa generates a mesh with a 4K texture from one image in under 30 seconds. Spatially Decoupled Attention keeps the four views consistent during texture synthesis."><meta name="keywords" content="CaPa, 3D Mesh Generation, Textured Mesh, 4K Texture, Neural Carving, Neural Painting, Efficient 3D, Game Assets, VR/AR Assets">
     <link rel="canonical" href="https://hwan-h-heo.github.io/projects/capa/" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="CaPa: Efficient 4K Textured Mesh Generation" />
-    <meta property="og:description" content="Case study of CaPa, a Carve-n-Paint system that generates complete 4K textured meshes in under 30 seconds." />
+    <meta property="og:description" content="CaPa generates a mesh with a 4K texture from one image in under 30 seconds. Spatially Decoupled Attention keeps the four views consistent during texture synthesis." />
     <meta property="og:url" content="https://hwan-h-heo.github.io/projects/capa/" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="CaPa: Efficient 4K Textured Mesh Generation" />
-    <meta name="twitter:description" content="Case study of CaPa, a Carve-n-Paint system that generates complete 4K textured meshes in under 30 seconds." />
-    <meta property="og:image" content="https://hwan-h-heo.github.io/assets/generated/social/4594368ac0c26902.jpg" />
-    <meta property="og:image:secure_url" content="https://hwan-h-heo.github.io/assets/generated/social/4594368ac0c26902.jpg" />
+    <meta name="twitter:description" content="CaPa generates a mesh with a 4K texture from one image in under 30 seconds. Spatially Decoupled Attention keeps the four views consistent during texture synthesis." />
+    <meta property="og:image" content="https://hwan-h-heo.github.io/assets/generated/social/a9cf16986b9107a3.jpg" />
+    <meta property="og:image:secure_url" content="https://hwan-h-heo.github.io/assets/generated/social/a9cf16986b9107a3.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="CaPa: Carve-n-Paint Synthesis for Efficient 4K Textured Mesh Generation project preview" />
-    <meta name="twitter:image" content="https://hwan-h-heo.github.io/assets/generated/social/4594368ac0c26902.jpg" />
-    <meta name="twitter:image:alt" content="CaPa: Carve-n-Paint Synthesis for Efficient 4K Textured Mesh Generation project preview" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"CaPa: Efficient 4K Textured Mesh Generation","description":"Case study of CaPa, a Carve-n-Paint system that generates complete 4K textured meshes in under 30 seconds.","url":"https://hwan-h-heo.github.io/projects/capa/","image":"https://hwan-h-heo.github.io/assets/generated/social/4594368ac0c26902.jpg","author":{"@type":"Person","@id":"https://hwan-h-heo.github.io/#person","name":"Hwan Heo","url":"https://hwan-h-heo.github.io/"}}</script>
+    <meta property="og:image:alt" content="CaPa project preview" />
+    <meta name="twitter:image" content="https://hwan-h-heo.github.io/assets/generated/social/a9cf16986b9107a3.jpg" />
+    <meta name="twitter:image:alt" content="CaPa project preview" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"CaPa: Efficient 4K Textured Mesh Generation","description":"CaPa generates a mesh with a 4K texture from one image in under 30 seconds. Spatially Decoupled Attention keeps the four views consistent during texture synthesis.","url":"https://hwan-h-heo.github.io/projects/capa/","image":"https://hwan-h-heo.github.io/assets/generated/social/a9cf16986b9107a3.jpg","author":{"@type":"Person","@id":"https://hwan-h-heo.github.io/#person","name":"Hwan Heo","url":"https://hwan-h-heo.github.io/"}}</script>
     <link href="/assets/favicon.ico" rel="icon">
     <script src="/js/site-theme.js?v=0d82cf4a85"></script>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="/assets/css/site-theme.css?v=447d8e8b5f" rel="stylesheet">
     <link href="/assets/css/portfolio-chapters.css?v=80947c7cd4" rel="stylesheet">
-    <link href="/assets/css/project-detail.css?v=39f253459b" rel="stylesheet">
+    <link href="/assets/css/project-detail.css?v=281488ae60" rel="stylesheet">
     <link href="/assets/css/site-icons.css?v=32957b8b04" rel="stylesheet">
     <script src="/assets/js/site-icons.js?v=76c23064c5"></script>
 
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-RF7ETSKPK9"></script>
     <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-RF7ETSKPK9');</script>
-    <meta name="site-deploy-version" content="db25ed2db2870254">
+    <meta name="site-deploy-version" content="485cd1f0c0ebc636">
     <script defer src="/assets/js/deploy-refresh.js?v=ee9c6c8f26"></script>
 </head><body class="edition-site case-study portfolio-details-page" data-surface="reading" data-chapter="detail">
     <a class="case-skip" href="#overview">Skip to project</a>
@@ -46,44 +46,79 @@
                 <a class="case-breadcrumb" href="/#portfolio"><span aria-hidden="true">←</span> Projects</a>
                 <p class="case-kicker">PROJECT CASE STUDY</p>
             </div>
-            <h1><span>CaPa:</span>Carve-n-Paint Synthesis for Efficient 4K Textured Mesh Generation</h1>
-            <p class="case-byline"><span>NC Research</span><span>4K Textured Mesh Generation</span></p>
+            <h1>CaPa</h1>
+            <p class="case-byline"><span>First Author</span><span>NCSOFT Research</span><span>arXiv 2025</span></p>
         </header>
         <div class="case-layout">
-            <section class="case-overview project-overview" aria-labelledby="overview"><h2 id="overview">Project Overview</h2>
-                <p>CaPa is a fully feed-forward Carve-n-Paint system that separates mesh-compatible geometry generation from high-resolution texture synthesis.</p><p>Its model-agnostic Spatially Decoupled Attention prevents duplicated features across views without retraining the underlying 2D model, enabling the first image-to-3D pipeline to deliver complete 4K textured meshes in under 30 seconds. The result became a turning point toward the in-house VARCO 3D service.</p>
+            <section class="case-overview project-overview" aria-labelledby="overview"><h2 id="overview">4K Textures from a Single Image</h2>
+                <p>CaPa turns one image into a <strong>mesh with a 4K texture in under 30 seconds</strong>. A 3D diffusion model generates the shape, then a pretrained 2D diffusion model paints four views of it in a single pass.</p><figure class="case-visual turntable turntable-paired" aria-label="Geometry and textured mesh, shown from the same angle">
+        <div class="turntable-frame" data-columns="6" data-rows="4">
+            <div class="turntable-view">
+                <img class="turntable-still" src="./assets/turntable/dino/00.webp" alt="A small winged dragon in gray clay and with its green scales and orange wings" width="1600" height="800" fetchpriority="high">
+            </div>
+        </div>
+        <div class="turntable-controls" hidden>
+            <span class="turntable-inputs">Input images</span>
+            <div class="turntable-models" role="group" aria-label="Choose an input image">
+                <button type="button" aria-pressed="true" aria-label="Winged dragon" data-path="./assets/turntable/dino" data-alt="A small winged dragon in gray clay and with its green scales and orange wings">
+                    <img src="./assets/turntable/dino/thumb.webp" width="200" height="200" alt="">
+                </button>
+                <button type="button" aria-pressed="false" aria-label="Mechanical tiger" data-path="./assets/turntable/tiger" data-alt="The shape and painted armor of a mechanical tiger">
+                    <img src="./assets/turntable/tiger/thumb.webp" width="200" height="200" alt="">
+                </button>
+                <button type="button" aria-pressed="false" aria-label="Armchair" data-path="./assets/turntable/chair" data-alt="A tufted armchair before and after applying its turquoise upholstery and wooden frame texture">
+                    <img src="./assets/turntable/chair/thumb.webp" width="200" height="200" alt="">
+                </button>
+                <button type="button" aria-pressed="false" aria-label="Hungry ghost" data-path="./assets/turntable/ghost" data-alt="A ghost leaning over a tray of food, shown as a gray mesh and with the generated texture">
+                    <img src="./assets/turntable/ghost/thumb.webp" width="200" height="200" alt="">
+                </button>
+            </div>
+            <span class="turntable-hint">Drag to rotate</span>
+            <button class="turntable-zoom" type="button" aria-label="2× magnification" aria-pressed="false">2×</button>
+        </div>
+    </figure><p>The hard part was keeping the views consistent. The reference image tells us where the tiger’s stripes meet its armor on one side. On the far side, the model has to continue that pattern without copying the tiger’s face along with it.</p>
             </section>
             <aside class="case-meta" aria-label="Project details">
-                <div class="portfolio-info"><h2>Project Details</h2><ul>              <li><strong>Role</strong>Research Lead, Geometry and Texture</li>              <li><strong>Outcome</strong>4K textured meshes in under 30 seconds</li>              <li><strong>Recognition</strong>Hugging Face Daily Papers, TLDR AI</li>              <li><strong>Paper</strong><a href="https://arxiv.org/abs/2501.09433" target="_blank" rel="noopener noreferrer">arXiv</a></li>              <li><strong>Project</strong><a href="https://ncsoft.github.io/CaPa" target="_blank" rel="noopener noreferrer">Interactive Results</a></li>              <li><strong>Continued as</strong><a href="/projects/varco3d/">VARCO 3D</a></li></ul></div>
-                <nav class="case-contents" aria-label="On this page"><h2>In this case study</h2><ol><li><a href="#overview"><span aria-hidden="true">01</span>Overview</a></li><li><a href="#contributions"><span aria-hidden="true">02</span>Core contributions</a></li><li><a href="#carve-then-paint"><span aria-hidden="true">03</span>Carve, Then Paint</a></li><li><a href="#solving-the-janus-problem-without-retraining"><span aria-hidden="true">04</span>Solving the Janus Problem Without Retraining</a></li><li><a href="#3d-aware-occlusion-inpainting"><span aria-hidden="true">05</span>3D-Aware Occlusion Inpainting</a></li><li><a href="#4k-texture-generation"><span aria-hidden="true">06</span>4K Texture Generation</a></li><li><a href="#from-research-to-varco-3d"><span aria-hidden="true">07</span>From Research to VARCO 3D</a></li></ol></nav>
+                <div class="portfolio-info"><h2>Project Details</h2><ul>              <li><strong>Role</strong>Research Lead, Geometry and Texture</li>              <li><strong>Outcome</strong>4K textured meshes in under 30 seconds</li>              <li><strong>Recognition</strong>Hugging Face Daily Papers, TLDR AI</li>              <li><strong>Paper</strong><a href="https://arxiv.org/abs/2501.09433" target="_blank" rel="noopener noreferrer">CaPa: Carve-n-Paint Synthesis for Efficient 4K Textured Mesh Generation</a></li>              <li><strong>Project</strong><a href="https://ncsoft.github.io/CaPa" target="_blank" rel="noopener noreferrer">CaPa · Interactive Results</a></li>              <li><strong>Continued as</strong><a href="/projects/varco3d/">VARCO 3D</a></li></ul></div>
+                <nav class="case-contents" aria-label="On this page"><h2>In this case study</h2><ol><li><a href="#overview"><span aria-hidden="true">01</span>4K Textures from a Single Image</a></li><li><a href="#the-janus-problem"><span aria-hidden="true">02</span>The Janus Problem</a></li><li><a href="#carve-then-paint"><span aria-hidden="true">03</span>Carve, Then Paint</a></li><li><a href="#painting-hidden-surfaces"><span aria-hidden="true">04</span>Painting Hidden Surfaces</a></li></ol></nav>
                 <details class="case-project-switch"><summary>Other projects</summary><a href="../varco3d/">VARCO 3D</a><a href="../instant_pose/">Instant Pose for Hash-Grid NeRFs</a><a href="../2dgs_viewer/">2D GS Viewer</a><a href="../deepsfm/">Deep SfM for Radiance Fields</a><a href="../nerf_in_game/">Neural Rendering in Game Engine</a></details>
             </aside>
             
             <div class="case-body">
-                <section class="case-contributions project-contributions" aria-labelledby="contributions"><h2 id="contributions">Core contributions</h2><ul><li>Led the geometry and texture pipeline, delivering 4K textured meshes in under 30 seconds.</li><li>Trained an occupancy-based 3D latent diffusion model for mesh-compatible geometry.</li><li>Designed training-free Spatially Decoupled Attention to resolve cross-view Janus artifacts.</li><li>Built 3D-aware occlusion inpainting that restores hidden surfaces in about five seconds.</li></ul></section>
-                <article class="case-article project-case-study-article"><h2 id="carve-then-paint">Carve, Then Paint</h2>
-<p><img src="assets/remote-adac548a479a.png" alt="CaPa Carve-n-Paint pipeline" class="project-media" loading="lazy" decoding="async"></p>
-<p>CaPa separates asset generation into two feed-forward stages.
-A multi-view guided 3D latent diffusion model first generates an occupancy field that can be converted into a clean polygonal mesh; a 2D latent diffusion model then paints four geometry-aligned views and projects them onto that surface.</p>
-<p>For the geometry stage, we trained the ShapeVAE and 3D latent diffusion stack on 150K curated Objaverse assets.
-The full training run took about eight days on 32 NVIDIA A100 GPUs.</p>
-<h2 id="solving-the-janus-problem-without-retraining">Solving the Janus Problem Without Retraining</h2>
-<p>Image-to-3D systems frequently duplicate faces and other semantic features across views.
-CaPa addresses this Janus problem with <strong>Spatially Decoupled Attention</strong>, assigning each hidden-channel group to its corresponding view region inside the same denoising U-Net.</p>
-<p>Because the mechanism is model-agnostic and training-free, the texture stage can directly reuse large pre-trained models such as SDXL, IP-Adapter, and Depth-ControlNet without an architecture-specific multi-view model or additional fine-tuning.
-It produces geometry-aligned 4K texture detail while preserving view-specific identity.</p>
-<h2 id="3d-aware-occlusion-inpainting">3D-Aware Occlusion Inpainting</h2>
-<p>Four orthogonal views cannot observe every surface.
-For the remaining regions, CaPa clusters occluded faces using their normals and 3D positions, derives a viewpoint for each cluster, and packs the projections into an occlusion-specific UV map that preserves surface locality.</p>
-<p>The same 2D diffusion model then restores those regions in a single pass of about five seconds.
-This reduced visible seams while reaching an FID of 55.23 and KID of 13.46, compared with 128.71 and 37.38 for UV-ControlNet in the paper's evaluation.</p>
-<h2 id="4k-texture-generation">4K Texture Generation</h2>
-<p>The Carve-n-Paint pipeline first constructs stable geometry, then generates texture directly for that surface.
-CaPa was the first image-to-3D system to generate 4K textures, with the full pipeline running in under 30 seconds.</p>
-<p><img src="assets/remote-945ed23c2dc2.gif" alt="Diverse 4K textured meshes generated by CaPa" class="project-media" loading="lazy" decoding="async"></p>
-<h2 id="from-research-to-varco-3d">From Research to VARCO 3D</h2>
-<p>CaPa showed internally that native 3D generation could move beyond a research demo and become a usable product.
-That result became a turning point toward NC AI's in-house <a href="/projects/varco3d/">VARCO 3D service</a>.</p>
+                
+                <article class="case-article project-case-study-article"><h2 id="the-janus-problem">The Janus Problem</h2>
+<p>All six renders show the meshes <strong>from behind</strong>. When the same reference guides every view, the tiger can end up with a face between its hind legs. The boy has a similar problem, with a second face where his hair should be.</p>
+<figure class="case-ablation">
+  <div>
+    <span>Without decoupling</span>
+    <img src="assets/tiger-base.webp" alt="A second tiger face appears between the hind legs" width="540" height="540" loading="lazy" class="project-media" decoding="async">
+    <img src="assets/boy-base.webp" alt="Facial features appear on the back of the head" width="540" height="540" loading="lazy" class="project-media" decoding="async">
+    <img src="assets/orc-base.webp" alt="A face and chest appear on the back of the orc" width="540" height="540" loading="lazy" class="project-media" decoding="async">
+  </div>
+  <div>
+    <span>Spatially Decoupled Attention</span>
+    <img src="assets/tiger-capa.webp" alt="CaPa paints the tiger’s rear armor" width="540" height="540" loading="lazy" class="project-media" decoding="async">
+    <img src="assets/boy-capa.webp" alt="CaPa paints hair on the back of the head" width="540" height="540" loading="lazy" class="project-media" decoding="async">
+    <img src="assets/orc-capa.webp" alt="CaPa paints the orc’s back and shoulders" width="540" height="540" loading="lazy" class="project-media" decoding="async">
+  </div>
+  <figcaption>Rear views from the <a href="https://arxiv.org/pdf/2501.09433#page=14">CaPa ablation study, Fig. 12</a>.</figcaption>
+</figure>
+
+<p>I designed <strong>Spatially Decoupled Attention</strong> so each reference view could guide its own region of the image. Inside the U-Net, we replicate the feature channels and assign each group to one view. This keeps the views distinct while letting a pretrained 2D model paint them together <strong>without additional training</strong>.</p>
+<h2 id="carve-then-paint">Carve, Then Paint</h2>
+<p>Starting from the input image, CaPa generates multiple views of the subject. A 3D latent diffusion model uses those views to predict an occupancy field, from which we extract the mesh. We trained the ShapeVAE and diffusion model on <strong>150,000 curated Objaverse assets</strong> over about eight days on 32 NVIDIA A100 GPUs.</p>
+<p><a href="assets/remote-adac548a479a.png"><picture><source srcset="assets/pipeline.webp" type="image/webp"><img class="case-pipeline project-media" src="assets/remote-adac548a479a.png" width="1720" height="754" loading="lazy" alt="CaPa generates a mesh from multiple views, paints four sides and fills the remaining gaps. Open the full-resolution diagram." decoding="async"></picture></a></p>
+<p>Once the geometry is fixed, we render the mesh from four orthogonal directions, paint the views together and project their colors back onto the surface.</p>
+<h2 id="painting-hidden-surfaces">Painting Hidden Surfaces</h2>
+<p>The four views leave gaps under overhangs and inside folds. To find a camera angle for each gap, I grouped the unpainted faces by position and surface normal. We then packed the projections from those angles into one UV map.</p>
+<p>The diffusion model fills the map in a single pass that takes <strong>about five seconds</strong>. In the <a href="https://arxiv.org/pdf/2501.09433#page=8">inpainting evaluation</a>, CaPa scored 55.23 FID and 13.46 KID, down from 128.71 and 37.38 for UV-ControlNet.</p>
+<figure class="case-gallery">
+  <video muted="" loop="" playsinline="" controls="" preload="none" poster="assets/gallery.webp" width="1920" height="950" aria-label="Turntables of 21 textured meshes generated with CaPa" class="project-media project-video">
+    <source src="assets/gallery.mp4" type="video/mp4">
+  </video>
+</figure>
+
+<p>The combination of speed and texture quality in CaPa helped us make the case for developing <a href="/projects/varco3d/">VARCO 3D</a> in-house.</p>
 </article>
             </div>
         </div>
@@ -93,5 +128,5 @@ That result became a turning point toward NC AI's in-house <a href="/projects/va
     </nav></div>
     </div></main>
     <footer class="case-footer"><div class="case-shell"><p>© Hwan Heo. All Rights Reserved.</p><a href="/#portfolio">Back to Projects ↑</a></div></footer>
-    <script src="/js/project-detail.js?v=833b2df39a"></script>
+    <script src="/js/project-detail.js?v=afff0cfe4b"></script>
 </body></html>

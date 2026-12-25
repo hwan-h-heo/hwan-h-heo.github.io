@@ -97,7 +97,7 @@
         const hidden = selected ? '' : ' hidden';
         const coverHtml = `
             <a class="portfolio-project-cover-link" href="${escapeHtml(project.url)}"${targetAttrs} aria-label="View ${escapeHtml(project.title)}">
-                <span class="portfolio-project-cover${['capa', 'instant-pose', 'deepsfm'].includes(project.id) ? ' edition-media-plate' : ''}">
+                <span class="portfolio-project-cover">
                     ${renderMedia(project)}
                     ${spinnerHtml}
                 </span>

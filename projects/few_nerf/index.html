@@ -1,37 +1,37 @@
 <!DOCTYPE html>
 <html lang="en"><head>
     <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Semantic-aware Occlusion Filtering Neural Radiance Fields in the Wild</title><meta name="description" content="Robust radiance fields for online image collections"><meta name="keywords" content="SF-NeRF, Neural Radiance Fields, NeRF in the Wild, Few-shot NeRF, Transient Occlusion, DINO">
+    <title>Semantic-aware Occlusion Filtering Neural Radiance Fields in the Wild</title><meta name="description" content="SF-NeRF uses DINO features to separate visitors from the landmarks behind them in a few-shot reconstruction study on Phototourism."><meta name="keywords" content="SF-NeRF, Neural Radiance Fields, NeRF in the Wild, Few-shot NeRF, Transient Occlusion, DINO">
     <link rel="canonical" href="https://hwan-h-heo.github.io/projects/few_nerf/" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Semantic-aware Occlusion Filtering Neural Radiance Fields in the Wild" />
-    <meta property="og:description" content="Robust radiance fields for online image collections" />
+    <meta property="og:description" content="SF-NeRF uses DINO features to separate visitors from the landmarks behind them in a few-shot reconstruction study on Phototourism." />
     <meta property="og:url" content="https://hwan-h-heo.github.io/projects/few_nerf/" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Semantic-aware Occlusion Filtering Neural Radiance Fields in the Wild" />
-    <meta name="twitter:description" content="Robust radiance fields for online image collections" />
+    <meta name="twitter:description" content="SF-NeRF uses DINO features to separate visitors from the landmarks behind them in a few-shot reconstruction study on Phototourism." />
     <meta property="og:image" content="https://hwan-h-heo.github.io/assets/generated/social/3fc83186800d9196.jpg" />
     <meta property="og:image:secure_url" content="https://hwan-h-heo.github.io/assets/generated/social/3fc83186800d9196.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Semantic-aware Occlusion Filtering Neural Radiance Fields in the Wild project preview" />
+    <meta property="og:image:alt" content="SF-NeRF project preview" />
     <meta name="twitter:image" content="https://hwan-h-heo.github.io/assets/generated/social/3fc83186800d9196.jpg" />
-    <meta name="twitter:image:alt" content="Semantic-aware Occlusion Filtering Neural Radiance Fields in the Wild project preview" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"Semantic-aware Occlusion Filtering Neural Radiance Fields in the Wild","description":"Robust radiance fields for online image collections","url":"https://hwan-h-heo.github.io/projects/few_nerf/","image":"https://hwan-h-heo.github.io/assets/generated/social/3fc83186800d9196.jpg","author":{"@type":"Person","@id":"https://hwan-h-heo.github.io/#person","name":"Hwan Heo","url":"https://hwan-h-heo.github.io/"}}</script>
+    <meta name="twitter:image:alt" content="SF-NeRF project preview" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"Semantic-aware Occlusion Filtering Neural Radiance Fields in the Wild","description":"SF-NeRF uses DINO features to separate visitors from the landmarks behind them in a few-shot reconstruction study on Phototourism.","url":"https://hwan-h-heo.github.io/projects/few_nerf/","image":"https://hwan-h-heo.github.io/assets/generated/social/3fc83186800d9196.jpg","author":{"@type":"Person","@id":"https://hwan-h-heo.github.io/#person","name":"Hwan Heo","url":"https://hwan-h-heo.github.io/"}}</script>
     <link href="/assets/favicon.ico" rel="icon">
     <script src="/js/site-theme.js?v=0d82cf4a85"></script>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="/assets/css/site-theme.css?v=447d8e8b5f" rel="stylesheet">
     <link href="/assets/css/portfolio-chapters.css?v=80947c7cd4" rel="stylesheet">
-    <link href="/assets/css/project-detail.css?v=39f253459b" rel="stylesheet">
+    <link href="/assets/css/project-detail.css?v=281488ae60" rel="stylesheet">
     <link href="/assets/css/site-icons.css?v=32957b8b04" rel="stylesheet">
     <script src="/assets/js/site-icons.js?v=76c23064c5"></script>
   <script src="../../js/mathjax-config.js?v=10bb88679c"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-RF7ETSKPK9"></script>
     <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-RF7ETSKPK9');</script>
-    <meta name="site-deploy-version" content="db25ed2db2870254">
+    <meta name="site-deploy-version" content="485cd1f0c0ebc636">
     <script defer src="/assets/js/deploy-refresh.js?v=ee9c6c8f26"></script>
 </head><body class="edition-site case-study portfolio-details-page" data-surface="reading" data-chapter="detail">
     <a class="case-skip" href="#overview">Skip to project</a>
@@ -47,108 +47,70 @@
                 <a class="case-breadcrumb" href="/#portfolio"><span aria-hidden="true">←</span> Projects</a>
                 <p class="case-kicker">PROJECT CASE STUDY</p>
             </div>
-            <h1>Semantic-aware Occlusion Filtering Neural Radiance Fields in the Wild</h1>
+            <h1>SF-NeRF</h1>
             <p class="case-byline"><span>arXiv 2023</span><span>Korea University</span></p>
         </header>
         <div class="case-layout">
-            <section class="case-overview project-overview" aria-labelledby="overview"><h2 id="overview">Project Overview</h2>
-                <p>SF-NeRF reconstructs neural scene representations from a small number of unconstrained, in-the-wild photographs with changing illumination and transient occluders.</p><p>The method adds a DINO-guided FilterNet that separates transient appearance from the static radiance field, making robust few-shot reconstruction possible with limited tourist-photo observations.</p>
+            <section class="case-overview project-overview" aria-labelledby="overview"><h2 id="overview">Reconstructing Landmarks from Tourist Photos</h2>
+                <p>With only <strong>30 photos per landmark</strong>, a visitor walking past the camera can leave a trace in the reconstruction. SF-NeRF uses visual features from DINO to identify temporary occlusions in collections of tourist photos.</p><figure data-overview="" class="case-result">
+  <a href="assets/qual.png"><picture><source srcset="assets/landmarks.webp" type="image/webp"><img src="assets/qual.png" width="1440" height="980" fetchpriority="high" alt="Novel views of the Taj Mahal, Trevi Fountain and Brandenburg Gate across five methods and the reference photographs" loading="lazy" decoding="async"></picture></a>
+  <figcaption>The last two columns compare SF-NeRF with the reference photographs. <a href="assets/qual.png">Full comparison</a></figcaption>
+</figure><p>The effect is clearest at the base of the Brandenburg Gate. Several methods leave a blur of people between the columns. SF-NeRF recovers more of the open space behind them.</p>
             </section>
             <aside class="case-meta" aria-label="Project details">
-                <div class="portfolio-info"><h2>Project Details</h2><ul>              <li><strong>Role</strong>Baseline Experiments and Research Discussion</li>              <li><strong>Publication</strong>arXiv 2023</li>              <li><strong>Organization</strong>Korea University</li>              <li><strong>Paper</strong><a href="https://arxiv.org/abs/2303.03966" target="_blank" rel="noopener noreferrer">arXiv</a></li>              <li><strong>Code</strong><a href="https://github.com/2j1ejyu/SF-NeRF" target="_blank" rel="noopener noreferrer">GitHub Repository</a></li></ul></div>
-                <nav class="case-contents" aria-label="On this page"><h2>In this case study</h2><ol><li><a href="#overview"><span aria-hidden="true">01</span>Overview</a></li><li><a href="#contributions"><span aria-hidden="true">02</span>Core contributions</a></li><li><a href="#method"><span aria-hidden="true">03</span>Method</a></li><li><a href="#experiments"><span aria-hidden="true">04</span>Experiments</a></li></ol></nav>
+                <div class="portfolio-info"><h2>Project Details</h2><ul>              <li><strong>Role</strong>Baseline Experiments and Research Discussion</li>              <li><strong>Publication</strong>arXiv 2023</li>              <li><strong>Organization</strong>Korea University</li>              <li><strong>Paper</strong><a href="https://arxiv.org/abs/2303.03966" target="_blank" rel="noopener noreferrer">Semantic-aware Occlusion Filtering Neural Radiance Fields in the Wild</a></li>              <li><strong>Code</strong><a href="https://github.com/2j1ejyu/SF-NeRF" target="_blank" rel="noopener noreferrer">GitHub Repository</a></li></ul></div>
+                <nav class="case-contents" aria-label="On this page"><h2>In this case study</h2><ol><li><a href="#overview"><span aria-hidden="true">01</span>Reconstructing Landmarks from Tourist Photos</a></li><li><a href="#experiments"><span aria-hidden="true">02</span>Lighting Changes and Occlusions</a></li><li><a href="#method"><span aria-hidden="true">03</span>Separating Visitors from the Scene</a></li></ol></nav>
                 
             </aside>
             
             <div class="case-body">
-                <section class="case-contributions project-contributions" aria-labelledby="contributions"><h2 id="contributions">Core contributions</h2><ul><li>Built and evaluated the project baselines for few-shot NeRF reconstruction in unconstrained image collections.</li><li>Contributed to the research discussion around semantic guidance, transient decomposition, and evaluation design.</li><li>Analyzed reconstruction quality against Latent NeRF and NeRF-W under limited training views.</li></ul></section>
-                <article class="case-article project-case-study-article"><h2 id="method">Method</h2>
-<hr>
-<h3>Neural Radiance Fields</h3>
-<p>The core NeRF model represents a scene as a continuous volumetric radiance field $F_\theta$,
-which maps a 3D position $ \mathbf{x} $ and viewing direction $ \mathbf{d} $ to a color $ \mathbf{c} $ and density $ \sigma $:</p>
+                
+                <article class="case-article project-case-study-article">
 
-<div class="math-container">
-<p>$$
-[\sigma, \mathbf{z}] = \text{MLP}_{\theta_1}(\gamma_{\mathbf{x}}(\mathbf{x})), \quad \mathbf{c} = \text{MLP}_{\theta_2}(\gamma_{\mathbf{d}}(\mathbf{d}), \mathbf{z})
-$$</p>
+<h2 id="experiments">Lighting Changes and Occlusions</h2>
 
-</div>
-<p>where $\gamma_{\mathbf{x}} $ and $ \gamma_{\mathbf{d}} $ are positional encoding functions.</p>
-<p>The expected color $C(\mathbf{r})$ along a camera ray $\mathbf{r}(t) = \mathbf{o} + t\mathbf{d}$ is computed using volume rendering:</p>
+<p>A photograph taken in shadow still tells us something about the shape of a facade. When someone walks in front of it, the image gives us no direct information about the wall behind them. A reconstruction method needs to treat those two kinds of variation differently.</p>
 
-<div class="math-container">
-<p>$$ C(\mathbf{r}) = \sum_{k=1}^{K} T(t_k) \alpha(t_k) \mathbf{c}(t_k)
-$$</p>
+<p>I helped design the evaluation and ran the baseline experiments with <strong>Latent NeRF</strong> and <strong>NeRF-W</strong>. We used the Phototourism dataset to test how well each approach separated changes in appearance from temporary occlusions with few training views.</p>
 
-</div>
-<p>where $\alpha(t_k) = 1 - \exp(-\sigma(t_k) \delta_k) $ and $T(t_k) = \exp\left(-\sum_{k'=1}^{k-1} \sigma(t_{k'}) \delta_{k'}\right)$.</p>
-<h3>NeRF w/ Latent Embeding</h3>
-<p>To make more robust representation for the wild images, the radiance and density can be conditioned on an appearance embedding $ \mathbf{l}_i $ for each image $I_i$:</p>
+<figure class="case-result">
+  <a href="assets/qual2.png"><img src="assets/qual2.png" loading="lazy" width="1706" height="1462" alt="Transient masks and recovered static views of three landmarks, with the SF-NeRF prediction on the right" decoding="async"></a>
+  <figcaption>Yellow marks the regions each method identifies as transient. The row beneath each mask shows the corresponding reconstruction.</figcaption>
+</figure>
 
-<div class="math-container">
-<p>$$
-\mathbf{c}_i = \text{MLP}_{\theta_2}(\gamma_{\mathbf{d}}(\mathbf{d}), \mathbf{z}, \mathbf{l}_i), \quad C_i(\mathbf{r}) = \sum_{k=1}^{K} T(t_k) \alpha(t_k) \mathbf{c}_i(t_k)
-$$</p>
+<h2 id="method">Separating Visitors from the Scene</h2>
 
-</div>
-<p>The purpose of the embedding is to capture and represent the variations in appearance and lighting conditions across different images of the same scene.
-These variations can include changes in illumination, color tone, and other environmental factors that differ from image to image.</p>
-<h3>Dientangling Transients and Statics Using FilterNet</h3>
-<img src="assets/main.png" alt="Semantic-aware Occlusion Filtering Neural Radiance Fields in the Wild — Dientangling Transients and Statics Using FilterNet" class="project-framed-image project-media" loading="lazy" decoding="async">
+<p>Latent NeRF gives each photograph an appearance embedding to account for changes in lighting. NeRF-W also models transient objects, but it has little evidence to learn from when photographs barely overlap.</p>
 
-<p>To achieve consistent scene decomposition, we use an additional MLP module, dubbed FilterNet.
-FilterNet receives feature maps $f_i(\mathbf{p})$ extracted from the input image by a pretrained <strong>DINO</strong> image encoder $E_\phi$.
-These features help FilterNet predict transient objects from images.</p>
-<p>Using Filternet, we model transient phenomena by learning image-dependent 2D maps: transient RGBA and uncertainty maps.
-The final predicted pixel color $\hat{C}_i(\mathbf{r})$ is obtained by blending the static color $C_i(\mathbf{r})$ and transient color:</p>
+<p>SF-NeRF draws on the image features of a pretrained <strong>DINO</strong> encoder. A small network called FilterNet uses these features to estimate the color, opacity and uncertainty of transient objects at each pixel. That leaves the radiance field to model the landmark itself.</p>
 
-<div class="math-container">
-<p>$$ \hat{C}_i(\mathbf{r}) = \alpha_i^{(\tau)}(\mathbf{p}_r) C_i^{(\tau)}(\mathbf{p}_r) + \left(1 - \alpha_i^{(\tau)}(\mathbf{p}_r)\right) C_i(\mathbf{r})
-$$</p>
+<img class="project-media" src="assets/main.png" loading="lazy" width="1656" height="654" alt="FilterNet predicts image-specific occlusions and blends them with the static scene rendered by a NeRF" decoding="async">
 
-</div>
-<p>where $ \alpha_i^{(\tau)}(\mathbf{p}_r)$ is the transient opacity, $C_i^{(\tau)}(\mathbf{p}_r)$ is the transient color, and $\mathbf{p}_r$ is the pixel corresponding to ray $\mathbf{r} $.</p>
-<p>For each ray $\mathbf{r}$ in image $\mathcal{I}_i$, we train FilterNet to disentangle transient components from the scene in an unsupervised manner with loss $\mathcal{L}^{(i)}_\text{t}$:</p>
-
-<div class="math-container">
-<p>$$
-\mathcal{L}^{(i)}_\text{t}(\mathbf{r}) = \frac{\big\lVert \hat{\mathbf{C}}_i(\mathbf{r})- \bar{\mathbf{C}}_i(\mathbf{r})\big\rVert^2_2}{2\beta_i(\mathbf{r})^2} + \frac{\log\beta_i(\mathbf{r})^2}{2} + \lambda_\alpha \alpha^{(\tau)}_i\hspace{-0.05cm}(\mathbf{r}),
-$$</p>
-
-</div>
-<p>where $\bar{\mathbf{C}}$ is the ground-truth color.</p>
-<p>The first and second terms can be viewed as the negative log likelihood of $\bar{\mathbf{C}}_i(\mathbf{r})$
-which is assumed to follow an isotropic normal distribution with mean $\hat{\mathbf{C}}_i(\mathbf{r})$
-and variance $\beta_i(\mathbf{r})^2$.
-The third term discourages \jaewon{FilterNet} from describing static phenomena.</p>
-<h4>Remark. Comparison to Latent NeRF and NeRF-W</h4>
-<ul>
-<li><p><strong>Latent NeRF</strong>
- primarily uses appearance embeddings to model varying lighting and view-dependent effects. However, it does not specifically address the challenge of transient occlusions or moving objects, making it less effective in dynamic real-world scenes.</p>
-</li>
-<li><p><strong>NeRF-W</strong>
- improves on Latent NeRF by introducing a transient head to handle scene variations. However, it requires a significant amount of training data to separate transient and static components effectively, limiting its applicability in few-shot scenarios.</p>
-</li>
-</ul>
-<p><strong>SF-NeRF</strong> overcomes these limitations by integrating semantic guidance through FilterNet, which enables an effective decomposition of static and transient components even with minimal training images. The reparameterization and smoothness techniques further enhance its ability to produce clear and accurate scene reconstructions without the artifacts that commonly affect Latent NeRF and NeRF-W in challenging conditions.</p>
-<h2 id="experiments">Experiments</h2>
-<hr>
-<p>The overall quantitative results and qualitative results demonstrate that the SF-NeRF mostly outperforms the baselines in the few-shot setting in the wild images.</p>
-<p>SF-NeRF significantly outperforms NeRF-W and Latent NeRF in novel view synthesis tasks, particularly in few-shot settings. Evaluations on the Phototourism dataset—featuring diverse and unconstrained photographs—demonstrate SF-NeRF's superior ability to handle transient occluders and achieve high-quality scene reconstructions with just 30 images per landmark.</p>
-
-<div class="project-centered-media">
-<img src="assets/qual.png" alt="Semantic-aware Occlusion Filtering Neural Radiance Fields in the Wild — Experiments" class="project-framed-image project-media" loading="lazy" decoding="async">
-
-</div>
-<div class="project-centered-media">
-<img src="assets/qual2.png" alt="Semantic-aware Occlusion Filtering Neural Radiance Fields in the Wild — Experiments, figure 2" class="project-framed-image project-media" loading="lazy" decoding="async">
-
-</div></article>
+<details class="case-derivation">
+  <summary>Blending the static and transient predictions</summary>
+  <p>For a ray $\mathbf r$, volume rendering integrates the color of the static scene. The appearance embedding $\mathbf l_i$ accounts for illumination in photograph $i$.</p>
+  $$
+  \begin{aligned}
+  \mathbf{c}_{i,k} &amp;= \mathrm{MLP}_{\theta_2}(\gamma_{\mathbf{d}}(\mathbf{d}),\mathbf{z}_k,\mathbf l_i),\\
+  C_i(\mathbf r) &amp;= \sum_{k=1}^K T(t_k)\,\alpha(t_k)\,\mathbf{c}_{i,k}.
+  \end{aligned}
+  $$
+  <p>At the corresponding pixel, FilterNet predicts transient color $C_i^{(\tau)}$ and opacity $\alpha_i^{(\tau)}$. The observed color combines the two layers.</p>
+  $$
+  \hat C_i = \alpha_i^{(\tau)} C_i^{(\tau)} + (1-\alpha_i^{(\tau)}) C_i.
+  $$
+  <p>The loss uses the predicted uncertainty $\beta_i$ to weight the color residual against the observed pixel $\bar C_i$.</p>
+  $$
+  \mathcal L_t^{(i)} = \frac{\lVert \hat C_i-\bar C_i \rVert_2^2}{2\beta_i^2}
+  +\tfrac12\log\beta_i^2 +\lambda_\alpha\alpha_i^{(\tau)}.
+  $$
+  <p>Penalizing transient opacity discourages FilterNet from assigning permanent structures to the transient layer.</p>
+</details>
+</article>
             </div>
         </div>
         <div class="case-ending"></div>
     </div></main>
     <footer class="case-footer"><div class="case-shell"><p>© Hwan Heo. All Rights Reserved.</p><a href="/#portfolio">Back to Projects ↑</a></div></footer>
-    <script src="/js/project-detail.js?v=833b2df39a"></script>
+    <script src="/js/project-detail.js?v=afff0cfe4b"></script>
 </body></html>

@@ -1,36 +1,36 @@
 <!DOCTYPE html>
 <html lang="en"><head>
     <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>2D GS Viewer</title><meta name="description" content="Case study of an open-source 2D Gaussian Splatting workspace for training, diagnostics, editing, transforms, camera paths, and mesh export."><meta name="keywords" content="2D Gaussian Splatting, Viewer, Visualization, Editing, Rendering, Viser, Portfolio">
+    <title>2D GS Viewer</title><meta name="description" content="2D GS Viewer is an open-source Viser application for inspecting 2D Gaussian Splatting during training, editing scenes and exporting meshes."><meta name="keywords" content="2D Gaussian Splatting, Viewer, Visualization, Editing, Rendering, Viser, Portfolio">
     <link rel="canonical" href="https://hwan-h-heo.github.io/projects/2dgs_viewer/" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="2D GS Viewer" />
-    <meta property="og:description" content="Case study of an open-source 2D Gaussian Splatting workspace for training, diagnostics, editing, transforms, camera paths, and mesh export." />
+    <meta property="og:description" content="2D GS Viewer is an open-source Viser application for inspecting 2D Gaussian Splatting during training, editing scenes and exporting meshes." />
     <meta property="og:url" content="https://hwan-h-heo.github.io/projects/2dgs_viewer/" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="2D GS Viewer" />
-    <meta name="twitter:description" content="Case study of an open-source 2D Gaussian Splatting workspace for training, diagnostics, editing, transforms, camera paths, and mesh export." />
-    <meta property="og:image" content="https://hwan-h-heo.github.io/assets/generated/social/295196e016f24d78.jpg" />
-    <meta property="og:image:secure_url" content="https://hwan-h-heo.github.io/assets/generated/social/295196e016f24d78.jpg" />
+    <meta name="twitter:description" content="2D GS Viewer is an open-source Viser application for inspecting 2D Gaussian Splatting during training, editing scenes and exporting meshes." />
+    <meta property="og:image" content="https://hwan-h-heo.github.io/assets/generated/social/0368a15dfc67c812.jpg" />
+    <meta property="og:image:secure_url" content="https://hwan-h-heo.github.io/assets/generated/social/0368a15dfc67c812.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="2D Gaussian Splatting Viewer project preview" />
-    <meta name="twitter:image" content="https://hwan-h-heo.github.io/assets/generated/social/295196e016f24d78.jpg" />
-    <meta name="twitter:image:alt" content="2D Gaussian Splatting Viewer project preview" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"2D GS Viewer","description":"Case study of an open-source 2D Gaussian Splatting workspace for training, diagnostics, editing, transforms, camera paths, and mesh export.","url":"https://hwan-h-heo.github.io/projects/2dgs_viewer/","image":"https://hwan-h-heo.github.io/assets/generated/social/295196e016f24d78.jpg","author":{"@type":"Person","@id":"https://hwan-h-heo.github.io/#person","name":"Hwan Heo","url":"https://hwan-h-heo.github.io/"}}</script>
+    <meta property="og:image:alt" content="2D GS Viewer project preview" />
+    <meta name="twitter:image" content="https://hwan-h-heo.github.io/assets/generated/social/0368a15dfc67c812.jpg" />
+    <meta name="twitter:image:alt" content="2D GS Viewer project preview" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"2D GS Viewer","description":"2D GS Viewer is an open-source Viser application for inspecting 2D Gaussian Splatting during training, editing scenes and exporting meshes.","url":"https://hwan-h-heo.github.io/projects/2dgs_viewer/","image":"https://hwan-h-heo.github.io/assets/generated/social/0368a15dfc67c812.jpg","author":{"@type":"Person","@id":"https://hwan-h-heo.github.io/#person","name":"Hwan Heo","url":"https://hwan-h-heo.github.io/"}}</script>
     <link href="/assets/favicon.ico" rel="icon">
     <script src="/js/site-theme.js?v=0d82cf4a85"></script>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="/assets/css/site-theme.css?v=447d8e8b5f" rel="stylesheet">
     <link href="/assets/css/portfolio-chapters.css?v=80947c7cd4" rel="stylesheet">
-    <link href="/assets/css/project-detail.css?v=39f253459b" rel="stylesheet">
+    <link href="/assets/css/project-detail.css?v=281488ae60" rel="stylesheet">
     <link href="/assets/css/site-icons.css?v=32957b8b04" rel="stylesheet">
     <script src="/assets/js/site-icons.js?v=76c23064c5"></script>
 
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-RF7ETSKPK9"></script>
     <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-RF7ETSKPK9');</script>
-    <meta name="site-deploy-version" content="db25ed2db2870254">
+    <meta name="site-deploy-version" content="485cd1f0c0ebc636">
     <script defer src="/assets/js/deploy-refresh.js?v=ee9c6c8f26"></script>
 </head><body class="edition-site case-study portfolio-details-page" data-surface="reading" data-chapter="detail">
     <a class="case-skip" href="#overview">Skip to project</a>
@@ -46,54 +46,63 @@
                 <a class="case-breadcrumb" href="/#portfolio"><span aria-hidden="true">←</span> Projects</a>
                 <p class="case-kicker">PROJECT CASE STUDY</p>
             </div>
-            <h1>2D Gaussian Splatting Viewer</h1>
+            <h1>2D GS Viewer</h1>
             <p class="case-byline"><span>Open-source 3D Tooling</span><span>Released 2024</span></p>
         </header>
         <div class="case-layout">
-            <section class="case-overview project-overview" aria-labelledby="overview"><h2 id="overview">Project Overview</h2>
-                <p>I built the 2D Gaussian Splatting Viewer to turn a research release into a workflow people could inspect, edit, and extend. The original implementation produced a new surface-oriented representation, but diagnosing a reconstruction still required separate scripts and one-off visualizations.</p><p>The Viser application brought training, renderer diagnostics, scene editing, transforms, camera paths, and mesh export into one interface. It grew from a personal debugging tool into a public utility for the 2DGS community.</p>
+            <section class="case-overview project-overview" aria-labelledby="overview"><h2 id="overview">Inspecting a Reconstruction During Training</h2>
+                <p>A patch of grass can look convincing in a color render even when the geometry underneath is uneven. During 2D Gaussian Splatting training, checking the depth and surface normals used to mean running separate scripts.</p><figure data-overview="" class="case-result">
+  <video controls="" muted="" loop="" playsinline="" preload="none" width="1120" height="630" poster="assets/rendering-suite.webp" aria-label="Switching between color, depth and surface diagnostics in a garden reconstruction">
+    <source src="assets/diagnostics.mp4" type="video/mp4">
+  </video>
+  <figcaption>Six render modes at a fixed viewpoint in the garden. <a href="assets/rendering-suite.mp4">Full-resolution recording</a></figcaption>
+</figure><p>I built 2D GS Viewer to switch among six render modes without moving the camera or interrupting training. The open-source Viser app now supports scene editing, camera paths and mesh export.</p>
             </section>
             <aside class="case-meta" aria-label="Project details">
                 <div class="portfolio-info"><h2>Project Details</h2><ul>              <li><strong>Role</strong>Creator and Maintainer</li>              <li><strong>Community</strong>160+ GitHub stars</li>              <li><strong>Technology</strong>Python, Viser, CUDA rasterization, 2DGS</li>              <li><strong>Project</strong><a href="https://github.com/hwanhuh/2D-GS-Viser-Viewer" target="_blank" rel="noopener noreferrer">GitHub Repository</a></li></ul></div>
-                <nav class="case-contents" aria-label="On this page"><h2>In this case study</h2><ol><li><a href="#overview"><span aria-hidden="true">01</span>Overview</a></li><li><a href="#contributions"><span aria-hidden="true">02</span>Core contributions</a></li><li><a href="#key-features"><span aria-hidden="true">03</span>Key Features</a></li><li><a href="#open-source"><span aria-hidden="true">04</span>Open Source</a></li></ol></nav>
+                <nav class="case-contents" aria-label="On this page"><h2>In this case study</h2><ol><li><a href="#overview"><span aria-hidden="true">01</span>Inspecting a Reconstruction During Training</a></li><li><a href="#key-features"><span aria-hidden="true">02</span>Live Diagnostics</a></li><li><a href="#editing"><span aria-hidden="true">03</span>Editing and Mesh Export</a></li><li><a href="#open-source"><span aria-hidden="true">04</span>Open Source</a></li></ol></nav>
                 <details class="case-project-switch"><summary>Other projects</summary><a href="../varco3d/">VARCO 3D</a><a href="../capa/">CaPa</a><a href="../instant_pose/">Instant Pose for Hash-Grid NeRFs</a><a href="../deepsfm/">Deep SfM for Radiance Fields</a><a href="../nerf_in_game/">Neural Rendering in Game Engine</a></details>
             </aside>
             
             <div class="case-body">
-                <section class="case-contributions project-contributions" aria-labelledby="contributions"><h2 id="contributions">Core contributions</h2><ul><li>Built and maintained a broadly adopted public Viser workflow for 2DGS.</li><li>Connected live training with RGB, normal, depth, distortion, edge, and curvature diagnostics.</li><li>Implemented crop, edit/save, rigid transforms, camera-path preview, and mesh export.</li></ul></section>
-                <article class="case-article project-case-study-article"><h2 id="key-features">Key Features</h2>
-<h3>Rendering diagnostics</h3>
-<video autoplay="" muted="" loop="" playsinline="" preload="metadata" aria-label="Rendering diagnostics in the 2D Gaussian Splatting viewer" class="project-media project-video">
-  <source src="assets/rendering-suite.mp4" type="video/mp4">
-</video>
+                
+                <article class="case-article project-case-study-article">
 
-<p>RGB, edge, normal, depth, distortion, and curvature outputs share one rendering suite.</p>
-<h3>Training inside the viewer</h3>
-<video autoplay="" muted="" loop="" playsinline="" preload="metadata" aria-label="Interactive 2D Gaussian Splatting training workflow" class="project-media project-video">
+<h2 id="key-features">Live Diagnostics</h2>
+
+<p>The viewer connects directly to the training loop. While the optimizer updates the splats, you can move around the scene or preview a camera path.</p>
+
+<video class="project-media" controls="" muted="" loop="" playsinline="" preload="none" width="1920" height="1080" poster="assets/training-workflow.webp" aria-label="Training the garden scene in Viser">
   <source src="assets/training-workflow.mp4" type="video/mp4">
 </video>
 
-<p>Training, camera navigation, and intermediate render modes share one application.</p>
-<h3>Crop and general controls</h3>
-<video autoplay="" muted="" loop="" playsinline="" preload="metadata" aria-label="Crop and general scene controls" class="project-media project-video">
-  <source src="assets/general-controls.mp4" type="video/mp4">
-</video>
+<p>Depth shows where the surface sits. Normals and curvature reveal how it bends. Edge and distortion views help isolate areas that warrant a closer look at individual splats.</p>
 
-<p>Crop regions, point-cloud display, disk visualization, and render-path preview remain synchronized.</p>
-<h3>Editing and mesh export</h3>
-<video autoplay="" muted="" loop="" playsinline="" preload="metadata" aria-label="Splat editing and mesh export" class="project-media project-video">
-  <source src="assets/editing-and-export.mp4" type="video/mp4">
-</video>
+<h2 id="editing">Editing and Mesh Export</h2>
 
-<p>Users can edit and save splats, then export the surface as a mesh.</p>
-<h3>Rigid scene transforms</h3>
-<video autoplay="" muted="" loop="" playsinline="" preload="metadata" aria-label="Rigid transforms for a Gaussian Splatting scene" class="project-media project-video">
-  <source src="assets/rigid-transform.mp4" type="video/mp4">
-</video>
+<p>For an object like this excavator, the first step is to crop away the surrounding scene. The disk view makes it easier to inspect individual splats along the bucket. Position, rotation and scale controls let you align the object before saving the edited splats or exporting a mesh.</p>
 
-<p>Position, rotation, and scale can be adjusted in place.</p>
+<figure class="case-result case-switch" aria-label="Excavator editing tools">
+  <div data-view="Crop">
+    <video controls="" muted="" loop="" playsinline="" preload="none" width="1920" height="1080" poster="assets/general-controls.webp" aria-label="Crop region, disk visualization and camera path preview">
+      <source src="assets/general-controls.mp4" type="video/mp4">
+    </video>
+  </div>
+  <div data-view="Transform">
+    <video controls="" muted="" loop="" playsinline="" preload="none" width="1920" height="1080" poster="assets/rigid-transform.webp" aria-label="Changing the scene position, rotation and scale">
+      <source src="assets/rigid-transform.mp4" type="video/mp4">
+    </video>
+  </div>
+  <div data-view="Edit and export">
+    <video controls="" muted="" loop="" playsinline="" preload="none" width="1920" height="1080" poster="assets/editing-and-export.webp" aria-label="Editing the splats and exporting a mesh">
+      <source src="assets/editing-and-export.mp4" type="video/mp4">
+    </video>
+  </div>
+</figure>
+
 <h2 id="open-source">Open Source</h2>
-<p>The repository has evolved through more than one hundred commits and attracted over 160 GitHub stars.</p>
+
+<p>The <a href="https://github.com/hwanhuh/2D-GS-Viser-Viewer">2D GS Viewer repository</a> includes the Viser interface and rendering code, with more than a hundred commits covering training, diagnostics and editing.</p>
 </article>
             </div>
         </div>
@@ -103,5 +112,5 @@
     </nav></div>
     </div></main>
     <footer class="case-footer"><div class="case-shell"><p>© Hwan Heo. All Rights Reserved.</p><a href="/#portfolio">Back to Projects ↑</a></div></footer>
-    <script src="/js/project-detail.js?v=833b2df39a"></script>
+    <script src="/js/project-detail.js?v=afff0cfe4b"></script>
 </body></html>

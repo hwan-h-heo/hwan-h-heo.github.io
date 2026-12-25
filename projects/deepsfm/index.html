@@ -1,36 +1,36 @@
 <!DOCTYPE html>
 <html lang="en"><head>
     <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Deep SfM for Radiance Fields</title><meta name="description" content="Case study comparing VGGSfM and MASt3R camera reconstruction as front ends for 2D Gaussian Splatting."><meta name="keywords" content="Radiance Fields, Gaussian Splatting, VGGSfM, Mast3r, Structure from Motion, SfM, Comparison, Portfolio">
+    <title>Deep SfM for Radiance Fields</title><meta name="description" content="A comparison of MASt3R and VGGSfM on sparse image sets explores how camera alignment and point cloud density affect 2D Gaussian Splatting."><meta name="keywords" content="Radiance Fields, Gaussian Splatting, VGGSfM, Mast3r, Structure from Motion, SfM, Comparison, Portfolio">
     <link rel="canonical" href="https://hwan-h-heo.github.io/projects/deepsfm/" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Deep SfM for Radiance Fields" />
-    <meta property="og:description" content="Case study comparing VGGSfM and MASt3R camera reconstruction as front ends for 2D Gaussian Splatting." />
+    <meta property="og:description" content="A comparison of MASt3R and VGGSfM on sparse image sets explores how camera alignment and point cloud density affect 2D Gaussian Splatting." />
     <meta property="og:url" content="https://hwan-h-heo.github.io/projects/deepsfm/" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Deep SfM for Radiance Fields" />
-    <meta name="twitter:description" content="Case study comparing VGGSfM and MASt3R camera reconstruction as front ends for 2D Gaussian Splatting." />
-    <meta property="og:image" content="https://hwan-h-heo.github.io/assets/generated/social/b4b8b289286fc1ea.jpg" />
-    <meta property="og:image:secure_url" content="https://hwan-h-heo.github.io/assets/generated/social/b4b8b289286fc1ea.jpg" />
+    <meta name="twitter:description" content="A comparison of MASt3R and VGGSfM on sparse image sets explores how camera alignment and point cloud density affect 2D Gaussian Splatting." />
+    <meta property="og:image" content="https://hwan-h-heo.github.io/assets/generated/social/98abe05b45146769.jpg" />
+    <meta property="og:image:secure_url" content="https://hwan-h-heo.github.io/assets/generated/social/98abe05b45146769.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Deep SfM for Radiance Fields project preview" />
-    <meta name="twitter:image" content="https://hwan-h-heo.github.io/assets/generated/social/b4b8b289286fc1ea.jpg" />
+    <meta name="twitter:image" content="https://hwan-h-heo.github.io/assets/generated/social/98abe05b45146769.jpg" />
     <meta name="twitter:image:alt" content="Deep SfM for Radiance Fields project preview" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"Deep SfM for Radiance Fields","description":"Case study comparing VGGSfM and MASt3R camera reconstruction as front ends for 2D Gaussian Splatting.","url":"https://hwan-h-heo.github.io/projects/deepsfm/","image":"https://hwan-h-heo.github.io/assets/generated/social/b4b8b289286fc1ea.jpg","author":{"@type":"Person","@id":"https://hwan-h-heo.github.io/#person","name":"Hwan Heo","url":"https://hwan-h-heo.github.io/"}}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"Deep SfM for Radiance Fields","description":"A comparison of MASt3R and VGGSfM on sparse image sets explores how camera alignment and point cloud density affect 2D Gaussian Splatting.","url":"https://hwan-h-heo.github.io/projects/deepsfm/","image":"https://hwan-h-heo.github.io/assets/generated/social/98abe05b45146769.jpg","author":{"@type":"Person","@id":"https://hwan-h-heo.github.io/#person","name":"Hwan Heo","url":"https://hwan-h-heo.github.io/"}}</script>
     <link href="/assets/favicon.ico" rel="icon">
     <script src="/js/site-theme.js?v=0d82cf4a85"></script>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="/assets/css/site-theme.css?v=447d8e8b5f" rel="stylesheet">
     <link href="/assets/css/portfolio-chapters.css?v=80947c7cd4" rel="stylesheet">
-    <link href="/assets/css/project-detail.css?v=39f253459b" rel="stylesheet">
+    <link href="/assets/css/project-detail.css?v=281488ae60" rel="stylesheet">
     <link href="/assets/css/site-icons.css?v=32957b8b04" rel="stylesheet">
     <script src="/assets/js/site-icons.js?v=76c23064c5"></script>
 
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-RF7ETSKPK9"></script>
     <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-RF7ETSKPK9');</script>
-    <meta name="site-deploy-version" content="db25ed2db2870254">
+    <meta name="site-deploy-version" content="485cd1f0c0ebc636">
     <script defer src="/assets/js/deploy-refresh.js?v=ee9c6c8f26"></script>
 </head><body class="edition-site case-study portfolio-details-page" data-surface="reading" data-chapter="detail">
     <a class="case-skip" href="#overview">Skip to project</a>
@@ -47,64 +47,65 @@
                 <p class="case-kicker">PROJECT CASE STUDY</p>
             </div>
             <h1>Deep SfM for Radiance Fields</h1>
-            <p class="case-byline"><span>Independent Research</span><span>Released 2024</span></p>
+            <p class="case-byline"><span>Independent Research</span><span>2024</span></p>
         </header>
         <div class="case-layout">
-            <section class="case-overview project-overview" aria-labelledby="overview"><h2 id="overview">Project Overview</h2>
-                <p>I compared VGGSfM and MASt3R as front ends for 2D Gaussian Splatting to test whether visually dense reconstruction also provides camera poses accurate enough for Radiance Fields.</p><p>Both outputs were converted into one COLMAP-compatible pipeline and evaluated with the same renderer. The key result was that reconstruction completeness and inverse-rendering accuracy are not the same.</p>
+            <section class="case-overview project-overview" aria-labelledby="overview"><h2 id="overview">Does a Denser Point Cloud Render Better?</h2>
+                <p><strong>MASt3R</strong> recovered more of the book and the wall behind the snowman. Yet when I trained a 2D Gaussian Splatting model on each reconstruction, the lettering on the book came out sharper with <strong>VGGSfM</strong>’s much sparser point cloud.</p><figure data-overview="" class="case-result case-switch" aria-label="Compare 2D Gaussian Splatting reconstructions">
+  <div data-view="VGGSfM">
+    <video controls="" muted="" loop="" playsinline="" preload="none" width="800" height="450" poster="/blogs/posts/240721_sfm/assets/pen_sparse_vggsfm_2dgs-poster.jpg" aria-label="2DGS with VGGSfM camera poses">
+      <source src="/blogs/posts/240721_sfm/assets/pen_sparse_vggsfm_2dgs.mp4" type="video/mp4">
+    </video>
+  </div>
+  <div data-view="MASt3R">
+    <video controls="" muted="" loop="" playsinline="" preload="none" width="800" height="450" poster="/blogs/posts/240721_sfm/assets/pen_sparse_mast3r_2dgs-poster.jpg" aria-label="2DGS with MASt3R camera poses">
+      <source src="/blogs/posts/240721_sfm/assets/pen_sparse_mast3r_2dgs.mp4" type="video/mp4">
+    </video>
+  </div>
+  <figcaption>The clips show the same scene along different camera paths.</figcaption>
+</figure><p>Both runs used the same renderer. To understand why the sparser reconstruction worked better, I compared the camera poses the two methods recovered.</p>
             </section>
             <aside class="case-meta" aria-label="Project details">
                 <div class="portfolio-info"><h2>Project Details</h2><ul>              <li><strong>Role</strong>Independent Research and Engineering</li>              <li><strong>Community</strong>230+ GitHub stars</li>              <li><strong>Technology</strong>VGGSfM, MASt3R, COLMAP, 2DGS</li>              <li><strong>Project</strong><a href="https://github.com/hwanhuh/Radiance-Fields-from-VGGSfM-Mast3r" target="_blank" rel="noopener noreferrer">GitHub Repository</a></li></ul></div>
-                <nav class="case-contents" aria-label="On this page"><h2>In this case study</h2><ol><li><a href="#overview"><span aria-hidden="true">01</span>Overview</a></li><li><a href="#contributions"><span aria-hidden="true">02</span>Core contributions</a></li><li><a href="#vggsfm-vs-mast3r"><span aria-hidden="true">03</span>VGGSfM vs. MASt3R</a></li><li><a href="#results"><span aria-hidden="true">04</span>Results</a></li></ol></nav>
+                <nav class="case-contents" aria-label="On this page"><h2>In this case study</h2><ol><li><a href="#overview"><span aria-hidden="true">01</span>Does a Denser Point Cloud Render Better?</a></li><li><a href="#vggsfm-vs-mast3r"><span aria-hidden="true">02</span>Comparing the Initial Reconstructions</a></li><li><a href="#results"><span aria-hidden="true">03</span>How Camera Alignment Affects Rendering</a></li><li><a href="#pose-refinement"><span aria-hidden="true">04</span>Keeping the Points and Refining the Poses</a></li></ol></nav>
                 <details class="case-project-switch"><summary>Other projects</summary><a href="../varco3d/">VARCO 3D</a><a href="../capa/">CaPa</a><a href="../instant_pose/">Instant Pose for Hash-Grid NeRFs</a><a href="../2dgs_viewer/">2D GS Viewer</a><a href="../nerf_in_game/">Neural Rendering in Game Engine</a></details>
             </aside>
             
             <div class="case-body">
-                <section class="case-contributions project-contributions" aria-labelledby="contributions"><h2 id="contributions">Core contributions</h2><ul><li>Built reproducible VGGSfM-to-2DGS and MASt3R-to-2DGS evaluation paths.</li><li>Implemented MASt3R-to-COLMAP conversion and a Viser reconstruction viewer.</li><li>Separated pose quality, point density, sparse-view robustness, and memory behavior.</li></ul></section>
-                <article class="case-article project-case-study-article"><h2 id="vggsfm-vs-mast3r">VGGSfM vs. MASt3R</h2>
-<p>I evaluated <a href="https://vggsfm.github.io/">VGGSfM</a> and <a href="https://arxiv.org/abs/2406.09756">MASt3R</a> on 5-, 10-, and 27-view image sets.
-Both outputs were converted to COLMAP format, inspected in one Viser tool, and used to initialize the same 2DGS path.</p>
-<h3>VGGSfM: pose-first</h3>
-<p>Joint recovery and differentiable bundle adjustment produced sparser points but more consistent poses.</p>
-<h3>MASt3R: density-first</h3>
-<p>Dense matching recovered more structure, but the camera estimates required further refinement.</p>
-<h3>Sparse-view reconstruction</h3>
-<p>Both learned pipelines reconstructed sparse scenes where the tested COLMAP configuration failed to initialize.</p>
-<h3>Pose refinement</h3>
-<p>A follow-up experiment refined MASt3R cameras during Radiance Field training and recovered a cleaner result.</p>
-<h2 id="results">Results</h2>
-<p>VGGSfM stayed within 0.01 angular distance of the COLMAP reference, while MASt3R exceeded 0.1, explaining why the denser point cloud did not always render better.</p>
-<h3>Reconstructed point clouds</h3>
-<table>
-  <tbody><tr>
-    <th>MASt3R</th>
-    <th>VGGSfM</th>
-  </tr>
-  <tr>
-    <td><img src="assets/remote-1d89c78ffe52.png" alt="Sparse-view MASt3R point cloud reconstruction" class="project-media" loading="lazy" decoding="async"></td>
-    <td><img src="/blogs/posts/240721_sfm/assets/pen_sparse_vggsfm.PNG" alt="Sparse-view VGGSfM point cloud reconstruction" class="project-media" loading="lazy" decoding="async"></td>
-  </tr>
-</tbody></table>
+                
+                <article class="case-article project-case-study-article">
 
-<h3>Downstream 2DGS reconstruction</h3>
-<table>
-  <tbody><tr>
-    <th>MASt3R</th>
-    <th>VGGSfM</th>
-  </tr>
-  <tr>
-    <td><video autoplay="" loop="" muted="" playsinline="" preload="metadata" poster="/blogs/posts/240721_sfm/assets/pen_sparse_mast3r_2dgs-poster.jpg" aria-label="2DGS initialized from MASt3R" class="project-media project-video"><source src="/blogs/posts/240721_sfm/assets/pen_sparse_mast3r_2dgs.mp4" type="video/mp4"></video></td>
-    <td><video autoplay="" loop="" muted="" playsinline="" preload="metadata" poster="/blogs/posts/240721_sfm/assets/pen_sparse_vggsfm_2dgs-poster.jpg" aria-label="2DGS initialized from VGGSfM" class="project-media project-video"><source src="/blogs/posts/240721_sfm/assets/pen_sparse_vggsfm_2dgs.mp4" type="video/mp4"></video></td>
-  </tr>
-</tbody></table>
+<h2 id="vggsfm-vs-mast3r">Comparing the Initial Reconstructions</h2>
 
-<h3>MASt3R with camera-pose refinement</h3>
-<video controls="" muted="" loop="" preload="metadata" aria-label="MASt3R reconstruction after camera-pose refinement" class="project-media project-video" playsinline="">
+<p>The difference in density is easy to see around the edges of the book. MASt3R fills in much of its cover and the surface underneath the snowman. VGGSfM leaves just a scattering of points in those areas.</p>
+
+<figure class="case-result case-switch cloud-comparison" aria-label="Compare the initial point clouds">
+  <div data-view="MASt3R">
+    <img src="assets/remote-1d89c78ffe52.png" width="3360" height="2028" alt="MASt3R reconstructs the snowman and much of the surrounding room" loading="lazy" decoding="async">
+  </div>
+  <div data-view="VGGSfM">
+    <img src="/blogs/posts/240721_sfm/assets/pen_sparse_vggsfm.PNG" width="3360" height="2028" alt="VGGSfM recovers sparse points around the snowman and book" loading="lazy" decoding="async">
+  </div>
+  <figcaption>Point clouds from the same sparse set of input images.</figcaption>
+</figure>
+
+<p>For these experiments, I wrote a converter that exports <a href="https://arxiv.org/abs/2406.09756">MASt3R</a> results in COLMAP format and a Viser viewer to inspect them alongside <a href="https://vggsfm.github.io/">VGGSfM</a> results. Both methods could then use the same training code. The tests covered sets of <strong>5, 10 and 27 views</strong>, including sparse captures where my COLMAP setup failed to initialize.</p>
+
+<h2 id="results">How Camera Alignment Affects Rendering</h2>
+
+<p>A small error in camera orientation can shift a letter on the book cover by several pixels. When the renderer tries to match that letter across views, the edges blur.</p>
+
+<p>On captures with a COLMAP reference, the angular distance between the estimated and reference camera rotations was <strong>below 0.01</strong> for VGGSfM and <strong>above 0.1</strong> for MASt3R. VGGSfM uses bundle adjustment to refine camera poses and scene points together.</p>
+
+<h2 id="pose-refinement">Keeping the Points and Refining the Poses</h2>
+
+<p>In a follow-up experiment, I kept MASt3R’s dense initialization and let Splatfacto refine the cameras as it trained. The reconstruction sharpened as the camera estimates improved. For these scenes, testing a few novel views proved more informative than judging the point cloud alone.</p>
+
+<video class="project-media" controls="" muted="" loop="" playsinline="" preload="none" width="1920" height="1080" poster="assets/refinement.webp" aria-label="Splatfacto reconstruction with further MASt3R camera-pose optimization">
   <source src="/blogs/posts/240721_sfm/assets/further_pose_opt.mp4" type="video/mp4">
 </video>
 
-<p>The result confirmed that learned reconstruction and differentiable pose refinement can be complementary.
-The repository has since attracted more than 230 GitHub stars.</p>
+<p>The <a href="https://github.com/hwanhuh/Radiance-Fields-from-VGGSfM-Mast3r">GitHub repository</a> includes the converter and the Viser viewer.</p>
 </article>
             </div>
         </div>
@@ -114,5 +115,5 @@ The repository has since attracted more than 230 GitHub stars.</p>
     </nav></div>
     </div></main>
     <footer class="case-footer"><div class="case-shell"><p>© Hwan Heo. All Rights Reserved.</p><a href="/#portfolio">Back to Projects ↑</a></div></footer>
-    <script src="/js/project-detail.js?v=833b2df39a"></script>
+    <script src="/js/project-detail.js?v=afff0cfe4b"></script>
 </body></html>

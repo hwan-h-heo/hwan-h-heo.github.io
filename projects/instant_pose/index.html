@@ -1,37 +1,37 @@
 <!DOCTYPE html>
 <html lang="en"><head>
     <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Robust Camera Pose Refinement for Multi-Resolution Hash Encoding</title><meta name="description" content="ICML 2023 case study on stabilizing camera-pose gradients while retaining the rapid convergence of hash-grid Neural Radiance Fields."><meta name="keywords" content="">
+    <title>Robust Camera Pose Refinement for Multi-Resolution Hash Encoding</title><meta name="description" content="Instant Pose improves camera registration in hash-grid NeRFs by smoothing the gradient during backpropagation and keeping trilinear interpolation in the forward pass."><meta name="keywords" content="">
     <link rel="canonical" href="https://hwan-h-heo.github.io/projects/instant_pose/" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Robust Camera Pose Refinement for Multi-Resolution Hash Encoding" />
-    <meta property="og:description" content="ICML 2023 case study on stabilizing camera-pose gradients while retaining the rapid convergence of hash-grid Neural Radiance Fields." />
+    <meta property="og:description" content="Instant Pose improves camera registration in hash-grid NeRFs by smoothing the gradient during backpropagation and keeping trilinear interpolation in the forward pass." />
     <meta property="og:url" content="https://hwan-h-heo.github.io/projects/instant_pose/" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Robust Camera Pose Refinement for Multi-Resolution Hash Encoding" />
-    <meta name="twitter:description" content="ICML 2023 case study on stabilizing camera-pose gradients while retaining the rapid convergence of hash-grid Neural Radiance Fields." />
-    <meta property="og:image" content="https://hwan-h-heo.github.io/assets/generated/social/59f0e1e7a2db3921.jpg" />
-    <meta property="og:image:secure_url" content="https://hwan-h-heo.github.io/assets/generated/social/59f0e1e7a2db3921.jpg" />
+    <meta name="twitter:description" content="Instant Pose improves camera registration in hash-grid NeRFs by smoothing the gradient during backpropagation and keeping trilinear interpolation in the forward pass." />
+    <meta property="og:image" content="https://hwan-h-heo.github.io/assets/generated/social/53141760966a7bea.jpg" />
+    <meta property="og:image:secure_url" content="https://hwan-h-heo.github.io/assets/generated/social/53141760966a7bea.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Robust Camera Pose Refinement for Multi-Resolution Hash Encoding project preview" />
-    <meta name="twitter:image" content="https://hwan-h-heo.github.io/assets/generated/social/59f0e1e7a2db3921.jpg" />
-    <meta name="twitter:image:alt" content="Robust Camera Pose Refinement for Multi-Resolution Hash Encoding project preview" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"Robust Camera Pose Refinement for Multi-Resolution Hash Encoding","description":"ICML 2023 case study on stabilizing camera-pose gradients while retaining the rapid convergence of hash-grid Neural Radiance Fields.","url":"https://hwan-h-heo.github.io/projects/instant_pose/","image":"https://hwan-h-heo.github.io/assets/generated/social/59f0e1e7a2db3921.jpg","author":{"@type":"Person","@id":"https://hwan-h-heo.github.io/#person","name":"Hwan Heo","url":"https://hwan-h-heo.github.io/"}}</script>
+    <meta property="og:image:alt" content="Instant Pose project preview" />
+    <meta name="twitter:image" content="https://hwan-h-heo.github.io/assets/generated/social/53141760966a7bea.jpg" />
+    <meta name="twitter:image:alt" content="Instant Pose project preview" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"Robust Camera Pose Refinement for Multi-Resolution Hash Encoding","description":"Instant Pose improves camera registration in hash-grid NeRFs by smoothing the gradient during backpropagation and keeping trilinear interpolation in the forward pass.","url":"https://hwan-h-heo.github.io/projects/instant_pose/","image":"https://hwan-h-heo.github.io/assets/generated/social/53141760966a7bea.jpg","author":{"@type":"Person","@id":"https://hwan-h-heo.github.io/#person","name":"Hwan Heo","url":"https://hwan-h-heo.github.io/"}}</script>
     <link href="/assets/favicon.ico" rel="icon">
     <script src="/js/site-theme.js?v=0d82cf4a85"></script>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="/assets/css/site-theme.css?v=447d8e8b5f" rel="stylesheet">
     <link href="/assets/css/portfolio-chapters.css?v=80947c7cd4" rel="stylesheet">
-    <link href="/assets/css/project-detail.css?v=39f253459b" rel="stylesheet">
+    <link href="/assets/css/project-detail.css?v=281488ae60" rel="stylesheet">
     <link href="/assets/css/site-icons.css?v=32957b8b04" rel="stylesheet">
     <script src="/assets/js/site-icons.js?v=76c23064c5"></script>
   <script src="../../js/mathjax-config.js?v=10bb88679c"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-RF7ETSKPK9"></script>
     <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-RF7ETSKPK9');</script>
-    <meta name="site-deploy-version" content="db25ed2db2870254">
+    <meta name="site-deploy-version" content="485cd1f0c0ebc636">
     <script defer src="/assets/js/deploy-refresh.js?v=ee9c6c8f26"></script>
 </head><body class="edition-site case-study portfolio-details-page" data-surface="reading" data-chapter="detail">
     <a class="case-skip" href="#overview">Skip to project</a>
@@ -47,36 +47,52 @@
                 <a class="case-breadcrumb" href="/#portfolio"><span aria-hidden="true">←</span> Projects</a>
                 <p class="case-kicker">PROJECT CASE STUDY</p>
             </div>
-            <h1>Robust Camera Pose Refinement for Multi-Resolution Hash Encoding</h1>
-            <p class="case-byline"><span>ICML 2023</span><span>NAVER AI Lab · Korea University</span></p>
+            <h1>Instant Pose</h1>
+            <p class="case-byline"><span>First Author</span><span>ICML 2023</span><span>NAVER AI Lab</span></p>
         </header>
         <div class="case-layout">
-            <section class="case-overview project-overview" aria-labelledby="overview"><h2 id="overview">Project Overview</h2>
-                <p>We traced the failure of joint camera-pose refinement with multi-resolution hash encoding to oscillating coordinate gradients across hash-grid cells, then redesigned the backward interpolation path with smooth weights while retaining the original trilinear forward pass.</p><p>The resulting method stabilizes SE(3) pose refinement, achieves state-of-the-art registration accuracy, and preserves hash encoding&#39;s efficiency, with training iterations running roughly 20× faster than BARF and GARF.</p>
+            <section class="case-overview project-overview" aria-labelledby="overview"><h2 id="overview">Camera Pose Refinement in Hash-Grid NeRFs</h2>
+                <p>While training a NeRF to recover camera poses, we found that even a small change in pose could reverse the next update. We traced the instability to the way a hash grid interpolates features at cell boundaries.</p><figure data-overview="" class="case-result pose-progress">
+  <div class="pose-window">
+    <img src="assets/vis_pose.png" width="1607" height="481" fetchpriority="high" alt="At initialization the cameras are scattered around the reference positions. After 5,000 iterations they nearly align. At 100,000 iterations the red error vectors have almost disappeared." loading="lazy" decoding="async">
+  </div>
+  <div class="pose-steps" role="group" aria-label="Training iterations" hidden="">
+    <button type="button" aria-pressed="true" value="0">Initial</button>
+    <button type="button" aria-pressed="false" value="50">5k iterations</button>
+    <button type="button" aria-pressed="false" value="100">100k iterations</button>
+  </div>
+  <figcaption>Each red line connects an estimated camera position to its ground truth. Most of the error disappears within the first 5,000 iterations.</figcaption>
+</figure><p>Our solution keeps trilinear interpolation in the forward pass and smooths the gradient during backpropagation. On the Hotdog scene, each iteration took <strong>10.8 ms</strong>, roughly <strong>20× faster</strong> than BARF and GARF.</p>
             </section>
             <aside class="case-meta" aria-label="Project details">
-                <div class="portfolio-info"><h2>Project Details</h2><ul>              <li><strong>Role</strong>First Author, Research Lead</li>              <li><strong>Publication</strong>ICML 2023</li>              <li><strong>Organization</strong>NAVER AI Lab, Korea University</li>              <li><strong>Efficiency</strong>Training iterations roughly 20× faster than BARF and GARF</li>              <li><strong>Paper</strong><a href="https://proceedings.mlr.press/v202/heo23a.html" target="_blank" rel="noopener noreferrer">PMLR Proceedings</a></li></ul></div>
-                <nav class="case-contents" aria-label="On this page"><h2>In this case study</h2><ol><li><a href="#overview"><span aria-hidden="true">01</span>Overview</a></li><li><a href="#contributions"><span aria-hidden="true">02</span>Core contributions</a></li><li><a href="#method"><span aria-hidden="true">03</span>Method</a></li><li><a href="#experiments"><span aria-hidden="true">04</span>Experiments</a></li></ol></nav>
+                <div class="portfolio-info"><h2>Project Details</h2><ul>              <li><strong>Role</strong>First Author, Research Lead</li>              <li><strong>Publication</strong>ICML 2023</li>              <li><strong>Organization</strong>NAVER AI Lab, Korea University</li>              <li><strong>Paper</strong><a href="https://proceedings.mlr.press/v202/heo23a.html" target="_blank" rel="noopener noreferrer">Robust Camera Pose Refinement for Multi-Resolution Hash Encoding</a></li></ul></div>
+                <nav class="case-contents" aria-label="On this page"><h2>In this case study</h2><ol><li><a href="#overview"><span aria-hidden="true">01</span>Camera Pose Refinement in Hash-Grid NeRFs</a></li><li><a href="#method"><span aria-hidden="true">02</span>Why Camera Updates Oscillate</a></li><li><a href="#gradient-smoothing"><span aria-hidden="true">03</span>Smoothing the Backward Pass</a></li><li><a href="#experiments"><span aria-hidden="true">04</span>Speed and Registration Accuracy</a></li></ol></nav>
                 <details class="case-project-switch"><summary>Other projects</summary><a href="../varco3d/">VARCO 3D</a><a href="../capa/">CaPa</a><a href="../2dgs_viewer/">2D GS Viewer</a><a href="../deepsfm/">Deep SfM for Radiance Fields</a><a href="../nerf_in_game/">Neural Rendering in Game Engine</a></details>
             </aside>
             
             <div class="case-body">
-                <section class="case-contributions project-contributions" aria-labelledby="contributions"><h2 id="contributions">Core contributions</h2><ul><li>Identified oscillating coordinate gradients as the failure mode of hash-grid pose refinement.</li><li>Designed smooth backward interpolation with a straight-through trilinear forward path.</li><li>Added level-wise curriculum training for stable coarse-to-fine registration.</li><li>Achieved state-of-the-art camera registration with training iterations running roughly 20× faster than BARF and GARF.</li></ul></section>
-                <article class="case-article project-case-study-article"><h2 id="method">Method</h2>
-<h3>Multi-Resolution Hash Encoding</h3>
-<p><img src="assets/hash_grid.png" alt="Multi-resolution hash encoding" class="project-media" loading="lazy" decoding="async"></p>
-<ol>
-<li>Positional encoding uses hash tables to store multi-resolution features.</li>
-<li>Each feature is the trilinear interpolation of the eight corner entries in a grid cell, weighted by the sample position.</li>
-<li>Gradients cannot pass through the random hash indices themselves. They pass through the interpolation weights, whose coordinate derivatives are discontinuous across grid cells.</li>
-</ol>
-<p><strong>Advantage:</strong> fast convergence with strong reconstruction accuracy.</p>
-<p><strong>Problem:</strong> back-propagation through ray-sampled positions becomes unstable when the camera poses also have to move.</p>
-<h3>Smooth Gradients for Stable Back-Propagation</h3>
-<p><img src="assets/pose_fig2.png" alt="Oscillating and smoothed pose gradients" class="project-media" loading="lazy" decoding="async"></p>
-<p><strong>Derivative of Multi-Resolution Hash Encoding</strong></p>
-<p>The Jacobian of the encoded feature at level $l$ is</p>
-<p>$$
+                
+                <article class="case-article project-case-study-article">
+
+<h2 id="method">Why Camera Updates Oscillate</h2>
+
+<p>A small rotation of the camera moves every sample on a ray. To refine the camera pose, the optimizer needs the derivative of the interpolated feature at each sample with respect to its position.</p>
+
+<p>Trilinear interpolation keeps the feature continuous across cells. Its derivative along a grid axis depends on the differences between pairs of corner features. As a sample crosses a boundary, a new set of corners determines the slope, which can change sign abruptly.</p>
+
+<img class="project-media" src="assets/pose_fig2.png" width="1534" height="433" loading="lazy" alt="The interpolated feature is continuous. The red derivative jumps between cells, while the blue cosine-weighted derivative varies smoothly." decoding="async">
+
+<h2 id="gradient-smoothing">Smoothing the Backward Pass</h2>
+
+<p>Smoothing the interpolation weights with a cosine function also shifts the effective sample positions toward cell boundaries. That hurts reconstruction quality. A <strong>straight-through estimator</strong> let us keep the original trilinear values and apply the correction only during backpropagation.</p>
+
+<p>We adjusted the learning rate at each grid level so the coarse levels could guide camera alignment before the finer levels began fitting high-frequency detail.</p>
+
+<details class="case-derivation">
+  <summary>Derivation of the coordinate gradient</summary>
+  <img class="project-media" src="assets/hash_grid.png" width="1754" height="945" alt="Hash-table lookups at the corners of a multi-resolution grid" loading="lazy" decoding="async">
+  <p>In three dimensions, a sample draws on the features at the eight corners of its cell. The hash indices are discrete, so differentiating with respect to position leaves only the derivatives of the interpolation weights. At level $l$, the Jacobian is</p>
+$$
 \begin{aligned}
 \nabla_{\mathbf{x}}\mathbf{h}_{l}(\mathbf{x})
 &amp;=
@@ -94,16 +110,20 @@
 \frac{\partial w_{i,l}(\mathbf{x})}{\partial x_d}
 \right].
 \end{aligned}
-$$</p>
-<p>Let $\bar{i}$ be the corner paired with $\mathbf{c}_{i,l}$ along the $k$-th axis of the unit hypercube.
-Among the $2^d$ corners, there are $2^{d-1}$ such pairs, and their interpolation-weight derivatives have opposite signs:</p>
-<p>$$
+$$
+
+<p>Pair the corners of the unit hypercube along axis $k$. Let $\bar{i}_k$ denote the index of the corner opposite $i$ along this axis.
+The $2^d$ corners form $2^{d-1}$ pairs. Within each pair, the derivatives of the interpolation weights have opposite signs.</p>
+
+$$
 \frac{\partial w_{\bar{i}_k,l}(\mathbf{x})}{\partial x_k}
 =
 -\frac{\partial w_{i,l}(\mathbf{x})}{\partial x_k}.
-$$</p>
-<p>Using those pairs, the $k$-th Jacobian component can be rewritten as</p>
-<p>$$
+$$
+
+<p>Pairing the terms gives the following expression for the $k$-th Jacobian component.</p>
+
+$$
 \begin{aligned}
 \frac{\partial \mathbf{h}_{l}(\mathbf{x})}{\partial x_k}
 &amp;=
@@ -120,19 +140,24 @@ $$</p>
 \prod_{j \neq k}
 \left(1-\left|\mathbf{x}_{l}-\mathbf{c}_{i,l}(\mathbf{x})\right|_j\right).
 \end{aligned}
-$$</p>
-<p>The interpolation terms form a partition of unity:</p>
-<p>$$
+$$
+
+<p>The interpolation terms sum to one.</p>
+
+$$
 \sum_{i=1}^{2^{d-1}}
 \prod_{j \neq k}
 \left(1-\left|\mathbf{x}_{l}-\mathbf{c}_{i,l}(\mathbf{x})\right|_j\right)
 =1.
-$$</p>
+$$
+
 <p>Therefore, $\partial\mathbf{h}_{l}(\mathbf{x})/\partial x_k$ is a convex combination of paired hash-entry differences.
-Within a cell it is effectively piecewise constant along the $k$-th axis, then changes abruptly at the next boundary.
-Those changes create the oscillating pose gradients.</p>
-<p>We replace the linear interpolation gradient with an infinitely differentiable cosine weighting:</p>
-<p>$$
+With the other coordinates fixed, this derivative stays constant along the $k$-th axis within a cell.
+It can jump at the next boundary, causing the pose gradient to oscillate.</p>
+
+<p>We smooth the gradient using the following cosine weighting.</p>
+
+$$
 \delta(w_{i,l})
 =
 \frac{1-\cos(\pi w_{i,l})}{2},
@@ -140,37 +165,39 @@ Those changes create the oscillating pose gradients.</p>
 \nabla_x\delta(w_{i,l})
 =
 \frac{\pi}{2}\sin(\pi w_{i,l})\nabla_x w_{i,l}.
-$$</p>
-<h3>Straight-Through Forward Function</h3>
-<p>Using nonlinear interpolation in the forward pass can hinder the original performance of Instant-NGP.
-We therefore retain trilinear interpolation for the forward value and use the smooth function only for its gradient:</p>
-<p>$$
+$$
+
+<h3>Straight-through estimator</h3>
+
+<p>Applying the cosine weights in the forward pass changes the feature values that Instant-NGP uses for reconstruction.
+To preserve the original values, we add a correction and subtract a detached copy of it.</p>
+
+$$
 \hat{w}_{i,l}
 =
 w_{i,l}
 +\lambda\delta(w_{i,l})
 -\lambda\tilde{\delta}(w_{i,l}),
-$$</p>
+$$
+
 <p>where $\tilde{\delta}(w_{i,l})$ denotes a value detached from the computational graph.
-The two smooth terms cancel numerically in the forward pass, while the desired smooth derivative remains during back-propagation.</p>
-<h2 id="experiments">Experiments</h2>
-<h3>Camera-Pose Refinement Progress</h3>
-<p>Red lines denote pose-error vectors between the ground-truth cameras and the optimized poses.</p>
-<p><img src="assets/vis_pose.png" alt="Camera-pose refinement progress" class="project-media" loading="lazy" decoding="async"></p>
-<h3>Training Time per Iteration</h3>
-<img class="project-compact-result project-media" src="assets/training_time.png" alt="Training time per iteration" loading="lazy" decoding="async">
+The two smooth terms cancel numerically in the forward pass, and the non-detached term contributes its derivative during backpropagation.</p>
+</details>
 
-<ul>
-<li>Runs each training iteration roughly <strong>20× faster</strong> than the BARF and GARF pose-refinement baselines.</li>
-<li>Retains Instant-NGP's fast convergence instead of trading registration stability for a slower positional encoding.</li>
-<li>Retains the reconstruction accuracy of multi-resolution hash encoding.</li>
-<li>Improves the stability of joint camera-pose refinement.</li>
-</ul>
-<h3>Quantitative Results</h3>
-<img class="project-compact-result project-media" src="assets/table.png" alt="Quantitative camera registration and rendering results" loading="lazy" decoding="async">
+<h2 id="experiments">Speed and Registration Accuracy</h2>
 
-<p>Across synthetic and real novel-view-synthesis datasets, the method improved camera registration while retaining rapid neural-rendering convergence.
-The work was published at <strong>ICML 2023</strong>, where the paper reported state-of-the-art pose-refinement performance.</p>
+<p>Training on the Hotdog scene from NeRF-Synthetic took <strong>40 minutes</strong> with Instant Pose, 12 hours with GARF and 14 hours with BARF. The plot compares image quality against the time per iteration.</p>
+
+<img class="project-media project-compact-result" src="assets/training_time.png" width="855" height="382" loading="lazy" alt="Our method achieves higher PSNR with about one twentieth of the iteration time of GARF and BARF." decoding="async">
+
+<p>We also tested how much of the gain came from the gradient correction. With the same coarse-to-fine schedule, adding gradient smoothing and the straight-through estimator reduced rotation error on Hotdog from <strong>0.977° to 0.234°</strong>.</p>
+
+<details class="case-derivation">
+  <summary>Registration results and ablations</summary>
+  <a href="assets/table.png" aria-label="Open the full-resolution results tables"><img class="project-media" src="assets/table.png" width="1599" height="1440" alt="LLFF registration and rendering results, component ablations and COLMAP initialization experiments" loading="lazy" decoding="async"></a>
+</details>
+
+<p>On LLFF, refining the camera poses that COLMAP supplied raised mean PSNR from 25.55 to 26.73 dB. <a href="https://proceedings.mlr.press/v202/heo23a/heo23a.pdf#page=8">Tables 3–5 of the ICML paper</a> report the full results.</p>
 </article>
             </div>
         </div>
@@ -180,5 +207,5 @@ The work was published at <strong>ICML 2023</strong>, where the paper reported s
     </nav></div>
     </div></main>
     <footer class="case-footer"><div class="case-shell"><p>© Hwan Heo. All Rights Reserved.</p><a href="/#portfolio">Back to Projects ↑</a></div></footer>
-    <script src="/js/project-detail.js?v=833b2df39a"></script>
+    <script src="/js/project-detail.js?v=afff0cfe4b"></script>
 </body></html>

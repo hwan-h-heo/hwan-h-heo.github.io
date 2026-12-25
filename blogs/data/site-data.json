@@ -685,8 +685,8 @@
       "organization": "NCSOFT",
       "period": "2024",
       "accolade": "Featured on Hugging Face Daily Papers",
-      "image": "projects/capa/assets/portfolio-cover.webp",
-      "alt": "CaPa geometry, Janus-free multi-view painting, and final textured mesh pipeline"
+      "image": "assets/thumbnails/capa-janus.webp",
+      "alt": "Both views show the tiger from behind. The Janus artifact adds a second face on the left. CaPa shows the rear armor on the right."
     },
     {
       "id": "instant-pose",
@@ -706,8 +706,8 @@
       "organization": "NAVER AI Lab",
       "period": "2022–2023",
       "accolade": "ICML 2023",
-      "image": "projects/instant_pose/assets/pose_fig2_thumbnail.png",
-      "alt": "Hash-grid gradient and trilinear interpolation diagrams"
+      "image": "assets/thumbnails/instant-pose-refinement.webp",
+      "alt": "Camera poses before and after refinement, with red lines showing the initial alignment errors"
     },
     {
       "id": "2dgs-viewer",
@@ -728,9 +728,9 @@
       "organization": "Personal Project",
       "period": "2024",
       "accolade": "160+ GitHub stars",
-      "image": "assets/thumbnails/2dgs_viewer_thumbnail.png",
+      "image": "assets/thumbnails/2dgs-viewer-diagnostics.webp",
       "gif": "assets/2dgs_viewer_teaser.webp",
-      "alt": "2D GS viewer teaser"
+      "alt": "A garden table split between a color rendering and a surface diagnostic view"
     },
     {
       "id": "deepsfm",
@@ -750,9 +750,9 @@
       "organization": "Personal Project",
       "period": "2024",
       "accolade": "230+ GitHub stars",
-      "image": "assets/thumbnails/deepsfm_thumbnail.png",
+      "image": "assets/thumbnails/deepsfm-cameras.webp",
       "gif": "assets/sfm_teaser.webp",
-      "alt": "DeepSFM and NeRF face teaser"
+      "alt": "Recovered camera poses around a 3D point cloud of a toy snowman and a book"
     },
     {
       "id": "nerf-in-game",
@@ -771,8 +771,8 @@
       "organization": "NCSOFT",
       "period": "2023",
       "accolade": "Published on NCSOFT Research",
-      "image": "projects/nerf_in_game/teaser.jpg",
-      "alt": "NeRF game teaser"
+      "image": "assets/thumbnails/neural-rendering-game.webp",
+      "alt": "A player running through a reconstructed outdoor scene in Unity"
     }
   ],
   "publications": [
