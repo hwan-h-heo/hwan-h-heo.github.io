@@ -29,7 +29,7 @@
 
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-RF7ETSKPK9"></script>
     <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-RF7ETSKPK9');</script>
-    <meta name="site-deploy-version" content="f8cb141b5a3156cd">
+    <meta name="site-deploy-version" content="d9ee1c0c04d3c9e8">
     <script defer src="/assets/js/deploy-refresh.js?v=ee9c6c8f26"></script>
 </head><body class="edition-site case-study portfolio-details-page" data-surface="reading" data-chapter="detail">
     <a class="case-skip" href="#overview">Skip to project</a>
@@ -50,7 +50,7 @@
         </header>
         <div class="case-layout">
             <section class="case-overview project-overview" aria-labelledby="overview"><h2 id="overview">3D Generative Modeling</h2>
-                <p>I built a <strong>3B-parameter 3D generative foundation model</strong> from scratch. I designed and trained its sparse 3D diffusion transformer (DiT) and variational autoencoder (VAE), and implemented efficient sparse 3D attention.</p><figure class="case-visual turntable" aria-label="Generated meshes without textures">
+                <p>I built a <strong>3B-parameter 3D generative foundation model</strong> from scratch, designing its 3D representation, training the sparse 3D diffusion transformer (DiT) and variational autoencoder (VAE), and implementing efficient sparse 3D attention.</p><figure class="case-visual turntable" aria-label="Generated meshes without textures">
         <div class="turntable-frame" data-columns="6" data-rows="4">
             <div class="turntable-view">
                 <img class="turntable-still" src="./assets/turntable/dragon/00.webp" alt="A horned dragon with ridged wings and layers of pointed scales" width="1440" height="1080" fetchpriority="high">
@@ -90,7 +90,7 @@
             <span class="turntable-hint">Drag to rotate</span>
             <button class="turntable-zoom" type="button" aria-label="2× magnification" aria-pressed="false">2×</button>
         </div>
-    </figure><p>I designed the 3D representation to preserve sharp creases, fine ridges, and intricate relief while maintaining stable topology on <strong>grids of 2048³ and above</strong>. The mesh itself captures the dragon’s overlapping scales and the carvings on the arcade’s pillars.</p>
+    </figure><p>The representation preserves sharp creases, fine ridges, and intricate relief while maintaining stable topology on <strong>grids of 2048³ and above</strong>. Even the dragon’s overlapping scales and the carvings on the arcade’s pillars are part of the underlying geometry.</p>
             </section>
             <aside class="case-meta" aria-label="Project details">
                 <div class="portfolio-info"><h2>Project Details</h2><ul>              <li><strong>Role</strong>Research Lead · 3D Generation</li>              <li><strong>Organization</strong>NC AI</li>              <li><strong>Scale</strong>3B parameters across DiT and VAE · 2048³ grids and larger · 8K texture projection</li>              <li><strong>Service</strong><a href="https://3d.varco.ai/" target="_blank" rel="noopener noreferrer">VARCO 3D</a></li>              <li><strong>Related Technical Writing</strong><span class="project-detail-links"><a href="/blogs/posts/optimizing-sparse-3d-generation-inference/">Sparse 3D Inference Optimization</a><a href="/blogs/posts/varco3d-a-year-in-review-2025-retrospective/">VARCO 3D: A Year in Review</a></span></li></ul></div>
@@ -102,9 +102,9 @@
                 
                 <article class="case-article project-case-study-article"><h2 id="mesh-comparison">Geometry Processing</h2>
 
-<p>I built an in-house <strong>quad remesher</strong> based on mixed-integer programming (MIP) and implemented its lattice quadratic solver in CUDA. Compared with the commercial tool Quad Remesher, my implementation ran <strong>at least 5× as fast</strong> and produced meshes of comparable visual quality.</p>
+<p>I developed an in-house quad remesher based on <strong>mixed-integer programming (MIP)</strong> and implemented its lattice quadratic solver in CUDA. It ran <strong>at least 5× as fast</strong> as the commercial tool Quad Remesher and produced meshes of comparable visual quality.</p>
 
-<p>I also developed a <abbr title="quadric error metric">QEM</abbr>-based triangle decimator and a tile-based UV unwrapper. The high-poly mesh below has about 3M faces after an initial decimation pass.</p>
+<p>The geometry processing pipeline also includes a <abbr title="quadric error metric">QEM</abbr>-based triangle decimator and a tile-based UV unwrapper. The high-poly mesh below has about 3M faces after an initial decimation pass.</p>
 
 <figure class="mesh-comparison" aria-label="Original high-poly mesh and quad remesh">
     <div class="mesh-controls" role="group" aria-label="Rendering mode" hidden="">
@@ -154,9 +154,11 @@
 
 <h2 id="inference">Inference Optimization</h2>
 
-<p>I reduced 15-step denoising latency in <a href="https://3d.varco.ai/resources/release-notes/2026-07-01-varco-3d-2-0">VARCO 3D 2.0</a> by <strong>25.66% without quantization</strong>. In 2.0, we moved from a dense DiT and a VecSet-based ShapeVAE to a sparse DiT and a Sparse DC VAE. The number of active tokens varies with the shape, so I profiled ten production assets spanning 3,664 to 30,227 tokens.</p>
+<p>Two optimizations reduced 15-step denoising latency in <a href="https://3d.varco.ai/resources/release-notes/2026-07-01-varco-3d-2-0">VARCO 3D 2.0</a> by <strong>25.66% without quantization</strong>.</p>
 
-<p>I cached the output of null-context attention and fused memory-bound operations with CUDA kernels and cuBLASLt epilogues. I measured each change separately, then ran them together.</p>
+<p>Version 2.0 replaced the dense DiT and VecSet-based ShapeVAE with a sparse DiT and a Sparse DC VAE. With the sparse architecture, the number of active tokens depends on the shape. Across ten production assets, it ranged from 3,664 to 30,227.</p>
+
+<p>I cached the output of null-context attention across denoising steps and fused memory-bound operations with custom CUDA kernels and cuBLASLt epilogues.</p>
 
 <figure class="latency-chart">
     <figcaption>Reduction in 15-step denoising latency vs. eager execution</figcaption>
@@ -166,7 +168,7 @@
     <p>Mean per-asset reduction across 10 assets · NVIDIA A100 · BF16 · CUDA-synchronized timings</p>
 </figure>
 
-<p>I validated numerical accuracy and added fallback paths before deploying the fused kernels. <a href="/blogs/posts/optimizing-sparse-3d-generation-inference/">Read the profiling and benchmark results</a>.</p>
+<p>The fused kernels passed numerical accuracy checks before deployment. The production system retains the reference implementation as a fallback. <a href="/blogs/posts/optimizing-sparse-3d-generation-inference/">Read the profiling and benchmark results</a>.</p>
 </article>
             </div>
         </div>
