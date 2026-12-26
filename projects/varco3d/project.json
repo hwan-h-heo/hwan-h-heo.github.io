@@ -9,8 +9,8 @@
   "layout": "case-study",
   "overviewHeading": "3D Generative Modeling",
   "overview": [
-    "I built a **3B-parameter 3D generative foundation model** from scratch. I designed and trained its sparse 3D diffusion transformer (DiT) and variational autoencoder (VAE), and implemented efficient sparse 3D attention.",
-    "I designed the 3D representation to preserve sharp creases, fine ridges, and intricate relief while maintaining stable topology on **grids of 2048³ and above**. The mesh itself captures the dragon’s overlapping scales and the carvings on the arcade’s pillars."
+    "I built a **3B-parameter 3D generative foundation model** from scratch, designing its 3D representation, training the sparse 3D diffusion transformer (DiT) and variational autoencoder (VAE), and implementing efficient sparse 3D attention.",
+    "The representation preserves sharp creases, fine ridges, and intricate relief while maintaining stable topology on **grids of 2048³ and above**. Even the dragon’s overlapping scales and the carvings on the arcade’s pillars are part of the underlying geometry."
   ],
   "turntable": {
     "columns": 6,

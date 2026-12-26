@@ -1,8 +1,8 @@
 <h2 id="mesh-comparison">Geometry Processing</h2>
 
-<p>I built an in-house <strong>quad remesher</strong> based on mixed-integer programming (MIP) and implemented its lattice quadratic solver in CUDA. Compared with the commercial tool Quad Remesher, my implementation ran <strong>at least 5× as fast</strong> and produced meshes of comparable visual quality.</p>
+<p>I developed an in-house quad remesher based on <strong>mixed-integer programming (MIP)</strong> and implemented its lattice quadratic solver in CUDA. It ran <strong>at least 5× as fast</strong> as the commercial tool Quad Remesher and produced meshes of comparable visual quality.</p>
 
-<p>I also developed a <abbr title="quadric error metric">QEM</abbr>-based triangle decimator and a tile-based UV unwrapper. The high-poly mesh below has about 3M faces after an initial decimation pass.</p>
+<p>The geometry processing pipeline also includes a <abbr title="quadric error metric">QEM</abbr>-based triangle decimator and a tile-based UV unwrapper. The high-poly mesh below has about 3M faces after an initial decimation pass.</p>
 
 <figure class="mesh-comparison" aria-label="Original high-poly mesh and quad remesh">
     <div class="mesh-controls" role="group" aria-label="Rendering mode" hidden>
@@ -52,9 +52,11 @@
 
 <h2 id="inference">Inference Optimization</h2>
 
-<p>I reduced 15-step denoising latency in <a href="https://3d.varco.ai/resources/release-notes/2026-07-01-varco-3d-2-0">VARCO 3D 2.0</a> by <strong>25.66% without quantization</strong>. In 2.0, we moved from a dense DiT and a VecSet-based ShapeVAE to a sparse DiT and a Sparse DC VAE. The number of active tokens varies with the shape, so I profiled ten production assets spanning 3,664 to 30,227 tokens.</p>
+<p>Two optimizations reduced 15-step denoising latency in <a href="https://3d.varco.ai/resources/release-notes/2026-07-01-varco-3d-2-0">VARCO 3D 2.0</a> by <strong>25.66% without quantization</strong>.</p>
 
-<p>I cached the output of null-context attention and fused memory-bound operations with CUDA kernels and cuBLASLt epilogues. I measured each change separately, then ran them together.</p>
+<p>Version 2.0 replaced the dense DiT and VecSet-based ShapeVAE with a sparse DiT and a Sparse DC VAE. With the sparse architecture, the number of active tokens depends on the shape. Across ten production assets, it ranged from 3,664 to 30,227.</p>
+
+<p>I cached the output of null-context attention across denoising steps and fused memory-bound operations with custom CUDA kernels and cuBLASLt epilogues.</p>
 
 <figure class="latency-chart">
     <figcaption>Reduction in 15-step denoising latency vs. eager execution</figcaption>
@@ -64,4 +66,4 @@
     <p>Mean per-asset reduction across 10 assets · NVIDIA A100 · BF16 · CUDA-synchronized timings</p>
 </figure>
 
-<p>I validated numerical accuracy and added fallback paths before deploying the fused kernels. <a href="/blogs/posts/optimizing-sparse-3d-generation-inference/">Read the profiling and benchmark results</a>.</p>
+<p>The fused kernels passed numerical accuracy checks before deployment. The production system retains the reference implementation as a fallback. <a href="/blogs/posts/optimizing-sparse-3d-generation-inference/">Read the profiling and benchmark results</a>.</p>
