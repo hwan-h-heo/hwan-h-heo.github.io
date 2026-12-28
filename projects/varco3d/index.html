@@ -29,7 +29,7 @@
 
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-RF7ETSKPK9"></script>
     <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-RF7ETSKPK9');</script>
-    <meta name="site-deploy-version" content="0f74b1e1856c3a59">
+    <meta name="site-deploy-version" content="65b486865bbe9edc">
     <script defer src="/assets/js/deploy-refresh.js?v=ee9c6c8f26"></script>
 </head><body class="edition-site case-study portfolio-details-page" data-surface="reading" data-chapter="detail">
     <a class="case-skip" href="#overview">Skip to project</a>
@@ -93,7 +93,7 @@
     </figure><p>The representation preserves sharp creases, fine ridges, and intricate relief while maintaining stable topology on <strong>grids of 2048³ and above</strong>. Even the dragon’s overlapping scales and the carvings on the arcade’s pillars are part of the underlying geometry.</p>
             </section>
             <aside class="case-meta" aria-label="Project details">
-                <div class="portfolio-info"><h2>Project Details</h2><ul>              <li><strong>Role</strong>Research Lead · 3D Generation</li>              <li><strong>Organization</strong>NC AI</li>              <li><strong>Scale</strong>3B parameters across DiT and VAE · 2048³ grids and larger · 8K texture projection</li>              <li><strong>Service</strong><a href="https://3d.varco.ai/" target="_blank" rel="noopener noreferrer">VARCO 3D</a></li>              <li><strong>Related Technical Writing</strong><span class="project-detail-links"><a href="/blogs/posts/optimizing-sparse-3d-generation-inference/">Sparse 3D Inference Optimization</a><a href="/blogs/posts/varco3d-a-year-in-review-2025-retrospective/">VARCO 3D: A Year in Review</a></span></li></ul></div>
+                <div class="portfolio-info"><h2>Project Details</h2><ul>              <li><strong>Role</strong>Research Lead · 3D Generation</li>              <li><strong>Organization</strong>NC AI</li>              <li><strong>Scale</strong>3B parameters across DiT and VAE · 2048³ grids and larger · 8K texture projection</li>              <li><strong>Service</strong><a href="https://3d.varco.ai/" target="_blank" rel="noopener noreferrer">VARCO 3D</a></li>              <li><strong>Related Technical Writing</strong><span class="project-detail-links"><a href="/blogs/posts/quad-remesh/">Quad Remeshing</a><a href="/blogs/posts/optimizing-sparse-3d-generation-inference/">Sparse 3D Inference Optimization</a><a href="/blogs/posts/varco3d-a-year-in-review-2025-retrospective/">VARCO 3D: A Year in Review</a></span></li></ul></div>
                 <nav class="case-contents" aria-label="On this page"><h2>In this case study</h2><ol><li><a href="#overview"><span aria-hidden="true">01</span>3D Generative Modeling</a></li><li><a href="#mesh-comparison"><span aria-hidden="true">02</span>Geometry Processing</a></li><li><a href="#inference"><span aria-hidden="true">03</span>Inference Optimization</a></li></ol></nav>
                 <details class="case-project-switch"><summary>Other projects</summary><a href="../capa/">CaPa</a><a href="../instant_pose/">Instant Pose for Hash-Grid NeRFs</a><a href="../2dgs_viewer/">2D GS Viewer</a><a href="../deepsfm/">Deep SfM for Radiance Fields</a><a href="../nerf_in_game/">Neural Rendering in Game Engine</a></details>
             </aside>
@@ -102,7 +102,7 @@
                 
                 <article class="case-article project-case-study-article"><h2 id="mesh-comparison">Geometry Processing</h2>
 
-<p>I developed an in-house quad remesher based on <strong>mixed-integer programming (MIP)</strong> and implemented its lattice quadratic solver in CUDA. It ran <strong>at least 5× as fast</strong> as the commercial tool Quad Remesher and produced meshes of comparable visual quality.</p>
+<p>I developed an in-house <a href="/blogs/posts/quad-remesh/">quad remesher</a> based on <strong>mixed-integer programming (MIP)</strong> and implemented its lattice quadratic solver in CUDA. On the meshes we tested, it ran <strong>at least 5× as fast</strong> as <a href="https://exoside.com/">Exoside’s Quad Remesher</a> with comparable visual quality. It subsequently replaced the commercial solution in VARCO 3D’s production pipeline.</p>
 
 <p>The geometry processing pipeline also includes a <abbr title="quadric error metric">QEM</abbr>-based triangle decimator and a tile-based UV unwrapper. The high-poly mesh below has about 3M faces after an initial decimation pass.</p>
 
@@ -116,7 +116,7 @@
     </div>
     <div class="mesh-frame">
         <div class="mesh-pass" id="mesh-wire">
-            <img loading="lazy" src="./assets/troll-source.webp" width="1440" height="1440" alt="Original troll bust with a deeply creased brow and braided hair" decoding="async">
+            <img loading="lazy" src="./assets/troll-source-wire.webp" width="2160" height="2160" alt="Dense triangular wireframe across the original troll’s brow, eyes and cheeks" decoding="async">
             <img loading="lazy" src="./assets/troll-50k-wire.webp" width="1440" height="1440" alt="Quad edge loops following the eyes, nose and mouth" decoding="async">
         </div>
         <div class="mesh-pass" id="mesh-shape" hidden="">
