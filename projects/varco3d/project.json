@@ -85,6 +85,10 @@
       "label": "Related Technical Writing",
       "links": [
         {
+          "value": "Quad Remeshing",
+          "url": "/blogs/posts/quad-remesh/"
+        },
+        {
           "value": "Sparse 3D Inference Optimization",
           "url": "/blogs/posts/optimizing-sparse-3d-generation-inference/"
         },

@@ -1021,6 +1021,8 @@ For VARCO 3D, compare the original and quad remesh under one keyboard-accessible
 divider. Keep the camera, zoom and split consistent across views. Use a hairline
 and two small chevrons with the entire frame as the drag target. Place the
 measured face counts below the image. Keep topology and surface views flat.
+In Topology, show the edges of both meshes. Use finer lines for smaller triangles
+so the face stays legible at the default size. In Surface, hide both wireframes.
 Baked and textured views use the supplied normals and tangent-space normal map.
 Render both sides in all views and keep the studio colors intact in both themes.
 

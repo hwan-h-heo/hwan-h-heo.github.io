@@ -1,6 +1,6 @@
 <h2 id="mesh-comparison">Geometry Processing</h2>
 
-<p>I developed an in-house quad remesher based on <strong>mixed-integer programming (MIP)</strong> and implemented its lattice quadratic solver in CUDA. It ran <strong>at least 5× as fast</strong> as the commercial tool Quad Remesher and produced meshes of comparable visual quality.</p>
+<p>I developed an in-house <a href="/blogs/posts/quad-remesh/">quad remesher</a> based on <strong>mixed-integer programming (MIP)</strong> and implemented its lattice quadratic solver in CUDA. On the meshes we tested, it ran <strong>at least 5× as fast</strong> as <a href="https://exoside.com/">Exoside’s Quad Remesher</a> with comparable visual quality. It subsequently replaced the commercial solution in VARCO 3D’s production pipeline.</p>
 
 <p>The geometry processing pipeline also includes a <abbr title="quadric error metric">QEM</abbr>-based triangle decimator and a tile-based UV unwrapper. The high-poly mesh below has about 3M faces after an initial decimation pass.</p>
 
@@ -14,7 +14,7 @@
     </div>
     <div class="mesh-frame">
         <div class="mesh-pass" id="mesh-wire">
-            <img loading="lazy" src="./assets/troll-source.webp" width="1440" height="1440" alt="Original troll bust with a deeply creased brow and braided hair">
+            <img loading="lazy" src="./assets/troll-source-wire.webp" width="2160" height="2160" alt="Dense triangular wireframe across the original troll’s brow, eyes and cheeks">
             <img loading="lazy" src="./assets/troll-50k-wire.webp" width="1440" height="1440" alt="Quad edge loops following the eyes, nose and mouth">
         </div>
         <div class="mesh-pass" id="mesh-shape" hidden>
