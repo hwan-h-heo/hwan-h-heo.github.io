@@ -23,13 +23,13 @@
     <script src="/js/site-theme.js?v=10c02144ac"></script>
     <link href="/assets/css/site-theme.css?v=bf7029de49" rel="stylesheet">
     <link href="/assets/css/portfolio-chapters.css?v=e373ffceb2" rel="stylesheet">
-    <link href="/assets/css/project-detail.css?v=281488ae60" rel="stylesheet">
+    <link href="/assets/css/project-detail.css?v=c5914b7c7e" rel="stylesheet">
     <link href="/assets/css/site-icons.css?v=32957b8b04" rel="stylesheet">
     <script src="/assets/js/site-icons.js?v=76c23064c5"></script>
 
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-RF7ETSKPK9"></script>
     <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-RF7ETSKPK9');</script>
-    <meta name="site-deploy-version" content="65b486865bbe9edc">
+    <meta name="site-deploy-version" content="4a3d8d9590cddbd2">
     <script defer src="/assets/js/deploy-refresh.js?v=ee9c6c8f26"></script>
 </head><body class="edition-site case-study portfolio-details-page" data-surface="reading" data-chapter="detail">
     <a class="case-skip" href="#overview">Skip to project</a>
@@ -53,25 +53,13 @@
                 <p>I built a <strong>3B-parameter 3D generative foundation model</strong> from scratch, designing its 3D representation, training the sparse 3D diffusion transformer (DiT) and variational autoencoder (VAE), and implementing efficient sparse 3D attention.</p><figure class="case-visual turntable" aria-label="Generated meshes without textures">
         <div class="turntable-frame" data-columns="6" data-rows="4">
             <div class="turntable-view">
-                <img class="turntable-still" src="./assets/turntable/dragon/00.webp" alt="A horned dragon with ridged wings and layers of pointed scales" width="1440" height="1080" fetchpriority="high">
+                <img class="turntable-still" src="./assets/turntable/shoebill/00.webp" alt="A shoebill with layered flight feathers, a broad bill and slender legs" width="1440" height="1080" fetchpriority="high">
             </div>
         </div>
         <div class="turntable-controls" hidden>
             
             <div class="turntable-models" role="group" aria-label="Choose a model">
-                <button type="button" aria-pressed="true" aria-label="Dragon" data-path="./assets/turntable/dragon" data-alt="A horned dragon with ridged wings and layers of pointed scales">
-                    <img src="./assets/turntable/dragon/thumb.webp" width="176" height="132" alt="">
-                </button>
-                <button type="button" aria-pressed="false" aria-label="Stone arcade" data-path="./assets/turntable/arcade" data-alt="A carved stone arcade with recessed arches, deep passageways and an open courtyard">
-                    <img src="./assets/turntable/arcade/thumb.webp" width="176" height="132" alt="">
-                </button>
-                <button type="button" aria-pressed="false" aria-label="Tuatara" data-path="./assets/turntable/tuatara" data-alt="A tuatara with pebbled skin and a row of spines along its back">
-                    <img src="./assets/turntable/tuatara/thumb.webp" width="176" height="132" alt="">
-                </button>
-                <button type="button" aria-pressed="false" aria-label="Watermill" data-path="./assets/turntable/watermill" data-alt="A timber and stone watermill with overlapping shingles and a large wooden wheel">
-                    <img src="./assets/turntable/watermill/thumb.webp" width="176" height="132" alt="">
-                </button>
-                <button type="button" aria-pressed="false" aria-label="Shoebill" data-path="./assets/turntable/shoebill" data-alt="A shoebill with layered flight feathers, a broad bill and slender legs">
+                <button type="button" aria-pressed="true" aria-label="Shoebill" data-path="./assets/turntable/shoebill" data-alt="A shoebill with layered flight feathers, a broad bill and slender legs">
                     <img src="./assets/turntable/shoebill/thumb.webp" width="176" height="132" alt="">
                 </button>
                 <button type="button" aria-pressed="false" aria-label="Stone troll" data-path="./assets/turntable/stone-troll" data-alt="A broad-shouldered troll with overlapping slabs of stone across its chest">
@@ -85,6 +73,18 @@
                 </button>
                 <button type="button" aria-pressed="false" aria-label="Mechanical vise" data-path="./assets/turntable/vise" data-alt="A mechanical vise with interlocking jaws on a ribbed rotating base">
                     <img src="./assets/turntable/vise/thumb.webp" width="176" height="132" alt="">
+                </button>
+                <button type="button" aria-pressed="false" aria-label="Dragon" data-path="./assets/turntable/dragon" data-alt="A horned dragon with ridged wings and layers of pointed scales">
+                    <img src="./assets/turntable/dragon/thumb.webp" width="176" height="132" alt="">
+                </button>
+                <button type="button" aria-pressed="false" aria-label="Stone arcade" data-path="./assets/turntable/arcade" data-alt="A carved stone arcade with recessed arches, deep passageways and an open courtyard">
+                    <img src="./assets/turntable/arcade/thumb.webp" width="176" height="132" alt="">
+                </button>
+                <button type="button" aria-pressed="false" aria-label="Tuatara" data-path="./assets/turntable/tuatara" data-alt="A tuatara with pebbled skin and a row of spines along its back">
+                    <img src="./assets/turntable/tuatara/thumb.webp" width="176" height="132" alt="">
+                </button>
+                <button type="button" aria-pressed="false" aria-label="Watermill" data-path="./assets/turntable/watermill" data-alt="A timber and stone watermill with overlapping shingles and a large wooden wheel">
+                    <img src="./assets/turntable/watermill/thumb.webp" width="176" height="132" alt="">
                 </button>
             </div>
             <span class="turntable-hint">Drag to rotate</span>
@@ -131,14 +131,18 @@
             <img loading="lazy" src="./assets/troll-source-textured.webp" width="1440" height="1440" alt="Textured high-poly troll" decoding="async">
             <img loading="lazy" src="./assets/troll-50k-textured.webp" width="1440" height="1440" alt="Quad remesh with 4K base color and 2K baked normals" decoding="async">
         </div>
+        <div class="mesh-labels" aria-hidden="true">
+            <div><span>Original</span></div>
+            <div><span>Quad remesh</span></div>
+        </div>
         <input type="range" min="0" max="100" value="50" aria-label="Reveal more of the original mesh" hidden="">
         <div class="mesh-divider" aria-hidden="true">
             <svg width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 2 6l4 4M16 2l4 4-4 4"></path></svg>
         </div>
     </div>
     <figcaption>
-        <span>Original <small>2,897,730 triangles</small></span>
-        <span>Quad remesh <small>48,087 quads · 112 triangles</small></span>
+        <span><span class="mesh-caption-name">Original </span>2,897,730 triangles</span>
+        <span><span class="mesh-caption-name">Quad remesh </span>48,087 quads · 112 triangles</span>
     </figcaption>
 </figure>
 
