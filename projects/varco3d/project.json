@@ -17,26 +17,6 @@
     "rows": 4,
     "models": [
       {
-        "path": "./assets/turntable/dragon",
-        "name": "Dragon",
-        "alt": "A horned dragon with ridged wings and layers of pointed scales"
-      },
-      {
-        "path": "./assets/turntable/arcade",
-        "name": "Stone arcade",
-        "alt": "A carved stone arcade with recessed arches, deep passageways and an open courtyard"
-      },
-      {
-        "path": "./assets/turntable/tuatara",
-        "name": "Tuatara",
-        "alt": "A tuatara with pebbled skin and a row of spines along its back"
-      },
-      {
-        "path": "./assets/turntable/watermill",
-        "name": "Watermill",
-        "alt": "A timber and stone watermill with overlapping shingles and a large wooden wheel"
-      },
-      {
         "path": "./assets/turntable/shoebill",
         "name": "Shoebill",
         "alt": "A shoebill with layered flight feathers, a broad bill and slender legs"
@@ -60,6 +40,26 @@
         "path": "./assets/turntable/vise",
         "name": "Mechanical vise",
         "alt": "A mechanical vise with interlocking jaws on a ribbed rotating base"
+      },
+      {
+        "path": "./assets/turntable/dragon",
+        "name": "Dragon",
+        "alt": "A horned dragon with ridged wings and layers of pointed scales"
+      },
+      {
+        "path": "./assets/turntable/arcade",
+        "name": "Stone arcade",
+        "alt": "A carved stone arcade with recessed arches, deep passageways and an open courtyard"
+      },
+      {
+        "path": "./assets/turntable/tuatara",
+        "name": "Tuatara",
+        "alt": "A tuatara with pebbled skin and a row of spines along its back"
+      },
+      {
+        "path": "./assets/turntable/watermill",
+        "name": "Watermill",
+        "alt": "A timber and stone watermill with overlapping shingles and a large wooden wheel"
       }
     ]
   },

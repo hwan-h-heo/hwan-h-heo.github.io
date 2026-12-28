@@ -29,14 +29,18 @@
             <img loading="lazy" src="./assets/troll-source-textured.webp" width="1440" height="1440" alt="Textured high-poly troll">
             <img loading="lazy" src="./assets/troll-50k-textured.webp" width="1440" height="1440" alt="Quad remesh with 4K base color and 2K baked normals">
         </div>
+        <div class="mesh-labels" aria-hidden="true">
+            <div><span>Original</span></div>
+            <div><span>Quad remesh</span></div>
+        </div>
         <input type="range" min="0" max="100" value="50" aria-label="Reveal more of the original mesh" hidden>
         <div class="mesh-divider" aria-hidden="true">
             <svg width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 2 6l4 4M16 2l4 4-4 4"/></svg>
         </div>
     </div>
     <figcaption>
-        <span>Original <small>2,897,730 triangles</small></span>
-        <span>Quad remesh <small>48,087 quads · 112 triangles</small></span>
+        <span><span class="mesh-caption-name">Original </span>2,897,730 triangles</span>
+        <span><span class="mesh-caption-name">Quad remesh </span>48,087 quads · 112 triangles</span>
     </figcaption>
 </figure>
 
