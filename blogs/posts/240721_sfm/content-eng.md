@@ -92,7 +92,7 @@ MASt3R (Matching And Stereo 3D Reconstruction) is a cutting-edge framework desig
     <img src="./240721_sfm/assets/mast3r.jpg" alt="mast3r overview" width="100%" onclick="window.open(this.src)">
     <figcaption style="text-align: center; font-size: 15px;">
         <strong>Figure 4.</strong> Overview of MASt3R. <br/> Compared to the DUSt3R
-        framework, MASt3R's contributions are highlighted in <span style="color:blue">blue</span>.
+        framework, MASt3R's contributions are highlighted in <span class="post-ink-blue">blue</span>.
     </figcaption>
 </figure>
 

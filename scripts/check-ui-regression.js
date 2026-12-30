@@ -1028,7 +1028,7 @@ async function assertPostNavigation(page, width) {
         const author = document.querySelector('.post-author-note');
         const authorLinks = Array.from(document.querySelectorAll('.post-author-links a'))
             .map((link) => link.textContent.trim());
-        const relatedPosts = document.querySelector('.related-posts');
+        const seriesList = document.querySelector('.post-series .reading-series');
         const searchFormItem = document.querySelector('.post-nav-search-item');
         const searchLinkItem = document.querySelector('.post-nav-search-link-item');
         const searchForm = document.querySelector('.post-nav-search');
@@ -1090,7 +1090,10 @@ async function assertPostNavigation(page, width) {
             mastheadBorderBottom: mastheadStyle.borderBottomWidth,
             pageBackground: bodyStyle.backgroundColor,
             postHomeVisible: Boolean(postHomeLink && getComputedStyle(postHomeLink).display !== 'none'),
-            relatedPostsBorderTop: relatedPosts ? getComputedStyle(relatedPosts).borderTopWidth : '0px',
+            seriesOpen: Boolean(seriesList?.open),
+            currentRows: seriesList?.querySelectorAll('[aria-current="page"]:not(a)').length,
+            hasRelatedPosts: Boolean(document.querySelector('.related-posts')),
+            datedLinks: document.querySelectorAll('.post-nav-grid a time[datetime]').length,
             searchButtonExpanded: searchButton?.getAttribute('aria-expanded'),
             searchFormExpanded: Boolean(searchForm?.classList.contains('is-expanded')),
             searchFormVisible: Boolean(searchFormItem && getComputedStyle(searchFormItem).display !== 'none'),
@@ -1179,7 +1182,9 @@ async function assertPostNavigation(page, width) {
             && state.authorLinks.includes('LinkedIn'),
         'Post author note no longer closes with the restrained Email and LinkedIn signature.'
     );
-    assert(state.relatedPostsBorderTop === '0px', 'Related posts restored the hairline below the author note.');
+    assert(!state.hasRelatedPosts && state.seriesOpen && state.currentRows === 1,
+        'Post end matter must show the series with one current row and no recommendations.');
+    assert(state.datedLinks === 2, 'Expected a dated link in each direction for this post.');
 
     if (width <= 767) {
         assert(state.infoBelowDeck, 'Compact Article Details rail did not stack below the subtitle.');
@@ -1282,8 +1287,10 @@ async function assertBlogArchiveUtilities(page, testCase, width) {
             && state.editorialImprint.endsWith("Hwan's Blog"),
         `${testCase.id} is missing its indexed Blog imprint.`
     );
+    const query = new URL(testCase.path, SITE_URL).searchParams.get('q');
+    const heading = testCase.type === 'blog-search' ? `01 Results “${query}”` : '01 Articles';
     assert(
-        state.editorialSectionHeading === (testCase.type === 'blog-search' ? '01 Results' : '01 Articles'),
+        state.editorialSectionHeading === heading,
         `${testCase.id} result chapter no longer follows the numbered editorial grammar.`
     );
     assert(state.previewHierarchyValid, `${testCase.id} previews no longer share the Blog home content hierarchy.`);
@@ -1396,7 +1403,15 @@ async function assertPostInteractions(page, testCase, width, options) {
     if (width === 390) {
         const scrollTop = page.locator('#scroll-top');
         assert(await scrollTop.evaluate((element) => getComputedStyle(element).display !== 'none'), 'Post back-to-top control is hidden on mobile.');
-        await page.evaluate(() => window.scrollTo(0, Math.min(700, document.documentElement.scrollHeight - innerHeight)));
+        // Wait for the down-scroll event before reversing, so the browser
+        // cannot combine both moves into a single downward scroll.
+        await page.evaluate(() => new Promise(resolve => {
+            window.addEventListener('scroll', () => resolve(), { once: true });
+            window.scrollTo({ top: 700, behavior: 'instant' });
+        }));
+        assert(!await scrollTop.evaluate(element => element.classList.contains('active')),
+            'The back-to-top button covers text during downward reading.');
+        await page.evaluate(() => window.scrollBy(0, -150));
         await page.waitForFunction(() => document.querySelector('#scroll-top')?.classList.contains('active'));
         await scrollTop.click();
         await page.waitForFunction(() => window.scrollY < 2, null, { timeout: 5000 });
@@ -1637,6 +1652,17 @@ async function assertSharedSidebar(page, testCase, width, options) {
 }
 
 async function assertEditorIcons(page, width) {
+    if (width === 390) {
+        const more = page.locator('#more-formats');
+        const command = page.locator('[data-insert="image"]');
+        assert(await more.isVisible() && !await command.isVisible(), 'Editor should start with a compact toolbar.');
+        await more.click();
+        assert(await command.isVisible() && await more.getAttribute('aria-expanded') === 'true',
+            'More did not reveal the full formatting toolbar.');
+        assert(await page.locator('.toolbar').evaluate(el => el.scrollWidth <= el.clientWidth + 1),
+            'The expanded mobile editor toolbar clips a command.');
+        await more.click();
+    }
     if (width !== 1200) {
         return;
     }

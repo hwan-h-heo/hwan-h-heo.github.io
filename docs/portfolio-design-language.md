@@ -328,8 +328,8 @@ And Motion and implemented in `assets/css/hero-sculpture.css`.
   script stack so Latin technical terms retain the heading character; use a
   matching title weight, looser line height, and less aggressive negative
   tracking than English. Protect ASCII hyphenated technical compounds such as
-  `IO-Aware` from breaking internally in article titles; allow the surrounding
-  title to rebalance naturally. Korean standfirsts keep words intact and use
+  `IO-Aware` from breaking internally in article titles. Allow a compound
+  wider than the mobile reading column to wrap at its hyphens. Korean standfirsts keep words intact and use
   additional line height to offset the density of Hangul blocks.
   Treat structural mono labels as a locale-independent publication imprint:
   `SERIES`, `TOPICS`, `AUTHOR`, `PUBLISHED`, `READING`, `FEATURED`, and archive
@@ -343,8 +343,8 @@ And Motion and implemented in `assets/css/hero-sculpture.css`.
   retain one consistent editorial rhythm. Lead with
   `Author / Hwan Heo` so ownership is visible before the reader reaches the full
   author note at the end of the article.
-  Do not add a decorative accent rule or a visible `Article Details` heading;
-  do not duplicate the series link in the end matter. On compact screens, turn
+  Omit a decorative accent rule and a visible `Article Details` heading.
+  On compact screens, turn
   the margin note into three inline metadata columns without a card border. The
   opening may be modestly wider and asymmetric; the article that follows
   returns to the standard reading measure. The
@@ -427,10 +427,14 @@ And Motion and implemented in `assets/css/hero-sculpture.css`.
   row provides the Blog Home return path.
 - Close each article with an editorial author note containing a portrait, name,
   professional scope, and restrained `Email` and `LinkedIn` links in English in
-  every locale. Treat it as a signature rather than another navigation menu,
-  and separate the following related-post section with whitespace instead of a
-  hairline. This is the primary ownership signal; the copyright footer remains
-  subordinate.
+  every locale. Leave whitespace between this signature and the series index.
+  Keep the copyright footer subordinate.
+- Preserve the paper surface under tables in both themes. Use horizontal rules,
+  tabular numbers and the alignment the writer specified. Indicate overflow at
+  the right edge and keep short row labels visible as the reader scrolls.
+  Use Inter Bold for article emphasis and underline links in prose.
+- On phones, hide the back-to-top control during downward reading. Show it
+  briefly when the reader scrolls up and keep it available at the end.
 - Author portrait cutouts use a small closed foreground mask to recover isolated
   missing pixels. Match the image underlay to its neutral source matte in both
   themes so transparent edges never read as a clipped second background.
@@ -756,10 +760,15 @@ Use a shared index/table grammar. Do not introduce a separate card system.
   left-origin underline grammar. Neither is rendered as a bordered button.
 - Blog-home preview eyebrows show `SERIES / NAME`. The `post` category remains
   an internal data value, not visible metadata or a per-row folio.
-- A post listed in multiple series keeps its primary series in preview labels,
-  the article header, and previous/next navigation. Include it once in every
-  selected series group and archive, while keeping one article URL per language
-  and counting it once in the overall article total.
+- A post listed in multiple series keeps its primary series in preview labels
+  and the article header. List the newest articles first below the author,
+  keeping installment numbers in publication order. Mark the current article
+  and initially collapse additional series. Include
+  each article once per series and count it once in the overall total.
+- Previous and next links follow publication dates across all public articles.
+  Keep a missing translation in sequence and identify the language of the link.
+  Omit the missing direction at either end. Unlisted articles may link outward
+  to the public archive but must never appear in public reading lists.
 - The Blog home featured row retains that series context beneath its indexed
   `Featured` label, but uses tighter type rhythm and a compact
   `1.9:1` media crop on desktop and tablet (`2:1` on mobile).

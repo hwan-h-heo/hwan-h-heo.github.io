@@ -266,7 +266,7 @@ $$
 
 #### 2.2.3. Divergence & Trace
 
-이 결과가 혁신적인 이유는 divergence $\nabla \cdot u_t$ 가 velocity field $u_t$의 **Jacobian Matrix 의 대각합 (trace)**과 같기 때문이다.
+이 결과가 혁신적인 이유는 divergence $\nabla \cdot u_t$ 가 velocity field $u_t$의 <strong>Jacobian Matrix 의 대각합 (trace)</strong>과 같기 때문이다.
 
 $$
 \nabla \cdot u_t = \sum_{i=1}^D \frac{\partial u_{t,i}}{\partial x_i} = \text{Tr}\left( \frac{\partial u_t}{\partial x_t} \right)
@@ -600,8 +600,8 @@ $$
   
 
 이 방정식의 각 항이 의미하는 바는 다음과 같은데, 
-*   ${\partial L}/{\partial x}$ : 경로의 **위치($x$)**가 변할 때, 라그랑지언 (cost)이 얼마나 변하는가?
-*   ${\partial L}/{\partial \dot{x}}$ : 경로의 **속도($\dot{x}$)**가 변할 때, 라그랑지언 (cost)이 얼마나 변하는가? (*참고: 이 값은 운동량 $p=mv$와 같다*)
+*   ${\partial L}/{\partial x}$ : 경로의 <strong>위치($x$)</strong>가 변할 때, 라그랑지언 (cost)이 얼마나 변하는가?
+*   ${\partial L}/{\partial \dot{x}}$ : 경로의 <strong>속도($\dot{x}$)</strong>가 변할 때, 라그랑지언 (cost)이 얼마나 변하는가? (*참고: 이 값은 운동량 $p=mv$와 같다*)
 *   ${d}/{dt}(\dots)$ : 변화량이 **시간에 따라** 어떻게 변하는가?
 
 즉, 위 방정식을 품으로써 우리는 action 을 최소화하는 조건의 해가 무엇인지를 구할 수 있다. 이제 우리가 1단계에서 구한 라그랑지언 $L = \frac{1}{2}m\dot{x}^2$ 을 이 방정식에 넣고 계산해 보자.

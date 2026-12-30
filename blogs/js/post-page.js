@@ -1,5 +1,7 @@
 (function() {
     const icons = window.SiteIcons;
+    const configElement = document.getElementById('blog-post-config');
+    const pageConfig = configElement ? JSON.parse(configElement.textContent) : {};
 
     function initializeMathRendering() {
         if (typeof renderMathInElement === 'undefined') {
@@ -15,6 +17,49 @@
             ],
             throwOnError: false
         });
+    }
+
+    function setupReadingOverflow() {
+        const article = document.querySelector('.main-content');
+        if (!article) return;
+
+        for (const table of article.querySelectorAll('table')) {
+            if (table.parentElement.closest('table')) continue;
+            const viewport = document.createElement('div');
+            viewport.className = 'post-table-scroll';
+            table.before(viewport);
+            viewport.append(table);
+        }
+
+        const selector = '.post-table-scroll, .katex-display, pre.post-code-block';
+        const regions = article.querySelectorAll(selector);
+        function updateEdge(region) {
+            const remaining = region.scrollWidth - region.clientWidth - region.scrollLeft;
+            region.classList.toggle('can-scroll-right', remaining > 2);
+        }
+        function updateRegion(region) {
+            const overflows = region.clientWidth > 0 && region.scrollWidth > region.clientWidth + 2;
+            if (overflows) region.setAttribute('tabindex', '0');
+            else region.removeAttribute('tabindex');
+            if (region.classList.contains('post-table-scroll')) {
+                const label = region.querySelector('tr > :first-child');
+                region.classList.toggle('pin-labels', overflows && label && label.colSpan === 1
+                    && label.offsetWidth < region.clientWidth * .45);
+            }
+            updateEdge(region);
+        }
+        article.addEventListener('scroll', event => {
+            if (event.target.matches(selector)) updateEdge(event.target);
+        }, { capture: true, passive: true });
+        if (window.ResizeObserver) {
+            const observer = new ResizeObserver(entries => {
+                for (const { target } of entries) updateRegion(target);
+            });
+            regions.forEach(region => observer.observe(region));
+        } else {
+            regions.forEach(updateRegion);
+        }
+        document.fonts?.ready.then(() => regions.forEach(updateRegion));
     }
 
     function setupShareButton() {
@@ -35,7 +80,7 @@
         shareModal.setAttribute('aria-hidden', 'true');
 
         const modalContent = shareModal.querySelector('.share_modal-content');
-        const modalLabels = window.blogPostPageConfig?.lang === 'kor'
+        const modalLabels = pageConfig?.lang === 'kor'
             ? {
                 copied: '링크 복사됨',
                 ready: '글 주소를 바로 공유할 수 있습니다.'
@@ -148,7 +193,7 @@
             return;
         }
 
-        const labels = window.blogPostPageConfig?.lang === 'kor'
+        const labels = pageConfig?.lang === 'kor'
             ? { enlarge: '이미지 크게 보기', close: '확대 이미지 닫기', original: '원본 크기', fit: '화면에 맞추기' }
             : { enlarge: 'Enlarge image', close: 'Close enlarged image', original: 'Actual size', fit: 'Fit to screen' };
         const controllers = new Map();
@@ -427,8 +472,8 @@
     }
 
     function initializeSpecialViewers() {
-        const postId = window.blogPostPageConfig?.postId;
-        const runtimeFeatures = window.blogPostPageConfig?.runtimeFeatures || {};
+        const postId = pageConfig?.postId;
+        const runtimeFeatures = pageConfig?.runtimeFeatures || {};
 
         if (runtimeFeatures.gaussianSplats || postId === '240917_3djs') {
             import('/blogs/3DViewer/js/gaussian_viewer.js').then((module) => {
@@ -524,7 +569,7 @@
     }
 
     function syncLanguagePreference() {
-        const config = window.blogPostPageConfig;
+        const config = pageConfig;
         if (!config?.lang) {
             return;
         }
@@ -657,6 +702,7 @@
     function initializePage() {
         syncLanguagePreference();
         initializeMathRendering();
+        setupReadingOverflow();
         setupShareButton();
         setupImageLightboxes();
         setupPostNavPanel();

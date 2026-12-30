@@ -4,13 +4,14 @@ const { getPortfolioAuthor } = require('./portfolio-profile');
 const { getPostSocialImage, renderSocialImageMetadata } = require('./social-images');
 const {
     escapeHtml,
+    formatDate,
     getPostAlternates,
     getPostCanonicalUrl,
     getPostLanguageRoute,
     getPostTitle,
     getSeriesTitle,
     renderChronologicalPostNavigation,
-    renderRelatedPosts,
+    renderSeriesNavigation,
     renderTags,
     serializeStructuredData
 } = require('./seo-utils');
@@ -124,11 +125,7 @@ function renderPostPage({ post, lang, contentHtml, metaDescription, readingTime,
         ? `${seoTitle} (Korean)`
         : seoTitle;
     const pageTitle = `${metadataTitle} | Hwan Heo`;
-    const date = new Date(post.date).toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric'
-    });
+    const date = formatDate(post.date, lang);
     const isoDate = `${post.date}T00:00:00.000Z`;
     const updatedIsoDate = `${post.updated || post.date}T00:00:00.000Z`;
     const slug = lang === 'eng' ? post.slug : `${post.slug}-kor`;
@@ -141,7 +138,7 @@ function renderPostPage({ post, lang, contentHtml, metaDescription, readingTime,
         ? getPostLanguageRoute(post, alternateLang)
         : null;
     const searchLabel = lang === 'kor' ? '블로그 글 검색' : 'Search blog posts';
-    const searchPlaceholder = 'Search...';
+    const searchPlaceholder = lang === 'kor' ? '검색…' : 'Search…';
     const searchButtonLabel = lang === 'kor' ? '검색' : 'Search';
     const alternateLinksHtml = getPostAlternates(post)
         .map((alternate) => `    <link rel="alternate" hreflang="${alternate.hreflang}" href="${alternate.href}" />`)
@@ -150,7 +147,7 @@ function renderPostPage({ post, lang, contentHtml, metaDescription, readingTime,
         ? '    <meta name="robots" content="noindex, nofollow" />\n'
         : '';
     const staticPostNavigation = renderChronologicalPostNavigation(siteData, post, lang);
-    const relatedPostsHtml = renderRelatedPosts(siteData, post, lang);
+    const seriesHtml = renderSeriesNavigation(siteData, post, lang);
 
     const keywords = [
         post.category || 'blog',
@@ -198,27 +195,6 @@ function renderPostPage({ post, lang, contentHtml, metaDescription, readingTime,
         datePublished: post.date,
         dateModified: post.updated || post.date,
         inLanguage: lang === 'eng' ? 'en' : 'ko'
-    };
-
-    const clientSiteData = {
-        posts: siteData.posts.map((entry) => ({
-            id: entry.id,
-            title_eng: entry.title_eng,
-            title_kor: entry.title_kor,
-            subtitle_eng: entry.subtitle_eng,
-            subtitle_kor: entry.subtitle_kor,
-            tags: entry.tags || [],
-            cover: entry.cover,
-            status: entry.status,
-            updated: entry.updated,
-            date: entry.date,
-            category: entry.category,
-            series: entry.series,
-            additionalSeries: entry.additionalSeries || [],
-            languages: entry.languages,
-            slug: entry.slug
-        })),
-        series: siteData.series
     };
 
     return `<!DOCTYPE html>
@@ -354,7 +330,7 @@ ${renderConditionalHeadAssets(activeRuntimeFeatures)}
                                     </li>
                                     <li data-post-detail="reading">
                                         <strong>${detailLabels.reading}</strong>
-                                        <span class="post-detail-reading">${readingTime.text}</span>
+                                        <span class="post-detail-reading">${lang === 'kor' ? '약 ' + readingTime.minutes + '분' : readingTime.text}</span>
                                     </li>
                                 </ul>
                             </aside>
@@ -376,7 +352,7 @@ ${renderConditionalHeadAssets(activeRuntimeFeatures)}
                                 </div>
                             </div>
                         </section>
-                        ${relatedPostsHtml}
+                        ${seriesHtml}
                         <div id="post-navigation" class="post-navigation-space">${staticPostNavigation}</div>
                     </div>
                 </div>
@@ -402,26 +378,17 @@ ${renderConditionalHeadAssets(activeRuntimeFeatures)}
         </footer>
     </main>
 
-    <script>
-        window.siteData = ${serializeForScript(clientSiteData)};
-        window.blogPostPageConfig = ${serializeForScript({
+    <script type="application/json" id="blog-post-config">${serializeForScript({
             postId: post.id,
             lang,
             alternateLang,
             alternateHref,
             runtimeFeatures: activeRuntimeFeatures
-        })};
-    </script>
+        })}</script>
 ${renderConditionalBodyScripts(activeRuntimeFeatures)}
     <script src="/blogs/js/theme-toggle.js"></script>
     <script src="/blogs/js/blog-shell.js"></script>
     <script src="/blogs/js/post-page.js"></script>
-        <script>
-            initBlogShell({
-                formSelector: '#post-nav-search-form',
-                inputSelector: '#post-nav-search-input'
-            });
-        </script>
 </body>
 </html>`;
 }

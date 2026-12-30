@@ -225,7 +225,7 @@ author: Hwan Heo
 <div class="lang eng">
     <p>
         In principle, a 2D Gaussian can be used as a 3D GS projection by simply setting the third scale dimension to zero. 
-        However, the affine projection method used in 3D GS, based on the first-order Taylor expansion $\Sigma&#39; = JW\Sigma W^{\rm T}J^{\rm T}$, 
+        However, the affine projection method used in 3D GS, based on the first-order Taylor expansion $\Sigma' = JW\Sigma W^{\rm T}J^{\rm T}$,
         induces approximation errors as the distance from the Gaussian center increases.
     </p>
     <blockquote>

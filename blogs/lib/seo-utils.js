@@ -343,321 +343,87 @@ function getPostAlternates(post) {
     return alternates;
 }
 
-function getPostsForLanguage(siteData, lang) {
-    return siteData.posts.filter((post) => post.languages.includes(lang));
+// siteData.posts is the published, newest-first list. Insert only the page being
+// viewed when previewing an unlisted post, never its unlisted siblings.
+function getReadingOrder(siteData, post) {
+    const posts = siteData.posts;
+    if (posts.some(entry => entry.id === post.id)) return posts;
+    return [...posts, post].sort((a, b) => b.date.localeCompare(a.date));
 }
 
-function getAdjacentLanguagePosts(siteData, post, lang) {
-    const posts = getPostsForLanguage(siteData, lang);
-    const currentIndex = posts.findIndex((entry) => entry.id === post.id);
-    return {
-        newer: currentIndex > 0 ? posts[currentIndex - 1] : null,
-        older: currentIndex >= 0 && currentIndex < posts.length - 1 ? posts[currentIndex + 1] : null
-    };
-}
-
-function getAutomaticRelatedItems(siteData, post, lang = 'eng', limit = 4) {
-    return siteData.posts
-        .filter((entry) => entry.id !== post.id && entry.languages.includes(lang))
-        .map((entry) => {
-            const sharedTags = (entry.tags || []).filter((tag) => (post.tags || []).includes(tag)).length;
-            const score = (entry.series && entry.series === post.series ? 4 : 0)
-                + (sharedTags * 2)
-                + (entry.category === post.category ? 1 : 0);
-            return { entry, score };
-        })
-        .filter((item) => item.score > 0)
-        .sort((a, b) => b.score - a.score || new Date(b.entry.date) - new Date(a.entry.date))
-        .slice(0, limit)
-        .map((item) => ({
-            type: 'post',
-            post: item.entry
-        }));
-}
-
-function getExplicitRelatedItems(siteData, post, lang = 'eng') {
-    const relatedItems = post.relatedByLanguage?.[lang] || post.relatedByLanguage?.eng || [];
-    const seenPostIds = new Set([post.id]);
-    const seenUrls = new Set();
-
-    return relatedItems
-        .map((item) => {
-            if (item.type === 'post') {
-                const relatedPost = siteData.postById[item.postId];
-                if (!relatedPost || seenPostIds.has(relatedPost.id)) {
-                    return null;
-                }
-                seenPostIds.add(relatedPost.id);
-                return {
-                    type: 'post',
-                    post: relatedPost
-                };
-            }
-
-            if (item.type === 'external' && item.url && item.title) {
-                const url = getAbsoluteUrl(item.url);
-                if (seenUrls.has(url)) {
-                    return null;
-                }
-                seenUrls.add(url);
-                return {
-                    type: 'external',
-                    title: item.title,
-                    url
-                };
-            }
-
-            return null;
-        })
-        .filter(Boolean);
-}
-
-function getRelatedItems(siteData, post, lang = 'eng', limit = 4) {
-    const explicitItems = getExplicitRelatedItems(siteData, post, lang);
-    if (explicitItems.length > 0) {
-        return explicitItems;
-    }
-
-    return getAutomaticRelatedItems(siteData, post, lang, limit);
-}
-
-function truncateNavTitle(title) {
-    return title.length > 58 ? `${title.slice(0, 55)}...` : title;
-}
-
-function renderPostNavCard({ href, type, label, title }) {
-    const isPrevious = type === 'older';
-    const directionIcon = renderSiteIcon(isPrevious ? 'arrow-left' : 'arrow-right');
-    const kicker = isPrevious
-        ? `${directionIcon} ${escapeHtml(label)}`
-        : `${escapeHtml(label)} ${directionIcon}`;
-
-    return `
-                <a class="post-nav-card is-${escapeHtml(type)}" href="${escapeHtml(href)}" aria-label="${escapeHtml(`${label}: ${title}`)}">
-                    <span class="post-nav-kicker">
-                        ${kicker}
-                    </span>
-                    <strong>${escapeHtml(truncateNavTitle(title))}</strong>
-                </a>
-    `;
-}
-
-function renderSeriesPostNavigation(siteData, post, lang) {
-    if (!post.series) {
-        return '';
-    }
-
-    const postsInSeries = siteData.posts
-        .filter((entry) => entry.series === post.series && entry.languages.includes(lang))
-        .sort((a, b) => new Date(b.date) - new Date(a.date));
-    const currentIndex = postsInSeries.findIndex((entry) => entry.id === post.id);
-
-    if (postsInSeries.length <= 1 || currentIndex < 0) {
-        return '';
-    }
-
-    const olderPost = postsInSeries[currentIndex + 1] || null;
-    const newerPost = postsInSeries[currentIndex - 1] || null;
-    let navHtml = '<nav class="post-nav-grid" aria-label="Post navigation">';
-
-    if (olderPost) {
-        navHtml += renderPostNavCard({
-            href: getPostLanguageRoute(olderPost, lang),
-            type: 'older',
-            label: 'Previous Post',
-            title: getPostTitle(olderPost, lang)
-        });
-    } else if (newerPost) {
-        navHtml += '<span class="post-nav-spacer" aria-hidden="true"></span>';
-    }
-
-    if (newerPost) {
-        navHtml += renderPostNavCard({
-            href: getPostLanguageRoute(newerPost, lang),
-            type: 'next',
-            label: 'Next Post',
-            title: getPostTitle(newerPost, lang)
-        });
-    } else {
-        const recommendation = Object.keys(siteData.series || {})
-            .filter((seriesId) => seriesId !== post.series)
-            .map((seriesId) => ({
-                seriesId,
-                post: siteData.posts
-                    .filter((entry) => entry.series === seriesId && entry.languages.includes(lang))
-                    .sort((a, b) => new Date(b.date) - new Date(a.date))[0] || null
-            }))
-            .filter((entry) => entry.post)
-            .sort((a, b) => new Date(b.post.date) - new Date(a.post.date))[0];
-
-        if (recommendation) {
-            navHtml += renderPostNavCard({
-                href: getSeriesRoute(recommendation.seriesId),
-                type: 'explore',
-                label: 'Explore Series',
-                title: getSeriesTitle(siteData, recommendation.seriesId, lang)
-            });
-        } else if (olderPost) {
-            navHtml += '<span class="post-nav-spacer" aria-hidden="true"></span>';
-        }
-    }
-
-    navHtml += '</nav>';
-    return navHtml;
+function renderReadingTitle(entry, lang) {
+    const notice = getPostLanguageNotice(entry, lang);
+    const text = escapeHtml(getPostTitle(entry, lang));
+    return notice
+        ? `<span lang="en">${text}</span> <small class="post-language-note">${escapeHtml(notice)}</small>`
+        : text;
 }
 
 function renderChronologicalPostNavigation(siteData, post, lang = 'eng') {
-    const seriesNavigation = renderSeriesPostNavigation(siteData, post, lang);
-    if (seriesNavigation) {
-        return seriesNavigation;
+    const posts = getReadingOrder(siteData, post);
+    const index = posts.findIndex(entry => entry.id === post.id);
+    const ko = lang === 'kor';
+
+    function card(entry, older) {
+        if (!entry) return '';
+        const label = older ? (ko ? '이전 글' : 'Previous post') : (ko ? '다음 글' : 'Next post');
+        const icon = renderSiteIcon(older ? 'arrow-left' : 'arrow-right');
+        return `
+            <a class="post-nav-card is-${older ? 'older' : 'next'}" rel="${older ? 'prev' : 'next'}" href="${escapeHtml(getPostLanguageRoute(entry, lang))}">
+                <span class="post-nav-kicker">
+                    ${older ? icon : ''}<span>${label}</span>
+                    <time datetime="${entry.date}">${formatDate(entry.date, lang, { month: 'short' })}</time>${older ? '' : icon}
+                </span>
+                <strong>${renderReadingTitle(entry, lang)}</strong>
+            </a>`;
     }
 
-    const adjacent = getAdjacentLanguagePosts(siteData, post, lang);
-    const labels = lang === 'kor'
-        ? { older: 'Previous Post', newer: 'Next Post' }
-        : { older: 'Previous Post', newer: 'Next Post' };
-
-    let navHtml = '<nav class="post-nav-grid" aria-label="Post navigation">';
-    if (adjacent.older) {
-        navHtml += renderPostNavCard({
-            href: getPostLanguageRoute(adjacent.older, lang),
-            type: 'older',
-            label: labels.older,
-            title: getPostTitle(adjacent.older, lang)
-        });
-    } else if (adjacent.newer) {
-        navHtml += '<span class="post-nav-spacer" aria-hidden="true"></span>';
-    }
-
-    if (adjacent.newer) {
-        navHtml += renderPostNavCard({
-            href: getPostLanguageRoute(adjacent.newer, lang),
-            type: 'next',
-            label: labels.newer,
-            title: getPostTitle(adjacent.newer, lang)
-        });
-    } else if (adjacent.older) {
-        navHtml += '<span class="post-nav-spacer" aria-hidden="true"></span>';
-    }
-
-    if (!adjacent.older && !adjacent.newer) {
-        navHtml += renderPostNavCard({
-            href: '/blogs/',
-            type: 'explore',
-            label: 'Blog',
-            title: 'All posts'
-        });
-    }
-
-    navHtml += '</nav>';
-    return navHtml;
+    if (posts.length < 2) return '';
+    return `<nav class="post-nav-grid" aria-label="${ko ? '발행일순 글 탐색' : 'Posts by publication date'}">
+        ${card(posts[index + 1], true)}
+        ${card(posts[index - 1], false)}
+    </nav>`;
 }
 
 function renderSeriesNavigation(siteData, post, lang = 'eng') {
-    if (!post.series) {
-        return '';
-    }
+    const ko = lang === 'kor';
+    const order = getReadingOrder(siteData, post);
+    const groups = getPostSeriesIds(post).map(id => ({
+        id,
+        entries: order.filter(entry => getPostSeriesIds(entry).includes(id))
+    })).filter(group => group.entries.length > 1);
+    if (!groups.length) return '';
 
-    const postsInSeries = siteData.posts
-        .filter((entry) => entry.series === post.series && entry.languages.includes(lang))
-        .sort((a, b) => new Date(b.date) - new Date(a.date));
-
-    if (postsInSeries.length <= 1) {
-        return '';
-    }
-
-    const seriesTitle = getSeriesTitle(siteData, post.series, lang);
-    const currentIndex = postsInSeries.findIndex((entry) => entry.id === post.id);
-    const listItems = postsInSeries.map((entry, index) => {
-        const title = getPostTitle(entry, lang);
-        const date = entry.date ? entry.date.replace(/-/g, '.') : '';
-        const number = String(index + 1).padStart(2, '0');
-
-        if (entry.id === post.id) {
-            return `
-                    <li class="series-post is-current" aria-current="page">
-                        <span class="series-post-index">${number}</span>
-                        <span class="series-post-copy">
-                            <strong>${escapeHtml(title)}</strong>
-                            ${date ? `<span>${escapeHtml(date)}</span>` : ''}
-                        </span>
-                    </li>
-            `;
-        }
+    const lists = groups.map(({ id, entries }, groupIndex) => {
+        // Newest first, with stable installment numbers counted from the oldest post.
+        const position = entries.length - entries.findIndex(entry => entry.id === post.id);
+        const items = entries.map((entry, index) => {
+            const current = entry.id === post.id;
+            const info = current
+                ? `<span class="reading-series-current">${ko ? '현재 글' : 'Reading now'}</span>`
+                : `<time datetime="${entry.date}">${formatShortDate(entry.date, lang)}</time>`;
+            const row = `
+                <span class="reading-series-index" aria-hidden="true">${String(entries.length - index).padStart(2, '0')}</span>
+                <span class="reading-series-title">${renderReadingTitle(entry, lang)}</span>
+                ${info}`;
+            return current
+                ? `<li><span class="reading-series-row" aria-current="page">${row}</span></li>`
+                : `<li><a class="reading-series-row" href="${escapeHtml(getPostLanguageRoute(entry, lang))}">${row}</a></li>`;
+        }).join('');
 
         return `
-                <li class="series-post">
-                    <a href="${escapeHtml(getPostLanguageRoute(entry, lang))}">
-                        <span class="series-post-index">${number}</span>
-                        <span class="series-post-copy">
-                            <strong>${escapeHtml(title)}</strong>
-                            ${date ? `<span>${escapeHtml(date)}</span>` : ''}
-                        </span>
-                    </a>
-                </li>
-        `;
-    }).join('');
-
-    return `
-            <details class="series-card">
-                <summary class="series-summary">
-                    <span class="series-icon" aria-hidden="true">${renderSiteIcon('collection')}</span>
-                    <span class="series-summary-copy">
-                        <span class="series-kicker">Series</span>
-                        <strong>${escapeHtml(seriesTitle)}</strong>
-                    </span>
-                    <span class="series-meta">${currentIndex + 1} / ${postsInSeries.length}</span>
-                    <span class="series-toggle">
-                        <span>${postsInSeries.length} posts</span>
-                        ${renderSiteIcon('chevron-down')}
-                    </span>
+            <details class="reading-series" data-series-id="${escapeHtml(id)}"${groupIndex === 0 ? ' open' : ''}>
+                <summary>
+                    <span class="reading-series-label">Series</span>
+                    <strong>${escapeHtml(getSeriesTitle(siteData, id, lang))}</strong>
+                    <span class="reading-series-position">${position} / ${entries.length}</span>
+                    ${renderSiteIcon('chevron-down')}
                 </summary>
-                <div class="series-body">
-                    <ol class="series-list">${listItems}</ol>
-                </div>
-            </details>
-    `;
-}
-
-function renderRelatedPosts(siteData, post, lang = 'eng') {
-    const relatedItems = getRelatedItems(siteData, post, lang, 4);
-    if (relatedItems.length === 0) {
-        return '';
-    }
-
-    const items = relatedItems.map((item) => {
-        if (item.type === 'external') {
-            const title = item.title;
-            return `
-                            <article class="related-post-card">
-                                <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" aria-label="Open ${escapeHtml(title)}">
-                                    <strong>${escapeHtml(title)}</strong>
-                                    <span>External</span>
-                                </a>
-                            </article>
-            `;
-        }
-
-        const entry = item.post;
-        const title = getPostTitle(entry, lang);
-        return `
-                            <article class="related-post-card">
-                                <a href="${escapeHtml(getPostLanguageRoute(entry, lang))}" aria-label="Read ${escapeHtml(title)}">
-                                    <strong>${escapeHtml(title)}</strong>
-                                    <time datetime="${escapeHtml(entry.date)}">${escapeHtml(formatShortDate(entry.date, lang))}</time>
-                                </a>
-                            </article>
-        `;
+                <ol reversed>${items}</ol>
+            </details>`;
     }).join('');
 
-    return `
-                    <section class="related-posts" aria-labelledby="related-posts-heading">
-                        <h2 id="related-posts-heading">Related Posts</h2>
-                        <div class="related-post-grid">
-                            ${items}
-                        </div>
-                    </section>
-    `;
+    return `<nav id="post-series" class="post-series" aria-label="${ko ? '시리즈 목차' : 'In this series'}">${lists}</nav>`;
 }
 
 function serializeStructuredData(value) {
@@ -684,7 +450,6 @@ module.exports = {
     renderFeaturedPost,
     renderLanguageLinks,
     renderPostPreview,
-    renderRelatedPosts,
     renderSeriesGroups,
     renderSeriesNavigation,
     renderTags,

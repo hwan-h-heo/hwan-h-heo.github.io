@@ -126,7 +126,7 @@ author: Hwan Heo
             <p>
                 <strong>Affine Projection 이 정확하지 않다</strong><br/>
                 3D GS 를 radiance fiels 로 변환하는 데 사용되는 affine matrix 는 
-                ($\Sigma&#39; = JW\Sigma W^{\rm T}J^{\rm T}$) Gaussian center 에서 벗어나면 원근 정확도가 떨어진다. 
+                ($\Sigma' = JW\Sigma W^{\rm T}J^{\rm T}$) Gaussian center 에서 벗어나면 원근 정확도가 떨어진다.
                 이로 인해 종종 noise 가 많은 reconstruction 결과가 나타난다. 
         </p>
         </li>
@@ -244,7 +244,7 @@ author: Hwan Heo
 <div class="lang kor" >
     <p>
         2D Gaussian 은 원론적으로는 zero scale 만 추가하여 3D GS projection 을 그대로 사용할 수 있다. 하지만 앞서 언급한것처럼, 
-        3D GS 의 affine projection $\Sigma&#39; = JW\Sigma W^{\rm T}J^{\rm T}$ 은 1st Taylor Expansion 만을 사용하기 때문에 
+        3D GS 의 affine projection $\Sigma' = JW\Sigma W^{\rm T}J^{\rm T}$ 은 1st Taylor Expansion 만을 사용하기 때문에
         center point 에서 멀어질수록 approximation error 가 커지게 된다.
     </p>
 

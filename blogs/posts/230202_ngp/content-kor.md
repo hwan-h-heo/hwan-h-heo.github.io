@@ -67,7 +67,7 @@ $$
         \lfloor N_{\text{min}} \cdot b^{l-1} \rfloor.
 $$
 
-우리는 이제 memory 의 효용성을 위해, 각 $N_{l}$ resolution 의 grid 에 대하여 <span style="color: red">*1:1 대응되는 size*</span> 의 Table 을 선언하는 것이 아닌, <span style="color: red">*고정된 $T$ size*</span> 의 feature Table 을 선언하게 된다. 이 때, grid size 가 $T$ 보다 작은 경우에는 voxel 과 1:1 대응이 되도록 feature Table 을 선언한다. $\big (\text{when }(N_l +1 ) ^d \le T \big )$
+우리는 이제 memory 의 효용성을 위해, 각 $N_{l}$ resolution 의 grid 에 대하여 <span class="post-ink-red">*1:1 대응되는 size*</span> 의 Table 을 선언하는 것이 아닌, <span class="post-ink-red">*고정된 $T$ size*</span> 의 feature Table 을 선언하게 된다. 이 때, grid size 가 $T$ 보다 작은 경우에는 voxel 과 1:1 대응이 되도록 feature Table 을 선언한다. $\big (\text{when }(N_l +1 ) ^d \le T \big )$
 
 
 위의 과정을 PyTorch 코드로 작성해보면, 다음과 같이 per level scale $b$ 를 계산할 수 있으며,
@@ -121,7 +121,7 @@ $$ h(x)=
 
 이제 Instant-NGP 의 forward 에서 $N$ 개의 점을 입력으로 받는다고 가정하자. 일반적인 NeRF dataset 에 대하여 이 점은 3D 이므로 입력의 shape 은 $[N,3]$ 가 될 것이다.
 
-우리의 목표는 points $\mathbf{x}$ 에 대하여 1) 이 point 를 이루는 <span style="color: red">$2^d$ 개의 level 별 corner vertex 좌표</span>와 (*i.e.,* total $l\times 2^d$), 2) 이에 대한 <span style="color: red">level 별 trilinear interpolation weight</span> ($l$) 를 계산하여야 한다.
+우리의 목표는 points $\mathbf{x}$ 에 대하여 1) 이 point 를 이루는 <span class="post-ink-red">$2^d$ 개의 level 별 corner vertex 좌표</span>와 (*i.e.,* total $l\times 2^d$), 2) 이에 대한 <span class="post-ink-red">level 별 trilinear interpolation weight</span> ($l$) 를 계산하여야 한다.
 
 1. 우선 첫번째로 어떤 level $l$ 에 대하여 points $\mathbf{x}$ 를 level $l$ 의 grid size $N_l$ 인 voxel 위로 span 하고, $[0,0,0]$  부터 $[1,1,1]$ 의 offsets 들을 $\lfloor \mathbf{x}_{l} \rfloor$ 에 더하여 corner vertices 를 계산하자.
 
@@ -187,7 +187,7 @@ def hash_grids(self, x):
 #### 2.2.2. Table Mapping
 Table Mapping 에는 1:1 대응인지 아닌지에 따라 방법이 다르므로, **2.1** 에서 선언한 'self.one2one' 을 이용할 것이다.
 
-주의할 점은, 이 함수에는 points $\mathbf{x}$ 가 아닌 이 points 에 대한 <span style="color: red">$l \times 2^d$ 개의 corners</span>  들이 들어가며, 우리는 이를 통해 각 corners 들에 대한 <span style="color: red">table index</span> 값을 output 으로 하는 함수를 작성해야 한다.
+주의할 점은, 이 함수에는 points $\mathbf{x}$ 가 아닌 이 points 에 대한 <span class="post-ink-red">$l \times 2^d$ 개의 corners</span>  들이 들어가며, 우리는 이를 통해 각 corners 들에 대한 <span class="post-ink-red">table index</span> 값을 output 으로 하는 함수를 작성해야 한다.
 
 1. 1:1 대응일 경우에는 다음과 같이 좌표에 1:1 대응되는 index 값을,
 ```python

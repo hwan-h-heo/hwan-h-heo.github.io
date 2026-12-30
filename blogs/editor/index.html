@@ -23,6 +23,10 @@
     <link href="./editor.css" rel="stylesheet" />
 </head>
 <body>
+    <a class="editor-blog-link" href="/blogs/">
+        <svg class="site-icon" aria-hidden="true"><use href="/assets/icons/site-icons.svg#icon-arrow-left"></use></svg>
+        Blog
+    </a>
     <header id="header" class="header blog-sidebar dark-background public-site-sidebar" data-sidebar-mode="rail">
         <div class="profile-img">
             <img src="/assets/icon.webp" alt="Portrait illustration of Hwan Heo">
@@ -372,6 +376,7 @@
                             <button class="icon-button" type="button" data-insert="heading3" title="Insert H3 heading">H3</button>
                             <button class="icon-button" type="button" data-insert="bold" title="Bold"><strong>B</strong></button>
                             <button class="icon-button" type="button" data-insert="italic" title="Italic"><em>I</em></button>
+                            <button id="more-formats" class="icon-button" type="button" aria-expanded="false">More</button>
                             <button class="icon-button" type="button" data-insert="code" title="Code block"><code>{ }</code></button>
                             <button class="icon-button" type="button" data-insert="quote" title="Blockquote" aria-label="Blockquote"><svg class="site-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/site-icons.svg#icon-quote"></use></svg></button>
                             <button class="icon-button" type="button" data-insert="list" title="List" aria-label="List"><svg class="site-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/site-icons.svg#icon-list-ul"></use></svg></button>

@@ -439,6 +439,19 @@ async function checkRoute(context, baseUrl, route, options, totals) {
         await waitForDynamicContent(page, route);
         const inspection = await inspectRenderedMedia(page, origin);
         const layoutIssues = await inspectPreviewLayout(page);
+        if (route.type === 'post') {
+            const issues = await page.evaluate(() => {
+                const article = document.querySelector('.main-content');
+                if (!article) return ['missing article body'];
+                const errors = [];
+                if (article.querySelector('.katex-error')) errors.push('unrendered KaTeX expression');
+                const prose = article.cloneNode(true);
+                prose.querySelectorAll('script, style, code, pre, .katex').forEach(node => node.remove());
+                if (prose.textContent.includes('**')) errors.push('visible Markdown emphasis delimiters');
+                return errors;
+            });
+            layoutIssues.push(...issues);
+        }
         if (route.type === 'utility') {
             const canvasInspection = await inspect3DCanvas(page);
             if (!canvasInspection.ok) {
