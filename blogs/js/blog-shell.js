@@ -174,7 +174,9 @@
             const searchTerm = searchInput.value.trim();
 
             if (searchTerm) {
-                window.location.href = `/blogs/search/?q=${encodeURIComponent(searchTerm)}`;
+                const language = document.documentElement.dataset.listingLanguage
+                    || (document.documentElement.lang === 'ko' ? 'kor' : 'eng');
+                window.location.href = `/blogs/search/?q=${encodeURIComponent(searchTerm)}&lang=${language}`;
             }
         });
 
@@ -182,6 +184,12 @@
     }
 
     function initBlogShell() {
+        if (document.querySelector('a#lang-toggle-main')) {
+            // The requested listing URL always wins over an earlier preference.
+            try {
+                localStorage.setItem('language', document.documentElement.lang === 'ko' ? 'kor' : 'eng');
+            } catch (error) {}
+        }
         setupDestinations();
         setupScrollTop();
         setupHomeTopbar();

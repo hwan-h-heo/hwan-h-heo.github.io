@@ -86,10 +86,10 @@ document.addEventListener('DOMContentLoaded', async function() {
         return series?.[language] || series?.eng || post.series || '';
     }
 
-    function renderTags(post) {
+    function renderTags(post, language) {
         return (post.tags || []).map((tag) => {
             return archivedTags.has(tag)
-                ? `<a class="post-tag" href="${escapeHtml(window.siteDataClient.getTagUrl(tag))}">${escapeHtml(tag)}</a>`
+                ? `<a class="post-tag" href="${escapeHtml(window.siteDataClient.getTagUrl(tag, language))}">${escapeHtml(tag)}</a>`
                 : `<span class="post-tag">${escapeHtml(tag)}</span>`;
         }).join('<span class="post-tag-separator" aria-hidden="true">·</span>');
     }
@@ -160,7 +160,7 @@ document.addEventListener('DOMContentLoaded', async function() {
                             <h3 class="post-title" lang="${getTextLanguage(title)}"><a href="${escapeHtml(url)}">${highlightText(title)}</a></h3>
                             ${description ? `<p class="post-subtitle${excerpt ? ' post-search-excerpt' : ''}" lang="${getTextLanguage(description)}">${highlightText(description)}</p>` : ''}
                             <p class="post-meta"><time datetime="${escapeHtml(post.date)}">${escapeHtml(formatDate(post.date, language))}</time>${languageNotice ? `<span class="post-language-note">${escapeHtml(languageNotice)}</span>` : ''}</p>
-                            ${post.tags?.length ? `<div class="post-tag-row">${renderTags(post)}</div>` : ''}
+                            ${post.tags?.length ? `<div class="post-tag-row">${renderTags(post, language)}</div>` : ''}
                         </div>
                     </div>
                 </article>
@@ -172,6 +172,11 @@ document.addEventListener('DOMContentLoaded', async function() {
 
     function applyLanguage(language) {
         document.documentElement.lang = language === 'kor' ? 'ko' : 'en';
+        const home = document.querySelector('.blog-home-back');
+        if (home) {
+            home.href = window.siteDataClient.getBlogHomeUrl(language);
+            home.setAttribute('aria-label', language === 'kor' ? '블로그 홈으로' : 'Back to blog home');
+        }
         if (languageButton) {
             const targetLabel = language === 'eng' ? '한국어로 전환' : 'Switch to English';
             languageButton.textContent = language === 'eng' ? '가' : 'A';
@@ -203,13 +208,17 @@ document.addEventListener('DOMContentLoaded', async function() {
         return;
     }
 
-    const initialLanguage = getStoredLanguage();
-    applyLanguage(initialLanguage);
+    const requestedLanguage = urlParams.get('lang');
+    let currentLanguage = ['eng', 'kor'].includes(requestedLanguage) ? requestedLanguage : getStoredLanguage();
+    storeLanguage(currentLanguage);
+    applyLanguage(currentLanguage);
 
     languageButton?.addEventListener('click', () => {
-        const nextLanguage = getStoredLanguage() === 'eng' ? 'kor' : 'eng';
-        storeLanguage(nextLanguage);
-        applyLanguage(nextLanguage);
+        currentLanguage = currentLanguage === 'eng' ? 'kor' : 'eng';
+        urlParams.set('lang', currentLanguage);
+        history.replaceState(null, '', `?${urlParams}`);
+        storeLanguage(currentLanguage);
+        applyLanguage(currentLanguage);
     });
 
     resultsContainer.addEventListener('click', (event) => {
@@ -243,5 +252,5 @@ document.addEventListener('DOMContentLoaded', async function() {
         searchFailed = true;
     }
 
-    applyLanguage(getStoredLanguage());
+    renderSearchResults(currentLanguage);
 });

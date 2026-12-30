@@ -1689,6 +1689,7 @@ section, .section { color: var(--default-color); background-color: var(--backgro
 }
 
 .portfolio-project-cover video,
+.portfolio-project-cover .portfolio-project-cover-image--texture,
 .portfolio-project-cover .portfolio-project-cover-image--hover {
   position: absolute;
   z-index: 1;
@@ -1697,7 +1698,25 @@ section, .section { color: var(--default-color); background-color: var(--backgro
   pointer-events: none;
 }
 
+.portfolio-project-cover-image--texture.is-ready {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .portfolio-project-cover-image--texture.is-ready:not(.is-revealed) {
+    transition: opacity 1.5s ease-in-out 1.1s;
+  }
+}
+
+.portfolio-project-cover-link:focus-visible .portfolio-project-cover-image--texture.is-ready {
+  opacity: 0;
+}
+
 @media (hover: hover) and (pointer: fine) {
+  .portfolio-project-cover-link:hover .portfolio-project-cover-image--texture.is-ready {
+    opacity: 0;
+  }
+
   .portfolio-project-cover-link:hover .portfolio-project-cover-image--hover.is-ready {
     opacity: 1;
   }

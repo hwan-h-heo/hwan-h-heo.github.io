@@ -6,11 +6,11 @@
         <meta name="description" content="Technical articles on sparse 3D generation, neural rendering, mesh processing, CUDA kernels, and production inference optimization." />
         <meta name="author" content="Hwan Heo" />
         <title>3D Generative AI and CUDA Engineering | Hwan Heo</title>
-        <link rel="icon" type="image/x-icon" href="../assets/favicon.ico" />
+        <link rel="icon" type="image/x-icon" href="/assets/favicon.ico" />
         <!-- Google fonts-->
         <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Manrope:wght@500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
         <!-- Blog styles -->
-        <link href="css/blog.css?v=364e56c99f" rel="stylesheet" />
+        <link href="/blogs/css/blog.css?v=8a51aa5497" rel="stylesheet" />
         <link href="/assets/css/site-icons.css?v=32957b8b04" rel="stylesheet" />
         <script async src="https://www.googletagmanager.com/gtag/js?id=G-RF7ETSKPK9"></script>
         <script>
@@ -21,10 +21,13 @@
         </script>
         <script src="/js/site-theme.js?v=10c02144ac"></script>
     <script src="/assets/js/site-icons.js?v=76c23064c5"></script>
-    <link href="css/typography.css?v=72d7cbd204" rel="stylesheet">
+    <link href="/blogs/css/typography.css?v=72d7cbd204" rel="stylesheet">
     <link href="/assets/css/site-theme.css?v=bf7029de49" rel="stylesheet">
     <link href="/blogs/css/site-reading.css?v=b943328cab" rel="stylesheet">
             <link rel="canonical" href="https://hwan-h-heo.github.io/blogs/" />
+    <link rel="alternate" hreflang="en" href="https://hwan-h-heo.github.io/blogs/" />
+    <link rel="alternate" hreflang="ko" href="https://hwan-h-heo.github.io/blogs/kor/" />
+    <link rel="alternate" hreflang="x-default" href="https://hwan-h-heo.github.io/blogs/" />
         <link rel="alternate" type="application/rss+xml" title="Hwan Heo's Blog" href="/blogs/feed.xml" />
         <meta property="og:type" content="website" />
         <meta property="og:title" content="3D Generative AI and CUDA Engineering | Hwan Heo" />
@@ -42,7 +45,7 @@
         <meta name="twitter:title" content="3D Generative AI and CUDA Engineering | Hwan Heo" />
         <meta name="twitter:description" content="Technical articles on sparse 3D generation, neural rendering, mesh processing, CUDA kernels, and production inference optimization." />
         <script type="application/ld+json">{"@context":"https://schema.org","@type":"Blog","name":"Hwan Heo's Blog","url":"https://hwan-h-heo.github.io/blogs/","description":"Technical articles on sparse 3D generation, neural rendering, mesh processing, CUDA kernels, and production inference optimization.","author":{"@type":"Person","@id":"https://hwan-h-heo.github.io/#person","name":"Hwan Heo","url":"https://hwan-h-heo.github.io/"},"image":"https://hwan-h-heo.github.io/assets/generated/social/02ec711c6c5728e2.jpg","inLanguage":"en"}</script>
-        <meta name="site-deploy-version" content="e5e257ce58090d87">
+        <meta name="site-deploy-version" content="97e1a253485e2048">
     <script defer src="/assets/js/deploy-refresh.js?v=ee9c6c8f26"></script>
 </head>
     <body class="blog-home-page site-reading">
@@ -64,7 +67,7 @@
             <div class="blog-home-toolbar-actions">
                 <form id="blog-home-search-form" class="blog-home-search" role="search" data-collapsible-search>
                     <label class="visually-hidden" for="blog-home-search-input">Search posts</label>
-                    <input type="text" id="blog-home-search-input" data-placeholder-i18n="searchPlaceholder" placeholder="Search...">
+                    <input type="text" id="blog-home-search-input" placeholder="Search...">
                     <button type="submit" aria-label="Search">
                         <svg class="site-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/site-icons.svg#icon-search"></use></svg>
                     </button>
@@ -72,7 +75,7 @@
                 <button class="blog-theme-toggle" type="button" data-theme-toggle aria-label="Toggle color theme" aria-pressed="false">
                     <svg class="site-icon" data-icon="moon-stars" aria-hidden="true" focusable="false"><use href="/assets/icons/site-icons.svg#icon-moon-stars"></use></svg>
                 </button>
-                <button id="lang-toggle-main" class="blog-home-language" type="button" aria-label="한국어로 전환" title="한국어로 전환">가</button>
+                <a id="lang-toggle-main" class="blog-home-language" href="/blogs/kor/" hreflang="ko" aria-label="한국어로 전환" title="한국어로 전환">가</a>
             </div>
         </nav>
 
@@ -135,9 +138,6 @@
                         <svg class="site-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/site-icons.svg#icon-arrow-right"></use></svg>
                     </a>
                 </div>
-                <nav class="visually-hidden" aria-label="Available languages">
-                    <a href="/blogs/posts/3d-generation-metrics/" hreflang="en">English</a>, <a href="/blogs/posts/3d-generation-metrics-kor/" hreflang="ko">Korean</a>
-                </nav>
             </article>
     </section>
 
@@ -145,19 +145,19 @@
                 <div class="blog-home-archive-head">
                     <h2 id="blog-home-archive-title">
                         <span class="blog-home-archive-index" aria-hidden="true">02</span>
-                        <span data-i18n="archiveTitle">Articles</span>
+                        <span>Articles</span>
                     </h2>
                     <span class="blog-home-archive-rule" aria-hidden="true"></span>
                     <ul class="blog-home-tabs" role="tablist" aria-label="Blog categories">
                         <li class="blog-home-tab-item" role="presentation">
                             <button class="blog-home-tab is-active" id="posts-tab-control" data-tab-target="#posts-tab" type="button" role="tab" aria-controls="posts-tab" aria-selected="true" tabindex="0">
-                                <span data-i18n="tabPosts">Posts</span>
+                                <span>Posts</span>
                                 <span class="blog-home-tab-count" id="posts-count">25</span>
                             </button>
                         </li>
                         <li class="blog-home-tab-item" role="presentation">
                             <button class="blog-home-tab" id="series-tab-control" data-tab-target="#series-tab" type="button" role="tab" aria-controls="series-tab" aria-selected="false" tabindex="-1">
-                                <span data-i18n="tabSeries">Series</span>
+                                <span>Series</span>
                                 <span class="blog-home-tab-count" id="series-count">4</span>
                             </button>
                         </li>
@@ -187,9 +187,6 @@
                     <div class="post-tag-row"><span class="post-tag">Optimization</span><span class="post-tag-separator" aria-hidden="true">·</span><span class="post-tag">Linear Algebra</span><span class="post-tag-separator" aria-hidden="true">·</span><a class="post-tag" href="/blogs/tags/cuda/">CUDA</a><span class="post-tag-separator" aria-hidden="true">·</span><a class="post-tag" href="/blogs/tags/graphics/">Graphics</a></div>
                 </div>
             </div>
-            <nav class="visually-hidden" aria-label="Available languages">
-                <a href="/blogs/posts/from-pcg-to-muon/" hreflang="en">English</a>, <a href="/blogs/posts/from-pcg-to-muon-kor/" hreflang="ko">Korean</a>
-            </nav>
         </article>
     
         <article class="post-preview post-preview-media-right" data-post-id="260818_quad_remesh" data-post-category="post">
@@ -212,9 +209,6 @@
                     <div class="post-tag-row"><a class="post-tag" href="/blogs/tags/graphics/">Graphics</a></div>
                 </div>
             </div>
-            <nav class="visually-hidden" aria-label="Available languages">
-                <a href="/blogs/posts/quad-remesh/" hreflang="en">English</a>, <a href="/blogs/posts/quad-remesh-kor/" hreflang="ko">Korean</a>
-            </nav>
         </article>
     
         <article class="post-preview post-preview-media-right" data-post-id="260802_cuda_01_gemm" data-post-category="post">
@@ -237,9 +231,6 @@
                     <div class="post-tag-row"><a class="post-tag" href="/blogs/tags/cuda/">CUDA</a></div>
                 </div>
             </div>
-            <nav class="visually-hidden" aria-label="Available languages">
-                <a href="/blogs/posts/gemm-on-nvidia-gpus/" hreflang="en">English</a>, <a href="/blogs/posts/gemm-on-nvidia-gpus-kor/" hreflang="ko">Korean</a>
-            </nav>
         </article>
     
         <article class="post-preview post-preview-media-right" data-post-id="260727_sparse_3d" data-post-category="post">
@@ -254,7 +245,7 @@
                         <span class="post-series-context-value" data-post-series>CUDA</span>
                     </div>
                     <h3 class="post-title" lang="en"><a href="/blogs/posts/optimizing-sparse-3d-generation-inference/">What the Compiler Missed in Sparse 3D Inference</a></h3>
-                    <p class="post-subtitle" lang="en">Why generic compiler paths underperform on dynamic sparse 3D generative models—and how null-context attention removal and model-aware CUDA kernels cut inference</p>
+                    <p class="post-subtitle" lang="en">Why generic compiler paths underperform on dynamic sparse 3D generative models—and how null-context attention removal and model-aware CUDA kernels cut inference latency.</p>
                     <p class="post-meta">
                         <time datetime="2026-07-27">July 27, 2026</time>
                         <span class="post-language-note" data-post-language-note hidden></span>
@@ -262,9 +253,6 @@
                     <div class="post-tag-row"><a class="post-tag" href="/blogs/tags/3d-generation/">3D Generation</a><span class="post-tag-separator" aria-hidden="true">·</span><a class="post-tag" href="/blogs/tags/generative-ai/">Generative AI</a><span class="post-tag-separator" aria-hidden="true">·</span><a class="post-tag" href="/blogs/tags/cuda/">CUDA</a></div>
                 </div>
             </div>
-            <nav class="visually-hidden" aria-label="Available languages">
-                <a href="/blogs/posts/optimizing-sparse-3d-generation-inference/" hreflang="en">English</a>, <a href="/blogs/posts/optimizing-sparse-3d-generation-inference-kor/" hreflang="ko">Korean</a>
-            </nav>
         </article>
     
         <article class="post-preview post-preview-media-right" data-post-id="260115_Varco3D" data-post-category="post">
@@ -287,9 +275,6 @@
                     <div class="post-tag-row"><a class="post-tag" href="/blogs/tags/3d-generation/">3D Generation</a><span class="post-tag-separator" aria-hidden="true">·</span><a class="post-tag" href="/blogs/tags/generative-ai/">Generative AI</a></div>
                 </div>
             </div>
-            <nav class="visually-hidden" aria-label="Available languages">
-                <a href="/blogs/posts/varco3d-a-year-in-review-2025-retrospective/" hreflang="en">English</a>, <a href="/blogs/posts/varco3d-a-year-in-review-2025-retrospective-kor/" hreflang="ko">Korean</a>
-            </nav>
         </article>
     
         <article class="post-preview post-preview-media-right" data-post-id="250823_sdf" data-post-category="post">
@@ -312,9 +297,6 @@
                     <div class="post-tag-row"><a class="post-tag" href="/blogs/tags/graphics/">Graphics</a></div>
                 </div>
             </div>
-            <nav class="visually-hidden" aria-label="Available languages">
-                <a href="/blogs/posts/sdf-and-eikonal-equation/" hreflang="en">English</a>, <a href="/blogs/posts/sdf-and-eikonal-equation-kor/" hreflang="ko">Korean</a>
-            </nav>
         </article>
     
         <article class="post-preview post-preview-media-right" data-post-id="250810_flow" data-post-category="post">
@@ -337,9 +319,6 @@
                     <div class="post-tag-row"><a class="post-tag" href="/blogs/tags/3d-generation/">3D Generation</a><span class="post-tag-separator" aria-hidden="true">·</span><a class="post-tag" href="/blogs/tags/generative-ai/">Generative AI</a></div>
                 </div>
             </div>
-            <nav class="visually-hidden" aria-label="Available languages">
-                <a href="/blogs/posts/from-flow-matching-to-optimal-transport-a-physics-based-view-of-generative-models/" hreflang="en">English</a>, <a href="/blogs/posts/from-flow-matching-to-optimal-transport-a-physics-based-view-of-generative-models-kor/" hreflang="ko">Korean</a>
-            </nav>
         </article>
     
         <article class="post-preview post-preview-media-right" data-post-id="250809_gwn" data-post-category="post">
@@ -362,9 +341,6 @@
                     <div class="post-tag-row"><a class="post-tag" href="/blogs/tags/graphics/">Graphics</a></div>
                 </div>
             </div>
-            <nav class="visually-hidden" aria-label="Available languages">
-                <a href="/blogs/posts/generalized-winding-number/" hreflang="en">English</a>, <a href="/blogs/posts/generalized-winding-number-kor/" hreflang="ko">Korean</a>
-            </nav>
         </article>
     
         <article class="post-preview post-preview-media-right" data-post-id="250710_building_large_3d_2" data-post-category="post">
@@ -387,9 +363,6 @@
                     <div class="post-tag-row"><a class="post-tag" href="/blogs/tags/3d-generation/">3D Generation</a><span class="post-tag-separator" aria-hidden="true">·</span><a class="post-tag" href="/blogs/tags/generative-ai/">Generative AI</a></div>
                 </div>
             </div>
-            <nav class="visually-hidden" aria-label="Available languages">
-                <a href="/blogs/posts/building-large-3d-generative-model-2-vae-and-dit-deep-dive/" hreflang="en">English</a>, <a href="/blogs/posts/building-large-3d-generative-model-2-vae-and-dit-deep-dive-kor/" hreflang="ko">Korean</a>
-            </nav>
         </article>
     
         <article class="post-preview post-preview-media-right" data-post-id="250702_building_large_3d_1" data-post-category="post">
@@ -412,9 +385,6 @@
                     <div class="post-tag-row"><a class="post-tag" href="/blogs/tags/3d-generation/">3D Generation</a><span class="post-tag-separator" aria-hidden="true">·</span><a class="post-tag" href="/blogs/tags/generative-ai/">Generative AI</a></div>
                 </div>
             </div>
-            <nav class="visually-hidden" aria-label="Available languages">
-                <a href="/blogs/posts/building-large-3d-generative-model-1-data-pre-processing/" hreflang="en">English</a>, <a href="/blogs/posts/building-large-3d-generative-model-1-data-pre-processing-kor/" hreflang="ko">Korean</a>
-            </nav>
         </article>
     
         <article class="post-preview post-preview-media-right" data-post-id="250310_model_viewer" data-post-category="post">
@@ -437,9 +407,6 @@
                     <div class="post-tag-row"><a class="post-tag" href="/blogs/tags/web-3d/">Web 3D</a><span class="post-tag-separator" aria-hidden="true">·</span><a class="post-tag" href="/blogs/tags/three-js/">Three.js</a></div>
                 </div>
             </div>
-            <nav class="visually-hidden" aria-label="Available languages">
-                <a href="/blogs/posts/3d-model-viewer-in-web/" hreflang="en">English</a>, <a href="/blogs/posts/3d-model-viewer-in-web-kor/" hreflang="ko">Korean</a>
-            </nav>
         </article>
     
         <article class="post-preview post-preview-media-right" data-post-id="250302_3d_latent_diffusion" data-post-category="post">
@@ -462,15 +429,12 @@
                     <div class="post-tag-row"><a class="post-tag" href="/blogs/tags/3d-generation/">3D Generation</a><span class="post-tag-separator" aria-hidden="true">·</span><a class="post-tag" href="/blogs/tags/generative-ai/">Generative AI</a></div>
                 </div>
             </div>
-            <nav class="visually-hidden" aria-label="Available languages">
-                <a href="/blogs/posts/an-era-of-3d-generation/" hreflang="en">English</a>, <a href="/blogs/posts/an-era-of-3d-generation-kor/" hreflang="ko">Korean</a>
-            </nav>
         </article>
     
                         <div class="blog-home-era-break">
                             <h3>
                                 <span class="blog-home-era-index" aria-hidden="true">03</span>
-                                <span data-i18n="fromArchiveTitle">From the Archive</span>
+                                <span>From the Archive</span>
                             </h3>
                             <span class="blog-home-era-rule" aria-hidden="true"></span>
                         </div>
@@ -494,9 +458,6 @@
                     <div class="post-tag-row"><a class="post-tag" href="/blogs/tags/neural-rendering/">Neural Rendering</a><span class="post-tag-separator" aria-hidden="true">·</span><a class="post-tag" href="/blogs/tags/gaussian-splatting/">Gaussian Splatting</a><span class="post-tag-separator" aria-hidden="true">·</span><a class="post-tag" href="/blogs/tags/web-3d/">Web 3D</a></div>
                 </div>
             </div>
-            <nav class="visually-hidden" aria-label="Available languages">
-                <a href="/blogs/posts/neural-rendering-beyond-photography/" hreflang="en">English</a>, <a href="/blogs/posts/neural-rendering-beyond-photography-kor/" hreflang="ko">Korean</a>
-            </nav>
         </article>
     
         <article class="post-preview" data-post-id="240917_3djs" data-post-category="post">
@@ -519,9 +480,6 @@
                     <div class="post-tag-row"><a class="post-tag" href="/blogs/tags/web-3d/">Web 3D</a><span class="post-tag-separator" aria-hidden="true">·</span><a class="post-tag" href="/blogs/tags/three-js/">Three.js</a><span class="post-tag-separator" aria-hidden="true">·</span><a class="post-tag" href="/blogs/tags/gaussian-splatting/">Gaussian Splatting</a></div>
                 </div>
             </div>
-            <nav class="visually-hidden" aria-label="Available languages">
-                <a href="/blogs/posts/add-gaussian-splatting-to-your-website/" hreflang="en">English</a>, <a href="/blogs/posts/add-gaussian-splatting-to-your-website-kor/" hreflang="ko">Korean</a>
-            </nav>
         </article>
     
         <article class="post-preview" data-post-id="240823_grt" data-post-category="post">
@@ -544,9 +502,6 @@
                     <div class="post-tag-row"><a class="post-tag" href="/blogs/tags/neural-rendering/">Neural Rendering</a><span class="post-tag-separator" aria-hidden="true">·</span><a class="post-tag" href="/blogs/tags/gaussian-splatting/">Gaussian Splatting</a></div>
                 </div>
             </div>
-            <nav class="visually-hidden" aria-label="Available languages">
-                <a href="/blogs/posts/dont-rasterize-but-ray-trace-3d-gaussian/" hreflang="en">English</a>, <a href="/blogs/posts/dont-rasterize-but-ray-trace-3d-gaussian-kor/" hreflang="ko">Korean</a>
-            </nav>
         </article>
     
         <article class="post-preview" data-post-id="240805_gs" data-post-category="post">
@@ -561,7 +516,7 @@
                         <span class="post-series-context-value" data-post-series>Radiance Fields &amp; Gaussian Splatting</span>
                     </div>
                     <h3 class="post-title" lang="en"><a href="/blogs/posts/a-comprehensive-analysis-of-gaussian-splatting-rasterization/">A Comprehensive Analysis of Gaussian Splatting Rasterization</a></h3>
-                    <p class="post-subtitle" lang="en">A ground-up guide to Gaussian Splatting and differentiable rasterization, tracing the mathematics through its CUDA implementation—from projection and covariance</p>
+                    <p class="post-subtitle" lang="en">A ground-up guide to Gaussian Splatting and differentiable rasterization, tracing the mathematics through its CUDA implementation—from projection and covariance to sorting and alpha blending.</p>
                     <p class="post-meta">
                         <time datetime="2024-08-05">August 5, 2024</time>
                         <span class="post-language-note" data-post-language-note hidden></span>
@@ -569,9 +524,6 @@
                     <div class="post-tag-row"><a class="post-tag" href="/blogs/tags/neural-rendering/">Neural Rendering</a><span class="post-tag-separator" aria-hidden="true">·</span><a class="post-tag" href="/blogs/tags/gaussian-splatting/">Gaussian Splatting</a></div>
                 </div>
             </div>
-            <nav class="visually-hidden" aria-label="Available languages">
-                <a href="/blogs/posts/a-comprehensive-analysis-of-gaussian-splatting-rasterization/" hreflang="en">English</a>, <a href="/blogs/posts/a-comprehensive-analysis-of-gaussian-splatting-rasterization-kor/" hreflang="ko">Korean</a>
-            </nav>
         </article>
     
         <article class="post-preview" data-post-id="240721_sfm" data-post-category="post">
@@ -594,9 +546,6 @@
                     <div class="post-tag-row"><a class="post-tag" href="/blogs/tags/neural-rendering/">Neural Rendering</a><span class="post-tag-separator" aria-hidden="true">·</span><a class="post-tag" href="/blogs/tags/gaussian-splatting/">Gaussian Splatting</a></div>
                 </div>
             </div>
-            <nav class="visually-hidden" aria-label="Available languages">
-                <a href="/blogs/posts/radiance-fields-from-deep-based-structure-from-motion/" hreflang="en">English</a>
-            </nav>
         </article>
     
         <article class="post-preview" data-post-id="240602_2dgs" data-post-category="post">
@@ -619,9 +568,6 @@
                     <div class="post-tag-row"><a class="post-tag" href="/blogs/tags/neural-rendering/">Neural Rendering</a><span class="post-tag-separator" aria-hidden="true">·</span><a class="post-tag" href="/blogs/tags/gaussian-splatting/">Gaussian Splatting</a></div>
                 </div>
             </div>
-            <nav class="visually-hidden" aria-label="Available languages">
-                <a href="/blogs/posts/under-the-3d-geometrically-accurate-2d-gaussian-splatting/" hreflang="en">English</a>, <a href="/blogs/posts/under-the-3d-geometrically-accurate-2d-gaussian-splatting-kor/" hreflang="ko">Korean</a>
-            </nav>
         </article>
     
         <article class="post-preview" data-post-id="240426_diffusion_depth" data-post-category="post">
@@ -644,9 +590,6 @@
                     <div class="post-tag-row"><a class="post-tag" href="/blogs/tags/3d-generation/">3D Generation</a><span class="post-tag-separator" aria-hidden="true">·</span><a class="post-tag" href="/blogs/tags/generative-ai/">Generative AI</a></div>
                 </div>
             </div>
-            <nav class="visually-hidden" aria-label="Available languages">
-                <a href="/blogs/posts/is-diffusions-estimated-depth-really-good/" hreflang="en">English</a>, <a href="/blogs/posts/is-diffusions-estimated-depth-really-good-kor/" hreflang="ko">Korean</a>
-            </nav>
         </article>
     
         <article class="post-preview" data-post-id="240308_nerf_practicality" data-post-category="post">
@@ -669,9 +612,6 @@
                     <div class="post-tag-row"><a class="post-tag" href="/blogs/tags/neural-rendering/">Neural Rendering</a><span class="post-tag-separator" aria-hidden="true">·</span><a class="post-tag" href="/blogs/tags/gaussian-splatting/">Gaussian Splatting</a></div>
                 </div>
             </div>
-            <nav class="visually-hidden" aria-label="Available languages">
-                <a href="/blogs/posts/reflections-on-the-practicality-of-nerf/" hreflang="en">English</a>, <a href="/blogs/posts/reflections-on-the-practicality-of-nerf-kor/" hreflang="ko">Korean</a>
-            </nav>
         </article>
     
         <article class="post-preview" data-post-id="240226_sora" data-post-category="post">
@@ -694,9 +634,6 @@
                     <div class="post-tag-row"><a class="post-tag" href="/blogs/tags/3d-generation/">3D Generation</a><span class="post-tag-separator" aria-hidden="true">·</span><a class="post-tag" href="/blogs/tags/generative-ai/">Generative AI</a><span class="post-tag-separator" aria-hidden="true">·</span><a class="post-tag" href="/blogs/tags/neural-rendering/">Neural Rendering</a></div>
                 </div>
             </div>
-            <nav class="visually-hidden" aria-label="Available languages">
-                <a href="/blogs/posts/can-sora-understand-3d/" hreflang="en">English</a>, <a href="/blogs/posts/can-sora-understand-3d-kor/" hreflang="ko">Korean</a>
-            </nav>
         </article>
     
         <article class="post-preview" data-post-id="231130_nerf_in_game" data-post-category="post">
@@ -719,9 +656,6 @@
                     <div class="post-tag-row"><a class="post-tag" href="/blogs/tags/neural-rendering/">Neural Rendering</a><span class="post-tag-separator" aria-hidden="true">·</span><a class="post-tag" href="/blogs/tags/gaussian-splatting/">Gaussian Splatting</a></div>
                 </div>
             </div>
-            <nav class="visually-hidden" aria-label="Available languages">
-                <a href="/blogs/posts/can-nerf-be-used-in-game/" hreflang="en">English</a>, <a href="/blogs/posts/can-nerf-be-used-in-game-kor/" hreflang="ko">Korean</a>
-            </nav>
         </article>
     
         <article class="post-preview" data-post-id="230202_ngp" data-post-category="post">
@@ -744,9 +678,6 @@
                     <div class="post-tag-row"><a class="post-tag" href="/blogs/tags/neural-rendering/">Neural Rendering</a></div>
                 </div>
             </div>
-            <nav class="visually-hidden" aria-label="Available languages">
-                <a href="/blogs/posts/instant-ngp-review-re-implementation/" hreflang="en">English</a>, <a href="/blogs/posts/instant-ngp-review-re-implementation-kor/" hreflang="ko">Korean</a>
-            </nav>
         </article>
     
         <article class="post-preview" data-post-id="211128_fourier" data-post-category="post">
@@ -769,9 +700,6 @@
                     <div class="post-tag-row"><a class="post-tag" href="/blogs/tags/neural-rendering/">Neural Rendering</a></div>
                 </div>
             </div>
-            <nav class="visually-hidden" aria-label="Available languages">
-                <a href="/blogs/posts/why-positional-encoding-makes-nerf-more-powerful/" hreflang="en">English</a>, <a href="/blogs/posts/why-positional-encoding-makes-nerf-more-powerful-kor/" hreflang="ko">Korean</a>
-            </nav>
         </article>
     
                     </div>
@@ -1016,11 +944,10 @@
                 </div>
             </div>
         </footer>
-        <script src="./js/site-data-client.js?v=0f40c26883"></script>
-        <script src="./js/blog-cover-media.js?v=e77a30c9f8"></script>
-        <script src="./js/blog-shell.js?v=fa1da4c03c"></script>
-        <script src="./js/theme-toggle.js?v=02f1278dd5"></script>
-        <script src="./js/main-list.js?v=b47db43865"></script>
+        <script src="/blogs/js/blog-cover-media.js?v=e77a30c9f8"></script>
+        <script src="/blogs/js/blog-shell.js?v=4c34e07d7c"></script>
+        <script src="/blogs/js/theme-toggle.js?v=02f1278dd5"></script>
+        <script src="/blogs/js/main-list.js?v=f417550634"></script>
     </main>
     </body>
 </html>

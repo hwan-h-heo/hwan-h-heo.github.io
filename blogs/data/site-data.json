@@ -29,7 +29,8 @@
       "seoDescription_eng": "Can image-to-3D metrics detect lost mesh detail without ground truth? Try resampling the same orc and compare Uni3D, ULIP-2, CLIP, LPIPS and DINOv2.",
       "seoDescription_kor": "GT mesh 없이 3D 생성 모델을 정량 평가할 수 있을까? 샘플링과 메시 단순화에 따라 Uni3D, ULIP-2, CLIP, LPIPS, DINOv2 등 평가 지표가 어떻게 달라지는지 비교했다.",
       "coverPreviews": {
-        "cover": "/assets/generated/blog-covers/261230_3d_metrics-50dab74e4ab0f9e9.webp"
+        "cover": "/assets/generated/blog-covers/261230_3d_metrics-50dab74e4ab0f9e9.webp",
+        "portfolio": "/assets/generated/blog-covers/261230_3d_metrics-portfolio-50dab74e4ab0f9e9.webp"
       }
     },
     {
@@ -89,8 +90,7 @@
       "seoDescription_eng": "How do you turn a triangle mesh into quads that follow the surface? Explore cross fields, singularities and integer-grid maps with interactive mesh examples.",
       "seoDescription_kor": "삼각형 메시 위에서 사각형의 방향과 연결을 어떻게 정할까? 방향장과 특이점부터 정수 격자 좌표를 구하고 quad mesh를 추출하는 과정까지 직접 돌려 보며 살펴본다.",
       "coverPreviews": {
-        "cover": "/assets/generated/blog-covers/260818_quad_remesh-9466b067653cf839.webp",
-        "portfolio": "/assets/generated/blog-covers/260818_quad_remesh-portfolio-9466b067653cf839.webp"
+        "cover": "/assets/generated/blog-covers/260818_quad_remesh-9466b067653cf839.webp"
       }
     },
     {
@@ -676,24 +676,24 @@
       "eng": "CUDA",
       "kor": "CUDA",
       "description": {
-        "eng": "Where does GPU time go? Trace memory traffic in a CUDA matrix multiplication kernel, then profile and optimize a sparse 3D diffusion model.",
-        "kor": "GPU는 어디에 시간을 쓸까? CUDA 행렬곱 커널의 메모리 접근을 따라가고, 실제 sparse 3D 생성 모델의 추론 병목을 찾아 줄여 본다."
+        "eng": "What keeps Tensor Cores waiting? Trace data movement in CUDA matrix multiplication (GEMM), from naive loads to shared memory tiling. Then see what torch.compile missed in VARCO 3D and how kernel fusion and a shortcut for null-context attention cut inference time.",
+        "kor": "CUDA 행렬곱(GEMM) 커널을 돌리는데 왜 Tensor Core가 놀고 있을까? 공유 메모리 타일링으로 데이터를 재사용하는 원리를 살펴본다. VARCO 3D에서는 torch.compile이 놓친 연산을 찾아 커널 퓨전과 null-context attention 최적화로 추론 시간을 줄였다."
       }
     },
     "nerf-and-gs": {
       "eng": "Radiance Fields & Gaussian Splatting",
       "kor": "Radiance Fields & Gaussian Splatting",
       "description": {
-        "eng": "How do photographs become a scene you can move through? Explore camera estimation, NeRF, Gaussian Splatting and the CUDA code behind the renderer.",
-        "kor": "여러 장의 사진으로 자유롭게 둘러볼 수 있는 장면을 어떻게 만들까? 카메라 추정부터 NeRF와 Gaussian Splatting, 렌더러의 CUDA 구현까지 따라간다."
+        "eng": "How do you render a view that no camera captured? Rebuild Instant-NGP’s multiresolution hash encoding for NeRF in PyTorch, trace 3D Gaussian Splatting through its CUDA rasterizer, and see how 2D Gaussian Splatting changes the reconstructed surface.",
+        "kor": "사진을 찍지 않은 위치에서 바라본 장면은 어떻게 그릴까? NeRF를 학습하기 위해 Instant-NGP의 다중 해상도 해시 인코딩을 PyTorch로 구현하고, 3D Gaussian Splatting의 CUDA 래스터라이저를 수식과 함께 읽어 본다. 2D Gaussian Splatting에서 표면 복원이 달라지는 이유도 살펴본다."
       }
     },
     "3d-generation": {
       "eng": "3D AI",
       "kor": "3D AI",
       "description": {
-        "eng": "How do you train a 3D generative model and tell if it got better? Follow a mesh from data preparation through the VAE and DiT to inference and evaluation.",
-        "kor": "3D 생성 모델을 어떻게 학습하고, 더 좋아졌다는 건 어떻게 알 수 있을까? 메시 전처리부터 VAE와 DiT 설계, 추론 최적화, 생성 품질 평가까지 다룬다."
+        "eng": "How do you train an image-to-3D model and tell if it got better? From mesh preprocessing to VARCO 3D, these notes compare VecSet and sparse voxel VAEs, explore diffusion transformers (DiT), and test whether Uni3D and DINOv2 notice when an orc loses its wrinkles.",
+        "kor": "3D 생성 모델을 어떻게 학습하고, 더 좋아졌다는 건 어떻게 알 수 있을까? VARCO 3D를 개발하며 고민한 메시 전처리, VecSet과 sparse voxel VAE의 차이, Diffusion Transformer(DiT) 설계를 다룬다. 오크 얼굴의 주름이 사라지면 Uni3D와 DINOv2 점수에도 차이가 날까?"
       }
     },
     "linear-algebra": {
@@ -708,8 +708,8 @@
       "eng": "Computer Graphics",
       "kor": "Computer Graphics",
       "description": {
-        "eng": "How do you tell which side of a mesh is inside, or where an edge loop should go? Explore signed distance fields, quad remeshing and their solvers.",
-        "kor": "메시의 안과 밖은 어떻게 구분할까? 사각형의 모서리는 어디로 이어져야 할까? 부호 거리 함수부터 quad remeshing을 위한 최적화까지 살펴본다."
+        "eng": "The generalized winding number helps distinguish inside from outside on a mesh with holes. The Eikonal equation describes how a signed distance field (SDF) varies in space. In quad remeshing, can Muon rival PCG at fitting an integer grid to a cross field?",
+        "kor": "구멍 난 메시의 안과 밖은 어떻게 구분할까? Generalized Winding Number로 내부를 판별하는 법과 부호 거리 함수(SDF)가 Eikonal 방정식을 만족하는 이유를 살펴본다. Quad remeshing에서는 방향장에 맞춰 정수 격자를 만드는 문제를 두고 PCG와 Muon을 비교해 봤다."
       }
     }
   },
@@ -739,9 +739,9 @@
       "organization": "NC AI",
       "period": "2025–Present",
       "accolade": "30K+ users · 300K+ assets generated",
-      "image": "assets/thumbnails/varco3d-dragon-bust.webp",
-      "hoverImage": "assets/thumbnails/varco3d-dragon-bust-reversed.webp",
-      "alt": "A dragon bust with bare geometry on the left and bronze-red scales on the right"
+      "image": "assets/thumbnails/varco3d-red-dragon-head-texture.webp",
+      "geometryImage": "assets/thumbnails/varco3d-red-dragon-head-geometry.webp",
+      "alt": "A roaring dragon with long curved horns and overlapping scales, shown in bare geometry and in full color"
     },
     {
       "id": "capa",
@@ -965,8 +965,8 @@
       "teaserAlt": "Graphite saddle sculpture with highlighted cyan Muon and silver PCG update paths and iteration markers"
     },
     {
-      "id": "260818_quad_remesh",
-      "teaserAlt": "Dragon surface split between shaded geometry and quad wireframe"
+      "id": "261230_3d_metrics",
+      "teaserAlt": "An orc shown as a detailed mesh on the left and a sample of 10,000 points on the right"
     },
     {
       "id": "260727_sparse_3d",

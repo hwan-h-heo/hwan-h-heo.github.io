@@ -581,6 +581,12 @@
             const preferredLanguage = localStorage.getItem('language');
             if (config.alternateHref || !['eng', 'kor'].includes(preferredLanguage)) {
                 localStorage.setItem('language', config.lang);
+            } else if (config.alternateListings && preferredLanguage === config.alternateLang) {
+                document.documentElement.dataset.listingLanguage = preferredLanguage;
+                document.querySelectorAll('[data-listing-home], .post-hero-series a, a.post-tag').forEach(link => {
+                    const href = config.alternateListings[link.pathname];
+                    if (href) link.href = href;
+                });
             }
         } catch (error) {
             console.warn('Failed to persist language preference:', error);
