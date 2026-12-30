@@ -1,7 +1,7 @@
 <link rel="stylesheet" href="/blogs/posts/261230_3d_metrics/assets/metrics.css">
 <script defer src="/blogs/posts/261230_3d_metrics/assets/metrics.js"></script>
 
-The evaluation metric I’ve used most often while training 3D generative models is probably my own eyes.
+The evaluation metric I’ve used most often while [training 3D generative models](/blogs/posts/building-large-3d-generative-model-2-vae-and-dit-deep-dive/) is probably my own eyes.
 
 I keep a folder of illustrations around for testing. Every time I get a new checkpoint, I run it on the same images and spend a while spinning the results around in a mesh viewer. At this point I can usually tell you where a model is going to screw up just by looking at the input.
 
@@ -94,7 +94,7 @@ The vise went from 48,289,294 triangles to 98,800 and still looks pretty good. A
 
 **Is the original necessarily the better mesh?** In places I actually prefer the 100K version. QEM cleaned up some of the little bumps. Zoom in on the base, though, and the edges of the grooves have softened quite a bit. I wanted to know how much of that difference would show up in the scores.
 
-I also resampled each original as a signed distance field on a 256³ grid and ran Marching Cubes. Mean silhouette IoU came out to 94.31%. On this dragon you can skip the zoom.
+I also resampled each original as a [signed distance field](/blogs/posts/sdf-and-eikonal-equation/) on a 256³ grid and ran Marching Cubes. Mean silhouette IoU came out to 94.31%. On this dragon you can skip the zoom.
 
 <figure class="post-media gm-figure gm-wings">
   <div class="gm-grid gm-pair">

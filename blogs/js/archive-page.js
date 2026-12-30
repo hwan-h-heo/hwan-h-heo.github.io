@@ -1,5 +1,7 @@
 (function() {
     const button = document.getElementById('lang-toggle-main');
+    const intro = document.querySelector('[data-archive-kor]');
+    const englishIntro = intro?.textContent;
     if (!button) {
         return;
     }
@@ -18,6 +20,10 @@
         button.textContent = language === 'eng' ? '가' : 'A';
         button.setAttribute('aria-label', targetLabel);
         button.setAttribute('title', targetLabel);
+        if (intro) {
+            intro.lang = language === 'kor' ? 'ko' : 'en';
+            intro.textContent = language === 'kor' ? intro.dataset.archiveKor : englishIntro;
+        }
         updateArchiveCards(language);
     }
 

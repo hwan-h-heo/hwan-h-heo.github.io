@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
-    <meta name="description" content="Manifold 위의 integer grid 설계. Tri-mesh decimation 과는 근본적으로 다른 접근법을 가진 Quad remeshing 을 이해해보기." />
+    <meta name="description" content="삼각형 메시 위에서 사각형의 방향과 연결을 어떻게 정할까? 방향장과 특이점부터 정수 격자 좌표를 구하고 quad mesh를 추출하는 과정까지 직접 돌려 보며 살펴본다." />
     <meta name="keywords" content="post, graphics, Graphics, 3D graphics, computer vision, machine learning" />
     <meta name="author" content="Hwan Heo" />
     <link rel="canonical" href="https://hwan-h-heo.github.io/blogs/posts/quad-remesh-kor/" />
@@ -12,8 +12,8 @@
     <link rel="alternate" hreflang="x-default" href="https://hwan-h-heo.github.io/blogs/posts/quad-remesh/" />
     <meta property="og:type" content="article" />
     <meta property="og:url" content="https://hwan-h-heo.github.io/blogs/posts/quad-remesh-kor/" />
-    <meta property="og:title" content="Quad Remesh 톺아보기" />
-    <meta property="og:description" content="Manifold 위의 integer grid 설계. Tri-mesh decimation 과는 근본적으로 다른 접근법을 가진 Quad remeshing 을 이해해보기." />
+    <meta property="og:title" content="Quad Remesh 톺아보기 — 방향장과 정수 격자로 사각형 메시 만들기" />
+    <meta property="og:description" content="삼각형 메시 위에서 사각형의 방향과 연결을 어떻게 정할까? 방향장과 특이점부터 정수 격자 좌표를 구하고 quad mesh를 추출하는 과정까지 직접 돌려 보며 살펴본다." />
     <meta property="og:image" content="https://hwan-h-heo.github.io/assets/generated/social/1e48115f5545e583.jpg" />
     <meta property="og:image:secure_url" content="https://hwan-h-heo.github.io/assets/generated/social/1e48115f5545e583.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
@@ -24,15 +24,15 @@
     <meta name="twitter:image:alt" content="Quad Remesh 톺아보기 cover image" />
     <meta property="og:site_name" content="HwanHeo's Blog" />
     <meta property="article:published_time" content="2026-10-06T00:00:00.000Z" />
-    <meta property="article:modified_time" content="2026-12-24T00:00:00.000Z" />
+    <meta property="article:modified_time" content="2026-12-30T00:00:00.000Z" />
     <meta property="article:author" content="Hwan Heo" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:url" content="https://hwan-h-heo.github.io/blogs/posts/quad-remesh-kor/" />
-    <meta name="twitter:title" content="Quad Remesh 톺아보기" />
-    <meta name="twitter:description" content="Manifold 위의 integer grid 설계. Tri-mesh decimation 과는 근본적으로 다른 접근법을 가진 Quad remeshing 을 이해해보기." />
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Quad Remesh 톺아보기","description":"Manifold 위의 integer grid 설계. Tri-mesh decimation 과는 근본적으로 다른 접근법을 가진 Quad remeshing 을 이해해보기.","url":"https://hwan-h-heo.github.io/blogs/posts/quad-remesh-kor/","mainEntityOfPage":"https://hwan-h-heo.github.io/blogs/posts/quad-remesh-kor/","image":["https://hwan-h-heo.github.io/assets/generated/social/1e48115f5545e583.jpg"],"author":{"@type":"Person","@id":"https://hwan-h-heo.github.io/#person","name":"Hwan Heo","url":"https://hwan-h-heo.github.io/"},"publisher":{"@type":"Person","@id":"https://hwan-h-heo.github.io/#person","name":"Hwan Heo","url":"https://hwan-h-heo.github.io/"},"datePublished":"2026-10-06","dateModified":"2026-12-24","inLanguage":"ko"}</script>
+    <meta name="twitter:title" content="Quad Remesh 톺아보기 — 방향장과 정수 격자로 사각형 메시 만들기" />
+    <meta name="twitter:description" content="삼각형 메시 위에서 사각형의 방향과 연결을 어떻게 정할까? 방향장과 특이점부터 정수 격자 좌표를 구하고 quad mesh를 추출하는 과정까지 직접 돌려 보며 살펴본다." />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Quad Remesh 톺아보기","description":"삼각형 메시 위에서 사각형의 방향과 연결을 어떻게 정할까? 방향장과 특이점부터 정수 격자 좌표를 구하고 quad mesh를 추출하는 과정까지 직접 돌려 보며 살펴본다.","url":"https://hwan-h-heo.github.io/blogs/posts/quad-remesh-kor/","mainEntityOfPage":"https://hwan-h-heo.github.io/blogs/posts/quad-remesh-kor/","image":["https://hwan-h-heo.github.io/assets/generated/social/1e48115f5545e583.jpg"],"author":{"@type":"Person","@id":"https://hwan-h-heo.github.io/#person","name":"Hwan Heo","url":"https://hwan-h-heo.github.io/"},"publisher":{"@type":"Person","@id":"https://hwan-h-heo.github.io/#person","name":"Hwan Heo","url":"https://hwan-h-heo.github.io/"},"datePublished":"2026-10-06","dateModified":"2026-12-30","inLanguage":"ko"}</script>
 
-    <title>Quad Remesh 톺아보기 | Hwan Heo</title>
+    <title>Quad Remesh 톺아보기 — 방향장과 정수 격자로 사각형 메시 만들기 | Hwan Heo</title>
     <link rel="icon" type="image/x-icon" href="/assets/favicon.ico" />
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Manrope:wght@500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link href="/blogs/css/blog.css?v=364e56c99f" rel="stylesheet" />
@@ -54,7 +54,7 @@
         <script src="/js/site-theme.js?v=10c02144ac"></script>
     <link href="/assets/css/site-theme.css?v=bf7029de49" rel="stylesheet">
     <link href="/blogs/css/site-reading.css?v=b943328cab" rel="stylesheet">
-    <meta name="site-deploy-version" content="2ce923422a593326">
+    <meta name="site-deploy-version" content="e5e257ce58090d87">
     <script defer src="/assets/js/deploy-refresh.js?v=ee9c6c8f26"></script>
 </head>
 <body class="blog-post-page site-reading">

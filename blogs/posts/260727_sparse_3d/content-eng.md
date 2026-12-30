@@ -3,7 +3,7 @@
 
 Sparse 3D Generation is difficult to optimize. The number of active tokens changes for every input, and that variability limits the effectiveness of general-purpose optimization tools such as TensorRT and `torch.compile`.
 
-This article describes how, in VARCO3D 2.0, we **replaced unconditional cross-attention with a fixed-vector path** and fused memory-bound tensor paths with custom CUDA kernels and cuBLASLt epilogues, reducing 15-step denoise latency on A100 BF16 by **`25.66%`** on an equal-weighted average across assets. It also separates a bitwise-exact null-context path from tolerance-qualified fusion paths and lays out the numerical contract for validating and falling back in production.
+This article describes how, in [VARCO3D 2.0](/blogs/posts/varco3d-a-year-in-review-2025-retrospective/), we **replaced unconditional cross-attention with a fixed-vector path** and fused memory-bound tensor paths with custom CUDA kernels and cuBLASLt epilogues, reducing 15-step denoise latency on A100 BF16 by **`25.66%`** on an equal-weighted average across assets. It also separates a bitwise-exact null-context path from tolerance-qualified fusion paths and lays out the numerical contract for validating and falling back in production.
 
 ## Opening the Loop
 
@@ -25,7 +25,7 @@ When the Agent probed a sparse transformer block with Dynamo, it found that a si
 - layout and cache based on Python slice, list, and dict
 - Python control flow in the `FlashAttention` dispatcher
 
-In existing A100 measurements, even the path that compiled only the MLP failed to produce stable wall-time gains, and BF16 result differences appeared. In the profiler, about 87.6% of the total cost was already being spent in FlashAttention and cuBLAS/cuBLASLt GEMM.
+In existing A100 measurements, even the path that compiled only the MLP failed to produce stable wall-time gains, and BF16 result differences appeared. In the profiler, about 87.6% of the total cost was already being spent in FlashAttention and [cuBLAS/cuBLASLt GEMM](/blogs/posts/gemm-on-nvidia-gpus/).
 
 ***Agent's answer:***
 

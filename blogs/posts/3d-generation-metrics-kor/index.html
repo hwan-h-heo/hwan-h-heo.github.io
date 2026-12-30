@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
-    <meta name="description" content="GT mesh가 없는 이미지 한 장으로 3D 생성 모델이 얼마나 좋아졌는지 알 수 있을까?" />
+    <meta name="description" content="GT mesh 없이 3D 생성 모델을 정량 평가할 수 있을까? 샘플링과 메시 단순화에 따라 Uni3D, ULIP-2, CLIP, LPIPS, DINOv2 등 평가 지표가 어떻게 달라지는지 비교했다." />
     <meta name="keywords" content="post, 3d-generation, 3D Generation, Evaluation, 3D graphics, computer vision, machine learning" />
     <meta name="author" content="Hwan Heo" />
     <link rel="canonical" href="https://hwan-h-heo.github.io/blogs/posts/3d-generation-metrics-kor/" />
@@ -12,8 +12,8 @@
     <link rel="alternate" hreflang="x-default" href="https://hwan-h-heo.github.io/blogs/posts/3d-generation-metrics/" />
     <meta property="og:type" content="article" />
     <meta property="og:url" content="https://hwan-h-heo.github.io/blogs/posts/3d-generation-metrics-kor/" />
-    <meta property="og:title" content="3D Generation Metrics Are All Shit (Korean)" />
-    <meta property="og:description" content="GT mesh가 없는 이미지 한 장으로 3D 생성 모델이 얼마나 좋아졌는지 알 수 있을까?" />
+    <meta property="og:title" content="3D 생성 모델 평가 지표의 한계 — 3D Generation Metrics Are All Shit" />
+    <meta property="og:description" content="GT mesh 없이 3D 생성 모델을 정량 평가할 수 있을까? 샘플링과 메시 단순화에 따라 Uni3D, ULIP-2, CLIP, LPIPS, DINOv2 등 평가 지표가 어떻게 달라지는지 비교했다." />
     <meta property="og:image" content="https://hwan-h-heo.github.io/assets/generated/social/02ec711c6c5728e2.jpg" />
     <meta property="og:image:secure_url" content="https://hwan-h-heo.github.io/assets/generated/social/02ec711c6c5728e2.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
@@ -28,11 +28,11 @@
     <meta property="article:author" content="Hwan Heo" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:url" content="https://hwan-h-heo.github.io/blogs/posts/3d-generation-metrics-kor/" />
-    <meta name="twitter:title" content="3D Generation Metrics Are All Shit (Korean)" />
-    <meta name="twitter:description" content="GT mesh가 없는 이미지 한 장으로 3D 생성 모델이 얼마나 좋아졌는지 알 수 있을까?" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"3D Generation Metrics Are All Shit","description":"GT mesh가 없는 이미지 한 장으로 3D 생성 모델이 얼마나 좋아졌는지 알 수 있을까?","url":"https://hwan-h-heo.github.io/blogs/posts/3d-generation-metrics-kor/","mainEntityOfPage":"https://hwan-h-heo.github.io/blogs/posts/3d-generation-metrics-kor/","image":["https://hwan-h-heo.github.io/assets/generated/social/02ec711c6c5728e2.jpg"],"author":{"@type":"Person","@id":"https://hwan-h-heo.github.io/#person","name":"Hwan Heo","url":"https://hwan-h-heo.github.io/"},"publisher":{"@type":"Person","@id":"https://hwan-h-heo.github.io/#person","name":"Hwan Heo","url":"https://hwan-h-heo.github.io/"},"datePublished":"2026-12-30","dateModified":"2026-12-30","inLanguage":"ko"}</script>
+    <meta name="twitter:title" content="3D 생성 모델 평가 지표의 한계 — 3D Generation Metrics Are All Shit" />
+    <meta name="twitter:description" content="GT mesh 없이 3D 생성 모델을 정량 평가할 수 있을까? 샘플링과 메시 단순화에 따라 Uni3D, ULIP-2, CLIP, LPIPS, DINOv2 등 평가 지표가 어떻게 달라지는지 비교했다." />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"3D Generation Metrics Are All Shit","description":"GT mesh 없이 3D 생성 모델을 정량 평가할 수 있을까? 샘플링과 메시 단순화에 따라 Uni3D, ULIP-2, CLIP, LPIPS, DINOv2 등 평가 지표가 어떻게 달라지는지 비교했다.","url":"https://hwan-h-heo.github.io/blogs/posts/3d-generation-metrics-kor/","mainEntityOfPage":"https://hwan-h-heo.github.io/blogs/posts/3d-generation-metrics-kor/","image":["https://hwan-h-heo.github.io/assets/generated/social/02ec711c6c5728e2.jpg"],"author":{"@type":"Person","@id":"https://hwan-h-heo.github.io/#person","name":"Hwan Heo","url":"https://hwan-h-heo.github.io/"},"publisher":{"@type":"Person","@id":"https://hwan-h-heo.github.io/#person","name":"Hwan Heo","url":"https://hwan-h-heo.github.io/"},"datePublished":"2026-12-30","dateModified":"2026-12-30","inLanguage":"ko"}</script>
 
-    <title>3D Generation Metrics Are All Shit (Korean) | Hwan Heo</title>
+    <title>3D 생성 모델 평가 지표의 한계 — 3D Generation Metrics Are All Shit | Hwan Heo</title>
     <link rel="icon" type="image/x-icon" href="/assets/favicon.ico" />
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Manrope:wght@500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link href="/blogs/css/blog.css?v=364e56c99f" rel="stylesheet" />
@@ -52,7 +52,7 @@
         <script src="/js/site-theme.js?v=10c02144ac"></script>
     <link href="/assets/css/site-theme.css?v=bf7029de49" rel="stylesheet">
     <link href="/blogs/css/site-reading.css?v=b943328cab" rel="stylesheet">
-    <meta name="site-deploy-version" content="2ce923422a593326">
+    <meta name="site-deploy-version" content="e5e257ce58090d87">
     <script defer src="/assets/js/deploy-refresh.js?v=ee9c6c8f26"></script>
 </head>
 <body class="blog-post-page site-reading">
@@ -174,7 +174,7 @@
 <link rel="stylesheet" href="/blogs/posts/261230_3d_metrics/assets/metrics.css?v=19697b06ea">
 <script defer src="/blogs/posts/261230_3d_metrics/assets/metrics.js?v=169dd9c30f"></script>
 
-<p>3D 생성 모델을 학습하면서 가장 많이 쓴 evaluation metric은 아무래도 내 눈인 것 같다.</p>
+<p><a href="/blogs/posts/building-large-3d-generative-model-2-vae-and-dit-deep-dive-kor/">3D 생성 모델을 학습</a>하면서 가장 많이 쓴 evaluation metric은 아무래도 내 눈인 것 같다.</p>
 <p>테스트용으로 모아 놓은 illustration들이 있다. 새로 학습한 모델이 나올 때마다 이 이미지들로 3D를 쭉 생성해 놓고 하나씩 돌려 본다. 하도 같은 것만 보다 보니 이제는 어떤 이미지를 넣으면 어디가 어떻게 망가질지까지 대충 외우고 있다.</p>
 <p>가령 아래 Orc를 띄워 놓으면 일단 얼굴부터 확대한다. 미간에 깊게 파인 주름도 주름인데, 개인적으로는 눈 바로 밑에 자글자글한 잔주름이 얼마나 살아 있는지가 더 궁금하다.</p>
 <figure class="post-media gm-figure gm-sampling post-media--editorial" data-initial-mesh="orc">
@@ -241,7 +241,7 @@
 
 <p>Vise는 48,289,294개에서 98,800개까지 줄였는데도 꽤 멀쩡하다. 아홉 개를 각각 여덟 방향에서 원본과 비교해 봤더니 silhouette IoU가 평균 99.42%였다.</p>
 <p>그런데 <strong>원본이 무조건 더 좋은 mesh인가?</strong> 나도 자잘한 요철이 정리된 100K 쪽이 더 마음에 드는 부분이 있다. 그래도 받침대를 확대해 보면 홈의 모서리가 꽤 무뎌졌다. 이 정도 차이가 점수에 얼마나 반영될지 궁금했다.</p>
-<p>같은 원본을 256³ grid에 SDF로 다시 샘플링한 뒤 Marching Cubes로도 뽑아 봤다. 이쪽은 평균 IoU가 94.31%다. 아래 Dragon쯤 되면 굳이 확대할 필요도 없다.</p>
+<p>같은 원본을 256³ grid에 <a href="/blogs/posts/sdf-and-eikonal-equation-kor/">SDF로 다시 샘플링</a>한 뒤 Marching Cubes로도 뽑아 봤다. 이쪽은 평균 IoU가 94.31%다. 아래 Dragon쯤 되면 굳이 확대할 필요도 없다.</p>
 <figure class="post-media gm-figure gm-wings post-media--editorial">
   <div class="gm-grid gm-pair">
     <div><span>원본</span><img src="/blogs/posts/261230_3d_metrics/assets/dragon-original.webp" width="1024" height="1024" alt="얇은 날개 막이 남아 있는 Dragon" data-reading-surface="original" decoding="async" loading="lazy"></div>
