@@ -576,13 +576,14 @@ or additional accent color. Below `768px`, stack projects media-first; signal
 the flagship with its larger title, fuller editorial brief, and closing space
 rather than a different surface.
 
-The VARCO 3D flagship cover centers the Bronze Red Dragon Bust from 3.0
-Preview on Explore. Keep the entire silhouette visible from horns to base.
-Show bare geometry on the left and the textured eye and muzzle on the right.
-On fine-pointer hover or keyboard focus, swap the two halves in a single
-crossfade with no shift in position or scale. Touch layouts retain the initial
-view. Remove the transition duration under reduced motion. Keep both states
-free of labels and interface chrome.
+The VARCO 3D flagship cover uses two aligned renders of Red Dragon Head.
+Keep the full silhouette visible from the tips of the horns to the neck.
+Use a 1290 × 750 frame with the model filling 95% of its height.
+Hold the full geometry view for 1.1 seconds, then fade in the matching
+textured render over 1.5 seconds once the card is visible. Fine-pointer hover
+and keyboard focus reveal the geometry again. Keep the camera fixed and both
+states free of labels. A tap opens the project. Skip motion under reduced
+motion and retain the geometry alone when data saving is enabled.
 
 For the compact project rows, fill the common `16 / 9.4` frame with a result
 that reads at 300 px. Keep these covers at their original brightness in both

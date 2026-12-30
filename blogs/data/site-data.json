@@ -848,9 +848,9 @@
       "organization": "NC AI",
       "period": "2025–Present",
       "accolade": "30K+ users · 300K+ assets generated",
-      "image": "assets/thumbnails/varco3d-dragon-bust.webp",
-      "hoverImage": "assets/thumbnails/varco3d-dragon-bust-reversed.webp",
-      "alt": "A dragon bust with bare geometry on the left and bronze-red scales on the right"
+      "image": "assets/thumbnails/varco3d-red-dragon-head-texture.webp",
+      "geometryImage": "assets/thumbnails/varco3d-red-dragon-head-geometry.webp",
+      "alt": "A roaring dragon with long curved horns and overlapping scales, shown in bare geometry and in full color"
     },
     {
       "id": "capa",

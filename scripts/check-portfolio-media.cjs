@@ -14,10 +14,24 @@ async function checkMedia(browser, base) {
         'The static cover must not fetch chapter media or duplicate data');
     await page.locator('.pbr-actions a[href="#portfolio"]').click();
     const dragon = page.locator('[data-project-id="varco3d"] .portfolio-project-cover-link');
-    await dragon.locator('img').first().evaluate(image => image.decode());
-    assert(!requests.some(path => /reversed|deepsfm-cameras|2dgs-viewer-diagnostics/.test(path)));
+    const texture = dragon.locator('.portfolio-project-cover-image--texture');
+    const expectTexture = opacity => page.waitForFunction(value => {
+        const image = document.querySelector('[data-project-id="varco3d"] .portfolio-project-cover-image--texture');
+        return image.classList.contains('is-ready') && Number(getComputedStyle(image).opacity) === value;
+    }, opacity);
+    await expectTexture(0);
+    assert(!requests.some(path => /deepsfm-cameras|2dgs-viewer-diagnostics/.test(path)));
+    const geometry = dragon.locator('.portfolio-project-cover-image--base');
+    await expectTexture(1);
+    const bounds = await geometry.boundingBox();
+    assert.deepEqual(await texture.boundingBox(), bounds);
+    assert(await texture.evaluate(image => image.complete && image.naturalWidth > 0));
     await dragon.hover();
-    await dragon.locator('img.is-ready').waitFor();
+    await expectTexture(0);
+    assert.deepEqual(await geometry.boundingBox(), bounds);
+    await page.mouse.move(1, 1);
+    await expectTexture(1);
+    assert.deepEqual(await texture.boundingBox(), bounds);
     await page.locator('button[data-portfolio-view="all"]').click();
 
     const boxes = page.locator('.portfolio-project-cover-link:has(video)');
@@ -64,6 +78,16 @@ async function checkMedia(browser, base) {
             if (/_teaser\.mp4|hero-sculpture\.js/.test(request.url())) media.push(request.url());
         });
         await quiet.goto(base + '/#portfolio');
+        const still = quiet.locator('[data-project-id="varco3d"] .portfolio-project-cover-image--texture');
+        if (preference === 'saveData') {
+            assert.equal(await still.getAttribute('src'), null);
+        } else {
+            await quiet.waitForFunction(() => {
+                const image = document.querySelector('.portfolio-project-cover-image--texture.is-ready');
+                return image && getComputedStyle(image).opacity === '1';
+            });
+            if (preference === 'reduced') assert.equal(await still.evaluate(image => getComputedStyle(image).transitionDuration), '0s');
+        }
         await quiet.locator('button[data-portfolio-view="all"]').click();
         const link = quiet.locator('[data-project-id="deepsfm"] .portfolio-project-cover-link');
         if (touch) {

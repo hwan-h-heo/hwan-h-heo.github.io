@@ -131,7 +131,7 @@ siteData.featuredPortfolioPosts.forEach((item) => {
     if (item.teaserImage) checkReference(metadataPath, { kind: 'image', value: item.teaserImage });
 });
 siteData.portfolioProjects.forEach((project) => {
-    ['image', 'hoverImage', 'video', 'poster'].forEach((key) => {
+    ['image', 'geometryImage', 'hoverImage', 'video', 'poster'].forEach((key) => {
         if (project[key]) {
             checkReference(metadataPath, { kind: key === 'video' ? 'video' : 'image', value: project[key] });
         }

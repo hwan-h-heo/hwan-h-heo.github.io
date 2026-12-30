@@ -20,13 +20,17 @@
 
     function renderMedia(project) {
         const alt = escapeHtml(project.alt || project.title);
-        const image = project.image || project.poster;
+        const image = project.geometryImage || project.image || project.poster;
         const still = image
             ? `<img class="portfolio-project-cover-image portfolio-project-cover-image--base" src="${escapeHtml(image)}" alt="${alt}" loading="lazy" decoding="async">`
             : '';
         if (project.video) {
             return `${still}
                 <video data-src="${escapeHtml(project.video)}" preload="none" loop muted playsinline aria-hidden="true"></video>`;
+        }
+        if (project.geometryImage && project.image) {
+            return `${still}
+                <img class="portfolio-project-cover-image portfolio-project-cover-image--texture" data-src="${escapeHtml(project.image)}" alt="" aria-hidden="true" decoding="async">`;
         }
         if (project.hoverImage) {
             return `${still}

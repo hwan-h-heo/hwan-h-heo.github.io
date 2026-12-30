@@ -266,7 +266,7 @@ function validatePortfolioProjectShape(project, index, errors) {
 
     ['id', 'title', 'summary', 'url', 'typeLabel', 'organization', 'period']
         .forEach((key) => validateStringField(project, key, errors, label));
-    ['accolade', 'image', 'hoverImage', 'video', 'poster', 'alt']
+    ['accolade', 'image', 'geometryImage', 'hoverImage', 'video', 'poster', 'alt']
         .forEach((key) => validateStringField(project, key, errors, label, false));
 
     if (!Array.isArray(project.categories) || project.categories.length === 0) {
@@ -322,7 +322,7 @@ function validatePortfolioProjectShape(project, index, errors) {
     }
 
     validateLocalFileReference(project.url, errors, label, 'url', { allowGeneratedProjectRoute: true });
-    ['image', 'hoverImage', 'video', 'poster'].forEach((key) => {
+    ['image', 'geometryImage', 'hoverImage', 'video', 'poster'].forEach((key) => {
         if (project[key] && isExternalUrl(project[key])) {
             errors.push(`"${key}" in ${label} must be local.`);
         }

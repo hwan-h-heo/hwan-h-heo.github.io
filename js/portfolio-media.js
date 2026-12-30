@@ -2,11 +2,52 @@ function initPortfolioBoxes(root = document) {
   const pointer = matchMedia('(hover: hover) and (pointer: fine)');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
+  function revealTexture(box, texture) {
+    const geometry = box.querySelector('.portfolio-project-cover-image--base');
+    let visible = false;
+    let decoded = false;
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.intersectionRatio >= 0.4;
+      show();
+    }, { threshold: 0.4 });
+
+    function disconnect() {
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', show);
+      document.removeEventListener('portfolio:chapter-change', show);
+    }
+
+    function show() {
+      if (!visible || document.hidden || box.closest('[inert]') || navigator.connection?.saveData) return;
+      if (!texture.hasAttribute('src')) {
+        texture.src = texture.dataset.src;
+        Promise.all([geometry.decode(), texture.decode()]).then(() => {
+          decoded = true;
+          show();
+        }).catch(disconnect);
+        return;
+      }
+      if (!decoded) return;
+      disconnect();
+      texture.classList.add('is-ready');
+      texture.addEventListener('transitionend', () => texture.classList.add('is-revealed'), {once:true});
+    }
+
+    // Desktop chapters overlap. The geometry image gains layout only when Projects opens.
+    observer.observe(geometry);
+    document.addEventListener('visibilitychange', show);
+    document.addEventListener('portfolio:chapter-change', show);
+  }
+
   root.querySelectorAll('.portfolio-project-cover-link:not([data-portfolio-bound])').forEach(box => {
     const video = box.querySelector('video[data-src]');
     const reverse = box.querySelector('img[data-src]');
     if (!video && !reverse) return;
     box.dataset.portfolioBound = 'true';
+    if (reverse?.classList.contains('portfolio-project-cover-image--texture')) {
+      revealTexture(box, reverse);
+      return;
+    }
 
     let timer;
     let active = false;
