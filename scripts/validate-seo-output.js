@@ -465,6 +465,10 @@ function checkHeadingsAndTitles(siteData, errors) {
             }
         }
 
+        const searchTitle = page.post[`seoTitle_${page.language}`];
+        if (searchTitle && !title.startsWith(searchTitle)) {
+            errors.push(`${page.label} is missing the configured search title.`);
+        }
         if (!title.includes('Hwan Heo')) {
             errors.push(`${page.label} title tag does not identify the author.`);
         }
@@ -490,6 +494,12 @@ function checkDescriptions(siteData, errors) {
             return;
         }
         const description = descriptions[0].replace(/\s+/g, ' ').trim();
+        const configured = page.post?.[`seoDescription_${page.language}`]
+            || (page.archive?.type === 'series' && siteData.series[page.archive.seriesId]?.description?.eng)
+            || (page.archive?.type === 'tag' && siteData.tagDescriptions[page.archive.tag]?.eng);
+        if (configured && description !== configured.trim()) {
+            errors.push(`${page.label} does not use its configured search description.`);
+        }
         if (description.length < 30) {
             errors.push(`${page.label} meta description is too short or empty.`);
         }

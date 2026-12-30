@@ -138,6 +138,11 @@ function buildPublicRoutes(siteData, repoRoot = DEFAULT_REPO_ROOT) {
     return routes;
 }
 
+function archiveLastModified(posts) {
+    // The first article is the newest by publication date, not by revision date.
+    return posts.map(post => post.updated || post.date).sort().at(-1);
+}
+
 function buildSitemapEntries(siteData, repoRoot = DEFAULT_REPO_ROOT) {
     const entries = [
         { path: '/', changefreq: 'weekly', priority: '1.0' },
@@ -163,7 +168,7 @@ function buildSitemapEntries(siteData, repoRoot = DEFAULT_REPO_ROOT) {
             path: entry.path,
             type: 'series-archive',
             id: entry.seriesId,
-            lastmod: entry.posts[0]?.updated || entry.posts[0]?.date,
+            lastmod: archiveLastModified(entry.posts),
             changefreq: 'monthly',
             priority: '0.6'
         });
@@ -174,7 +179,7 @@ function buildSitemapEntries(siteData, repoRoot = DEFAULT_REPO_ROOT) {
             path: entry.path,
             type: 'tag-archive',
             id: entry.tag,
-            lastmod: entry.posts[0]?.updated || entry.posts[0]?.date,
+            lastmod: archiveLastModified(entry.posts),
             changefreq: 'monthly',
             priority: '0.6'
         });

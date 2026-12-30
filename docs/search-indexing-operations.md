@@ -4,6 +4,30 @@ Date: 2026-07-28
 
 These steps happen after deploying the generated `blogs/dist/` output.
 
+## Writing search metadata
+
+Edit `blogs/data/site-data.json`. Keep the article title and subtitle in
+`title_eng`, `title_kor`, `subtitle_eng` and `subtitle_kor`. They appear on the
+article, in lists and in portfolio previews.
+
+- Use the optional `seoTitle_eng` or `seoTitle_kor` to give the browser tab and
+  social cards a more descriptive title in the language of the article. The
+  build appends the author to the browser title. Leave that suffix out of the data.
+- Use `seoDescription_eng` or `seoDescription_kor` for a short, plain-text
+  description of the question and what the reader can try. It also appears in
+  social metadata and BlogPosting data. Without an override the build derives
+  the description from the subtitle and article.
+- Put archive introductions in `series[id].description` and
+  `tagDescriptions[tag]`, each with `eng` and `kor` strings. Use the exact
+  tag name. The archive renders English statically and follows the reader's
+  language choice in the browser.
+
+Internal search considers both translations' metadata and the selected
+article's body. In `blogs/js/blog-search.js`, add terms to the same group only
+when the spellings are interchangeable. Run `node --test scripts/blog-search.test.js`
+and check the result order and highlighted excerpt in both languages. Public
+search engines may choose different titles and snippets.
+
 ## Build and CI checks
 
 Portfolio identity lives in `content/portfolio/home.json`: Home/About supply

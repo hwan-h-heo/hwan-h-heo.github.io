@@ -24,7 +24,10 @@
       ],
       "cover": "/blogs/posts/261230_3d_metrics/assets/cover.webp",
       "status": "published",
-      "updated": "2026-12-30"
+      "updated": "2026-12-30",
+      "seoTitle_kor": "3D 생성 모델 평가 지표의 한계 — 3D Generation Metrics Are All Shit",
+      "seoDescription_eng": "Can image-to-3D metrics detect lost mesh detail without ground truth? Try resampling the same orc and compare Uni3D, ULIP-2, CLIP, LPIPS and DINOv2.",
+      "seoDescription_kor": "GT mesh 없이 3D 생성 모델을 정량 평가할 수 있을까? 샘플링과 메시 단순화에 따라 Uni3D, ULIP-2, CLIP, LPIPS, DINOv2 등 평가 지표가 어떻게 달라지는지 비교했다."
     },
     {
       "id": "261022_pcg_muon",
@@ -51,7 +54,9 @@
       ],
       "cover": "/blogs/posts/261022_pcg_muon/assets/cover-sculptural-paths-v2.webp",
       "status": "published",
-      "updated": "2026-12-24"
+      "updated": "2026-12-30",
+      "seoDescription_eng": "What do preconditioned conjugate gradients and Muon have in common? A quad remeshing experiment compares how PCG, Adam and Muon choose an update direction.",
+      "seoDescription_kor": "Quad remeshing의 이차 최적화 문제에 PCG, Adam, Muon을 직접 적용해 봤다. 전처리 행렬과 딥러닝 옵티마이저는 업데이트 방향을 어떻게 바꿀까?"
     },
     {
       "id": "260818_quad_remesh",
@@ -68,11 +73,14 @@
       "subtitle_kor": "Manifold 위의 integer grid 설계. Tri-mesh decimation 과는 근본적으로 다른 접근법을 가진 Quad remeshing 을 이해해보기.",
       "cover": "/blogs/posts/260818_quad_remesh/assets/cover-dragon.webp",
       "status": "published",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "slug": "quad-remesh",
       "tags": [
         "Graphics"
-      ]
+      ],
+      "seoTitle_kor": "Quad Remesh 톺아보기 — 방향장과 정수 격자로 사각형 메시 만들기",
+      "seoDescription_eng": "How do you turn a triangle mesh into quads that follow the surface? Explore cross fields, singularities and integer-grid maps with interactive mesh examples.",
+      "seoDescription_kor": "삼각형 메시 위에서 사각형의 방향과 연결을 어떻게 정할까? 방향장과 특이점부터 정수 격자 좌표를 구하고 quad mesh를 추출하는 과정까지 직접 돌려 보며 살펴본다."
     },
     {
       "id": "260802_cuda_01_gemm",
@@ -93,7 +101,9 @@
       ],
       "cover": "/blogs/posts/260802_cuda_01_gemm/assets/cover.webp",
       "status": "published",
-      "updated": "2026-12-24"
+      "updated": "2026-12-30",
+      "seoDescription_eng": "How does a CUDA matrix multiplication kernel go from memory bound to compute bound? Follow GEMM from naive loads to shared memory tiling and Tensor Cores.",
+      "seoDescription_kor": "CUDA 행렬곱 커널에서 데이터를 다시 쓰면 얼마나 빨라질까? 기본 GEMM부터 공유 메모리 타일링, Tensor Core 파이프라인까지 NVIDIA GPU의 병목을 따라간다."
     },
     {
       "id": "260802_cuda_03_flashattention",
@@ -181,10 +191,12 @@
       ],
       "cover": "/blogs/posts/260727_sparse_3d/assets/varco3d2-result-a.png",
       "status": "published",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "additionalSeries": [
         "3d-generation"
-      ]
+      ],
+      "seoDescription_eng": "How null-context attention removal and CUDA kernel fusion cut 15-step denoising latency by 25.66% on A100 in VARCO 3D 2.0, and where torch.compile fell short.",
+      "seoDescription_kor": "입력마다 토큰 수가 바뀌는 VARCO 3D 2.0에서 torch.compile의 한계를 짚고, null-context attention 제거와 CUDA 커널 결합으로 A100의 15단계 추론 시간을 25.66% 줄인 과정."
     },
     {
       "id": "260115_Varco3D",
@@ -207,7 +219,9 @@
       "cover": "/blogs/posts/260115_Varco3D/assets/remote-903932fc4929.gif",
       "coverVideo": "/blogs/posts/260115_Varco3D/assets/cover-preview.mp4",
       "status": "published",
-      "updated": "2026-01-15"
+      "updated": "2026-12-30",
+      "seoDescription_eng": "How we built VARCO 3D in 2025 and why we kept switching between VecSet and sparse voxel models for image-to-3D generation.",
+      "seoDescription_kor": "VARCO 3D 팀은 왜 VecSet VAE에서 sparse voxel로 갔다가 다시 돌아왔을까? 2025년 이미지 기반 3D 생성 서비스를 개발하며 내린 선택을 돌아본다."
     },
     {
       "id": "250823_sdf",
@@ -228,7 +242,9 @@
       ],
       "cover": "/blogs/posts/250823_sdf/assets/remote-12d4629724c7.png",
       "status": "published",
-      "updated": "2025-08-23"
+      "updated": "2026-12-30",
+      "seoDescription_eng": "Why does the gradient of a signed distance field have unit length? A derivation of the Eikonal equation and a closer look at where the argument breaks down.",
+      "seoDescription_kor": "부호 거리 함수(SDF)의 기울기 크기는 왜 1일까? 표면까지의 최단거리에서 출발해 Eikonal 방정식을 유도하고 미분이 불가능한 점을 살펴본다."
     },
     {
       "id": "250810_flow",
@@ -250,7 +266,10 @@
       ],
       "cover": "/blogs/posts/250810_flow/assets/remote-40629d4b233a.png",
       "status": "published",
-      "updated": "2025-08-10"
+      "updated": "2026-12-30",
+      "seoTitle_kor": "Flow Matching에서 최적 수송까지 — Rectified Flow의 경로는 왜 곧아질까?",
+      "seoDescription_eng": "Why do rectified flow trajectories straighten out? A look at flow matching and optimal transport through the physics of moving probability distributions.",
+      "seoDescription_kor": "Rectified Flow의 생성 경로가 왜 직선에 가까워지는지 확률분포의 움직임을 따라가며 살펴본다. Flow Matching과 최적 수송은 어떻게 이어질까?"
     },
     {
       "id": "250809_gwn",
@@ -271,7 +290,10 @@
       ],
       "cover": "/blogs/posts/250809_gwn/assets/image.png",
       "status": "published",
-      "updated": "2025-08-09"
+      "updated": "2026-12-30",
+      "seoTitle_kor": "Generalized Winding Number로 메시 안팎 판별하고 SDF 계산하기",
+      "seoDescription_eng": "How can you tell inside from outside on a mesh with holes? Use the generalized winding number to assign signs when building a signed distance field.",
+      "seoDescription_kor": "구멍이 뚫리거나 면이 겹친 메시의 안과 밖은 어떻게 판별할까? 입체각과 Generalized Winding Number를 이용해 부호 거리 함수(SDF)를 계산한다."
     },
     {
       "id": "250710_building_large_3d_2",
@@ -293,7 +315,9 @@
       ],
       "cover": "/blogs/posts/250710_building_large_3d_2/assets/image-13.png",
       "status": "published",
-      "updated": "2025-07-10"
+      "updated": "2026-12-30",
+      "seoDescription_eng": "How do VecSet and sparse voxel VAEs compress a 3D shape? Compare what the diffusion transformer sees and how each architecture decodes a mesh.",
+      "seoDescription_kor": "3D 생성 모델에서 VecSet과 sparse voxel VAE가 형상을 압축하는 방식부터 Diffusion Transformer(DiT)의 입력과 메시 복원 과정까지 비교한다."
     },
     {
       "id": "250702_building_large_3d_1",
@@ -315,7 +339,9 @@
       ],
       "cover": "/blogs/posts/250702_building_large_3d_1/assets/image-10.png",
       "status": "published",
-      "updated": "2025-07-02"
+      "updated": "2026-12-30",
+      "seoDescription_eng": "How to prepare meshes for 3D generative model training, from watertight conversion to surface sampling and preserving sharp edges in training data.",
+      "seoDescription_kor": "3D 생성 모델 학습용 데이터 전처리 과정. 구멍이 있는 메시를 watertight mesh로 바꾸고 표면과 날카로운 모서리에서 점을 샘플링하는 방법을 살펴본다."
     },
     {
       "id": "250310_model_viewer",
@@ -377,11 +403,12 @@
       "slug": "neural-rendering-beyond-photography",
       "tags": [
         "Neural Rendering",
-        "Gaussian Splatting"
+        "Gaussian Splatting",
+        "Web 3D"
       ],
       "cover": "/blogs/posts/250106_tomography/assets/image1.png",
       "status": "published",
-      "updated": "2025-01-06"
+      "updated": "2026-12-30"
     },
     {
       "id": "240917_3djs",
@@ -399,11 +426,12 @@
       "slug": "add-gaussian-splatting-to-your-website",
       "tags": [
         "Web 3D",
-        "Three.js"
+        "Three.js",
+        "Gaussian Splatting"
       ],
       "cover": "/assets/guitar.jpeg",
       "status": "published",
-      "updated": "2024-09-17"
+      "updated": "2026-12-30"
     },
     {
       "id": "240823_grt",
@@ -450,7 +478,9 @@
       "coverVideo": "/blogs/posts/240805_gs/assets/cover-preview.mp4",
       "previewImage": "/blogs/posts/240805_gs/assets/garden-preview.jpg",
       "status": "published",
-      "updated": "2024-08-05"
+      "updated": "2026-12-30",
+      "seoDescription_eng": "Trace 3D Gaussian Splatting from the projection and covariance equations to CUDA tile sorting, alpha blending and differentiable rasterization.",
+      "seoDescription_kor": "3D Gaussian Splatting의 수식과 CUDA rasterizer 코드를 나란히 읽어 보자. 공분산의 화면 투영부터 타일별 정렬과 알파 블렌딩까지 순서대로 따라간다."
     },
     {
       "id": "240721_sfm",
@@ -554,11 +584,12 @@
       "slug": "can-sora-understand-3d",
       "tags": [
         "3D Generation",
-        "Generative AI"
+        "Generative AI",
+        "Neural Rendering"
       ],
       "cover": "/blogs/posts/240226_sora/assets/big-sur-gs-poster.jpg",
       "status": "published",
-      "updated": "2024-02-26"
+      "updated": "2026-12-30"
     },
     {
       "id": "231130_nerf_in_game",
@@ -597,13 +628,12 @@
       ],
       "slug": "instant-ngp-review-re-implementation",
       "tags": [
-        "Neural Rendering",
-        "Gaussian Splatting"
+        "Neural Rendering"
       ],
       "cover": "/blogs/posts/230202_ngp/assets/ngp_nerf.gif",
       "coverVideo": "/blogs/posts/230202_ngp/assets/cover-preview.mp4",
       "status": "published",
-      "updated": "2023-02-02"
+      "updated": "2026-12-30"
     },
     {
       "id": "211128_fourier",
@@ -620,12 +650,12 @@
       ],
       "slug": "why-positional-encoding-makes-nerf-more-powerful",
       "tags": [
-        "Neural Rendering",
-        "Gaussian Splatting"
+        "Neural Rendering"
       ],
       "cover": "/blogs/posts/211128_fourier/assets/main.png",
       "status": "published",
-      "updated": "2021-11-28"
+      "updated": "2026-12-30",
+      "seoDescription_eng": "How Fourier features help NeRF learn high spatial frequencies, with a closer look at positional encoding through the neural tangent kernel."
     },
     {
       "id": "210910_lin_alg_2",
@@ -753,15 +783,27 @@
   "series": {
     "cuda": {
       "eng": "CUDA",
-      "kor": "CUDA"
+      "kor": "CUDA",
+      "description": {
+        "eng": "Where does GPU time go? Trace memory traffic in a CUDA matrix multiplication kernel, then profile and optimize a sparse 3D diffusion model.",
+        "kor": "GPU는 어디에 시간을 쓸까? CUDA 행렬곱 커널의 메모리 접근을 따라가고, 실제 sparse 3D 생성 모델의 추론 병목을 찾아 줄여 본다."
+      }
     },
     "nerf-and-gs": {
       "eng": "Radiance Fields & Gaussian Splatting",
-      "kor": "Radiance Fields & Gaussian Splatting"
+      "kor": "Radiance Fields & Gaussian Splatting",
+      "description": {
+        "eng": "How do photographs become a scene you can move through? Explore camera estimation, NeRF, Gaussian Splatting and the CUDA code behind the renderer.",
+        "kor": "여러 장의 사진으로 자유롭게 둘러볼 수 있는 장면을 어떻게 만들까? 카메라 추정부터 NeRF와 Gaussian Splatting, 렌더러의 CUDA 구현까지 따라간다."
+      }
     },
     "3d-generation": {
       "eng": "3D AI",
-      "kor": "3D AI"
+      "kor": "3D AI",
+      "description": {
+        "eng": "How do you train a 3D generative model and tell if it got better? Follow a mesh from data preparation through the VAE and DiT to inference and evaluation.",
+        "kor": "3D 생성 모델을 어떻게 학습하고, 더 좋아졌다는 건 어떻게 알 수 있을까? 메시 전처리부터 VAE와 DiT 설계, 추론 최적화, 생성 품질 평가까지 다룬다."
+      }
     },
     "linear-algebra": {
       "eng": "Linear Algebra for Deep Learning",
@@ -773,7 +815,11 @@
     },
     "graphics": {
       "eng": "Computer Graphics",
-      "kor": "Computer Graphics"
+      "kor": "Computer Graphics",
+      "description": {
+        "eng": "How do you tell which side of a mesh is inside, or where an edge loop should go? Explore signed distance fields, quad remeshing and their solvers.",
+        "kor": "메시의 안과 밖은 어떻게 구분할까? 사각형의 모서리는 어디로 이어져야 할까? 부호 거리 함수부터 quad remeshing을 위한 최적화까지 살펴본다."
+      }
     }
   },
   "seriesRedirects": {
@@ -1035,5 +1081,39 @@
       "id": "260727_sparse_3d",
       "teaserAlt": "VARCO3D sparse 3D inference optimization result"
     }
-  ]
+  ],
+  "tagDescriptions": {
+    "3D Generation": {
+      "eng": "From a single image to a mesh. Experiments with shape representations, training data, inference and the metrics used to judge geometric detail.",
+      "kor": "한 장의 이미지에서 메시를 만들기까지. 형상 표현과 학습 데이터, 추론 속도, 생성된 디테일을 평가하는 방법을 실험했다."
+    },
+    "CUDA": {
+      "eng": "CUDA in practice, from profiling GPU memory traffic to writing kernels for matrix multiplication, 3D generation and numerical optimization.",
+      "kor": "GPU 메모리 트래픽을 분석하고 행렬곱, 3D 생성, 수치 최적화에 쓰이는 CUDA 커널을 직접 구현해 본 기록."
+    },
+    "Gaussian Splatting": {
+      "eng": "How Gaussian splats land on the screen, what changes when you trace rays instead, and how to render the result in a browser.",
+      "kor": "Gaussian을 화면에 투영하는 방법부터 광선 추적과의 차이, 브라우저에 장면을 띄우는 방법까지 다룬다."
+    },
+    "Generative AI": {
+      "eng": "What do generative models learn about 3D? Notes on flow matching, latent diffusion and the geometry of generated images and video.",
+      "kor": "생성 모델은 3D를 얼마나 이해할까? Flow Matching과 잠재 확산 모델의 원리를 살펴보고 생성한 이미지와 영상의 기하 구조를 검증해 본다."
+    },
+    "Graphics": {
+      "eng": "Geometry algorithms for triangle meshes, from winding numbers and distance fields to integer grids and optimization for quad remeshing.",
+      "kor": "삼각형 메시를 다루는 기하 알고리즘. Winding number와 거리 함수, 사각형 메시를 만들기 위한 정수 격자와 최적화 문제를 살펴본다."
+    },
+    "Neural Rendering": {
+      "eng": "Experiments in reconstructing scenes from photographs, generated video and even X-rays, and rendering them from new viewpoints.",
+      "kor": "사진과 생성 영상, 엑스레이로부터 장면을 복원하고 새로운 시점에서 렌더링하는 실험을 모았다."
+    },
+    "Three.js": {
+      "eng": "Build a custom Three.js model viewer and add interactive Gaussian Splatting scenes to a web page, with examples you can try in the browser.",
+      "kor": "Three.js로 직접 모델 뷰어를 만들고 웹페이지에 Gaussian Splatting 장면을 삽입한다. 브라우저에서 바로 동작을 확인할 수 있다."
+    },
+    "Web 3D": {
+      "eng": "Ways to share 3D research in a browser, from embedded mesh viewers and Gaussian splats to a Viser interface for tomography.",
+      "kor": "메시 뷰어와 Gaussian Splatting 데모부터 단층 촬영 결과를 보여 주는 Viser까지, 브라우저에서 3D 연구 결과를 공유하는 방법을 살펴본다."
+    }
+  }
 }

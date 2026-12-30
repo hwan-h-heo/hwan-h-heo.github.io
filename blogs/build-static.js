@@ -598,10 +598,11 @@ function writeHtmlRoute(routePath, html) {
 
 function generateArchivePages() {
     listSeriesArchiveEntries(siteData).forEach((entry) => {
-        const description = `Articles in the ${entry.title} series by Hwan Heo.`;
+        const copy = siteData.series[entry.seriesId]?.description;
         writeHtmlRoute(entry.path, renderArchivePage({
             title: `${entry.title} Series`,
-            description,
+            description: copy?.eng || `Articles in the ${entry.title} series by Hwan Heo.`,
+            descriptionKor: copy?.kor,
             canonicalPath: entry.path,
             posts: entry.posts,
             siteData,
@@ -611,10 +612,11 @@ function generateArchivePages() {
     });
 
     listTagArchiveEntries(siteData).forEach((entry) => {
-        const description = `Technical articles tagged ${entry.title}, covering implementation details and research notes by Hwan Heo.`;
+        const copy = siteData.tagDescriptions[entry.tag];
         writeHtmlRoute(entry.path, renderArchivePage({
             title: `${entry.title} Articles`,
-            description,
+            description: copy?.eng || `Technical articles tagged ${entry.title}, covering implementation details and research notes by Hwan Heo.`,
+            descriptionKor: copy?.kor,
             canonicalPath: entry.path,
             posts: entry.posts,
             siteData,
@@ -943,7 +945,7 @@ async function generatePostPage(post, lang) {
     const descriptionSource = explicitSubtitle && explicitSubtitle.length < 50 && derivedDescription
         ? `${explicitSubtitle}. ${derivedDescription}`
         : explicitSubtitle || derivedDescription || post[`title_${lang}`] || post.title_eng;
-    const metaDescription = truncateText(descriptionSource, 160);
+    const metaDescription = post[`seoDescription_${lang}`]?.trim() || truncateText(descriptionSource, 160);
     const readingTime = calculateReadingTime(normalizedHtml);
     const html = renderPostPage({
         post,

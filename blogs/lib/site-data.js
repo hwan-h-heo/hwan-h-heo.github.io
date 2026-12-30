@@ -24,6 +24,8 @@ const POST_ALLOWED_KEYS = new Set([
     'seoTitle',
     'seoTitle_eng',
     'seoTitle_kor',
+    'seoDescription_eng',
+    'seoDescription_kor',
     'tags',
     'cover',
     'previewImage',
@@ -110,7 +112,7 @@ function validatePostShape(post, seriesMap, errors) {
         }
     }
 
-    ['subtitle_eng', 'subtitle_kor', 'seoTitle', 'seoTitle_eng', 'seoTitle_kor', 'cover', 'previewImage', 'coverVideo', 'socialImage', 'translationKey', 'status', 'updated', 'slug'].forEach((key) => {
+    ['subtitle_eng', 'subtitle_kor', 'seoTitle', 'seoTitle_eng', 'seoTitle_kor', 'seoDescription_eng', 'seoDescription_kor', 'cover', 'previewImage', 'coverVideo', 'socialImage', 'translationKey', 'status', 'updated', 'slug'].forEach((key) => {
         validateStringField(post, key, errors, `post "${post.id || 'unknown'}"`, false);
     });
 
@@ -458,6 +460,7 @@ function normalizeSiteData(rawSiteData, relatedData = {}) {
         routablePosts,
         blogHome: { ...rawSiteData.blogHome },
         series: rawSiteData.series,
+        tagDescriptions: rawSiteData.tagDescriptions || {},
         seriesRedirects: { ...rawSiteData.seriesRedirects },
         portfolioProjects: rawSiteData.portfolioProjects || [],
         publications: rawSiteData.publications || [],
@@ -494,6 +497,22 @@ function validateSiteData(rawSiteData) {
 
     rawSiteData.posts.forEach((post) => validatePostShape(post, rawSiteData.series, errors));
     validateBlogHomeShape(rawSiteData.blogHome, rawSiteData.posts, errors);
+
+    function validateArchiveDescription(copy, label) {
+        if (!copy || typeof copy !== 'object' || Array.isArray(copy)) {
+            errors.push(`Invalid description for ${label}.`);
+            return;
+        }
+        POST_LANGUAGES.forEach((lang) => validateStringField(copy, lang, errors, label));
+    }
+    Object.entries(rawSiteData.series).forEach(([id, series]) => {
+        if (series?.description !== undefined) {
+            validateArchiveDescription(series.description, `series "${id}"`);
+        }
+    });
+    Object.entries(rawSiteData.tagDescriptions || {}).forEach(([tag, copy]) => {
+        validateArchiveDescription(copy, `tag "${tag}"`);
+    });
 
     const seriesRedirects = rawSiteData.seriesRedirects;
     if (seriesRedirects !== undefined) {

@@ -34,7 +34,7 @@ function renderArchiveEntries(posts, siteData) {
     }).join('');
 }
 
-function renderArchivePage({ title, description, canonicalPath, posts, siteData, archiveKind = 'tag' }) {
+function renderArchivePage({ title, description, descriptionKor, canonicalPath, posts, siteData, archiveKind = 'tag' }) {
     const canonicalUrl = `${SITE_URL}${canonicalPath}`;
     const socialImage = getPostSocialImage(posts[0]);
     const structuredData = {
@@ -127,7 +127,7 @@ ${renderSocialImageMetadata(socialImage, `${posts[0].title_eng} cover image`)}
                             <span class="blog-editorial-edition" lang="en">Hwan's Blog</span>
                         </div>
                         <h1>${escapeHtml(title)}</h1>
-                        <p>${escapeHtml(description)}</p>
+                        <p lang="en"${descriptionKor ? ` data-archive-kor="${escapeHtml(descriptionKor)}"` : ''}>${escapeHtml(description)}</p>
                     </div>
                 </div>
             </header>

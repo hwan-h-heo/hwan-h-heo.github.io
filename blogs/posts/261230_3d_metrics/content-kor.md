@@ -1,7 +1,7 @@
 <link rel="stylesheet" href="/blogs/posts/261230_3d_metrics/assets/metrics.css">
 <script defer src="/blogs/posts/261230_3d_metrics/assets/metrics.js"></script>
 
-3D 생성 모델을 학습하면서 가장 많이 쓴 evaluation metric은 아무래도 내 눈인 것 같다.
+[3D 생성 모델을 학습](/blogs/posts/building-large-3d-generative-model-2-vae-and-dit-deep-dive-kor/)하면서 가장 많이 쓴 evaluation metric은 아무래도 내 눈인 것 같다.
 
 테스트용으로 모아 놓은 illustration들이 있다. 새로 학습한 모델이 나올 때마다 이 이미지들로 3D를 쭉 생성해 놓고 하나씩 돌려 본다. 하도 같은 것만 보다 보니 이제는 어떤 이미지를 넣으면 어디가 어떻게 망가질지까지 대충 외우고 있다.
 
@@ -94,7 +94,7 @@ Vise는 48,289,294개에서 98,800개까지 줄였는데도 꽤 멀쩡하다. �
 
 그런데 **원본이 무조건 더 좋은 mesh인가?** 나도 자잘한 요철이 정리된 100K 쪽이 더 마음에 드는 부분이 있다. 그래도 받침대를 확대해 보면 홈의 모서리가 꽤 무뎌졌다. 이 정도 차이가 점수에 얼마나 반영될지 궁금했다.
 
-같은 원본을 256³ grid에 SDF로 다시 샘플링한 뒤 Marching Cubes로도 뽑아 봤다. 이쪽은 평균 IoU가 94.31%다. 아래 Dragon쯤 되면 굳이 확대할 필요도 없다.
+같은 원본을 256³ grid에 [SDF로 다시 샘플링](/blogs/posts/sdf-and-eikonal-equation-kor/)한 뒤 Marching Cubes로도 뽑아 봤다. 이쪽은 평균 IoU가 94.31%다. 아래 Dragon쯤 되면 굳이 확대할 필요도 없다.
 
 <figure class="post-media gm-figure gm-wings">
   <div class="gm-grid gm-pair">

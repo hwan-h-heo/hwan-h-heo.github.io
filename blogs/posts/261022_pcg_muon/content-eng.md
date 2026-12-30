@@ -2,7 +2,7 @@
 
 My research work this year has centered on two projects.
 
-One is training a high-quality image-conditioned 3D generative model based on a DiT. The other is developing a high-quality quad remesher for VARCO3D. Beyond their shared focus on 3D, graphics algorithms and generative model training differ considerably in both their implementation and the literature they draw on.
+One is training a high-quality [image-conditioned 3D generative model based on a DiT](/blogs/posts/building-large-3d-generative-model-2-vae-and-dit-deep-dive/). The other is developing a high-quality quad remesher for VARCO3D. Beyond their shared focus on 3D, graphics algorithms and generative model training differ considerably in both their implementation and the literature they draw on.
 
 To briefly describe the remeshing problem: I first compute a cross field on the input triangle mesh to specify how the quads should align, then solve for a globally consistent *integer coordinate system* that follows this field as closely as possible. This can be viewed as a Poisson-type PDE that brings the gradients of the unknown coordinates as close as possible to the prescribed directions. Integer constraints on how the mesh surface connects, however, turn it into a mixed-integer quadratic (MIQ) optimization problem.
 
@@ -404,7 +404,7 @@ I set out to see whether I could use Muon for quad remeshing and ended up unders
 
 ---
 
-*P.S.* Here’s a sample from the billion-scale image-to-3D model I’m training from scratch for a planned release at the end of the year. I tried Muon here too. Updates were slower than with AdamW, with no visible improvement in the results. In qualitative comparisons so far, our model has generated shapes more consistently than TRELLIS.2 and matched the input image much more closely.
+*P.S.* Here’s a sample from the billion-scale image-to-3D model I’m training from scratch for a planned release at the end of the year. I tried Muon here too. Updates were slower than with AdamW, with no visible improvement in the results. In [qualitative comparisons](/blogs/posts/3d-generation-metrics/) so far, our model has generated shapes more consistently than TRELLIS.2 and matched the input image much more closely.
 
 <figure class="post-media" data-generation-comparison>
     <picture>

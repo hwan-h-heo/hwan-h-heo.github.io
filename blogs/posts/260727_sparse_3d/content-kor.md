@@ -1,7 +1,7 @@
 
 ## Abstract
 
-Sparse 3D Generation은 최적화가 까다롭다. 입력마다 active token 수가 달라지고, 그 변화가 TensorRT, `torch.compile` 같은 범용 최적화 도구의 효과를 제한한다. 이 글에서는 VARCO3D 2.0의 **unconditional cross-attention을 고정 벡터 경로로 치환**하고, memory-bound tensor path를 custom CUDA kernel과 cuBLASLt epilogue로 fusion하여 A100 BF16 환경의 15-step denoise latency를 asset별 동일 가중 평균 기준 **`25.66%`** 줄인 과정을 설명한다. 또한 bitwise-exact null-context path와 tolerance-qualified fusion path를 분리하고, production에서 이를 검증하고 fallback하는 numerical contract를 정리한다.
+Sparse 3D Generation은 최적화가 까다롭다. 입력마다 active token 수가 달라지고, 그 변화가 TensorRT, `torch.compile` 같은 범용 최적화 도구의 효과를 제한한다. 이 글에서는 [VARCO3D 2.0](/blogs/posts/varco3d-a-year-in-review-2025-retrospective-kor/)의 **unconditional cross-attention을 고정 벡터 경로로 치환**하고, memory-bound tensor path를 custom CUDA kernel과 cuBLASLt epilogue로 fusion하여 A100 BF16 환경의 15-step denoise latency를 asset별 동일 가중 평균 기준 **`25.66%`** 줄인 과정을 설명한다. 또한 bitwise-exact null-context path와 tolerance-qualified fusion path를 분리하고, production에서 이를 검증하고 fallback하는 numerical contract를 정리한다.
 
 ## 들어가며
 
@@ -23,7 +23,7 @@ Agent가 sparse transformer block을 Dynamo로 probe한 결과, block 하나가 
 - Python slice, list, dict 기반 layout과 cache
 - `FlashAttention` dispatcher의 Python control flow
 
-기존 A100 측정에서 MLP만 compile한 경로도 안정적인 wall-time 이득을 만들지 못했고, BF16 결과 차이가 발생했다. Profiler상 전체 비용의 약 87.6%는 이미 FlashAttention과 cuBLAS/cuBLASLt GEMM에 쓰이고 있었다.
+기존 A100 측정에서 MLP만 compile한 경로도 안정적인 wall-time 이득을 만들지 못했고, BF16 결과 차이가 발생했다. Profiler상 전체 비용의 약 87.6%는 이미 FlashAttention과 [cuBLAS/cuBLASLt GEMM](/blogs/posts/gemm-on-nvidia-gpus-kor/)에 쓰이고 있었다.
 
 ***Agent의 답변:***
 

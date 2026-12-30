@@ -101,3 +101,49 @@ test('index is published-only, fingerprinted, and refreshed by content edits wit
     assert(!fs.existsSync(path.join(distDir, first)));
     assert(fs.readFileSync(path.join(distDir, 'blogs/search/index.html'), 'utf8').includes(next));
 });
+
+test('related technical spellings share highlights and snippets without weakening multi-term queries', () => {
+    const posts = [post('eval', 'Shape evaluation', { seoDescription_eng: 'Image-to-3D metrics for point clouds and ULIP-2.' }), post('other', 'Geometric condition')];
+    const data = { posts };
+    const index = { posts: { eval: { eng: 'A DINOv2 comparison.' }, other: { eng: 'Unrelated.' } } };
+    for (const query of ['3D 평가 지표', '평가메트릭', '점군', '포인트 클라우드', 'ULIP2', 'ULIP 2', 'DINO v2']) {
+        const results = searchPosts(data, index, query, 'eng');
+        assert.deepEqual(results.map(hit => hit.post.id), ['eval'], query);
+    }
+    assert.equal(searchPosts(data, index, '메트릭', 'eng')[0].excerpt, posts[0].seoDescription_eng);
+    assert.deepEqual(searchPosts(data, index, 'DiT', 'eng'), []);
+    assert.deepEqual(searchPosts(data, index, '평가 메트릭 missing-term', 'eng'), []);
+    const marked = splitHighlights('Geometric metrics and ULIP-2로 비교', '지표 ulip2');
+    assert.deepEqual(marked.filter(part => part.match).map(part => part.text), ['metrics', 'ULIP-2']);
+});
+
+test('search uses bilingual metadata, returns a localized excerpt and prefers the requested title', () => {
+    const posts = [
+        post('translation', 'Evaluating models', {
+            title_kor: '모델 비교', languages: ['eng', 'kor'], seoTitle_kor: '3D 생성 모델 평가 지표'
+        }),
+        post('exact', '3D generation model evaluation metrics')
+    ];
+    const index = { posts: { translation: { eng: 'Local evaluation.', kor: '한국어 본문입니다.' } } };
+    const results = searchPosts({ posts }, index, '3D생성모델 평가지표', 'eng');
+    assert.deepEqual(results.map(hit => hit.post.id), ['exact', 'translation']);
+    assert.equal(results[1].excerpt, 'Local evaluation.');
+});
+
+test('published bilingual articles are discoverable through common queries in both interface languages', () => {
+    const data = require('../blogs/lib/site-data').loadSiteData();
+    // The article is discoverable from its metadata even before a body excerpt is available.
+    for (const lang of ['eng', 'kor']) {
+        for (const [query, slug] of [
+            ['3D 생성 평가 지표', '3d-generation-metrics'],
+            ['3D생성모델 평가지표', '3d-generation-metrics'],
+            ['3D 평가 메트릭', '3d-generation-metrics'],
+            ['3D generation evaluation metrics', '3d-generation-metrics'],
+            ['쿼드 리메싱', 'quad-remesh'],
+            ['CUDA 행렬곱', 'gemm-on-nvidia-gpus']
+        ]) {
+            const [first] = searchPosts(data, { posts: {} }, query, lang);
+            assert.equal(first?.post.slug, slug, lang + ' ' + query);
+        }
+    }
+});

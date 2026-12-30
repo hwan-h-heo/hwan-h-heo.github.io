@@ -2,7 +2,7 @@
 
 내가 올해 진행한 주요 연구 업무는 크게 두 가지였다. 
 
-하나는 고품질의 Image-conditioned 3D Generative Model (DiT)을 학습하는 일이고, 다른 하나는 VARCO3D에 들어갈 고품질 quad remesher를 직접 개발하는 일이다. 
+하나는 고품질의 [Image-conditioned 3D Generative Model (DiT)](/blogs/posts/building-large-3d-generative-model-2-vae-and-dit-deep-dive-kor/)을 학습하는 일이고, 다른 하나는 VARCO3D에 들어갈 고품질 quad remesher를 직접 개발하는 일이다.
 같은 3D 도메인을 다룬다는 점만 빼면 그래픽스 알고리즘과 생성 모델 학습은 구현 방식이나 참고하는 문헌이 사뭇 다르다.
 
 그 중에서 Quad remesher에 대해 간략히 요약하자면, 입력 triangular mesh 위에서 사각형들이 정렬될 방향장(cross field)을 먼저 계산한 후, 이 방향장을 최대한 따르면서 일관되게 이어지는 *정수 좌표계*를 구한다.
@@ -396,7 +396,7 @@ Muon으로 quad remeshing을 할 수 있을까 싶어 시작한 실험 덕분에
 
 ---
 
-*추신.* 연말 공개를 목표로 처음부터 직접 학습 중인 billion-scale image-to-3D 모델의 생성 결과를 하나 덧붙인다. 이 모델에서도 Muon을 써봤는데 AdamW에 비해 update만 느려졌고 생성 품질에는 별 차이가 없었다. 지금까지의 정성 비교에서는 우리 모델이 TRELLIS.2보다 안정적으로 형상을 생성했고 특히 입력 이미지와의 정합성이 훨씬 좋았다.
+*추신.* 연말 공개를 목표로 처음부터 직접 학습 중인 billion-scale image-to-3D 모델의 생성 결과를 하나 덧붙인다. 이 모델에서도 Muon을 써봤는데 AdamW에 비해 update만 느려졌고 생성 품질에는 별 차이가 없었다. 지금까지의 [정성 비교](/blogs/posts/3d-generation-metrics-kor/)에서는 우리 모델이 TRELLIS.2보다 안정적으로 형상을 생성했고 특히 입력 이미지와의 정합성이 훨씬 좋았다.
 
 <figure class="post-media" data-generation-comparison>
     <picture>
