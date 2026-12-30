@@ -366,7 +366,7 @@ $$
 
 Hunyuan 은 CLAY / CaPa 와 같은 2-stage 방식이기 때문에 texture synthesis 에서 _**Geometry-guided Multi-View Generation**_ 을 이용한다. 하지만 단순히 MVDream / ImageDream 계열 모델 + MV-Depth / Normal ControlNet 을 학습시킨 것이 아니라 quality 를 높이기 위한 참신한 전략들을 다수 도입하였다. 
 
-우선 Hunyuan 은 기존 방식이 문제가 있다고 언급하고 시작하는데, MVDream, ImageDream 은 Stable Diffusion 모델을 Multi-View 로 tune 하면서 _‘noisy feature’ 를 generation branch 에서 Multi-View Synchronization_ 하려고 한다. 이는 reference image 의 **_origianl detail 을 손상_**시키는 문제가 발생할 수 있고, 실제로 ImageDream 이나 Unique3D 의 MV output 을 보면 front-view 조차 input image 와 대비되는 퀄리티를 보여주는 것이 다반사다. 
+우선 Hunyuan 은 기존 방식이 문제가 있다고 언급하고 시작하는데, MVDream, ImageDream 은 Stable Diffusion 모델을 Multi-View 로 tune 하면서 _‘noisy feature’ 를 generation branch 에서 Multi-View Synchronization_ 하려고 한다. 이는 reference image 의 <strong><em>original detail 을 손상</em></strong>시키는 문제가 발생할 수 있고, 실제로 ImageDream 이나 Unique3D 의 MV output 을 보면 front-view 조차 input image 와 대비되는 퀄리티를 보여주는 것이 다반사다.
 
 | **input** | **generated front view (MVDiffusion)** |
 |---|---|

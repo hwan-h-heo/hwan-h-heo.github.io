@@ -34,21 +34,34 @@
             return;
         }
 
+        const compactPost = window.matchMedia('(max-width: 767.98px)');
+        const onPost = document.body.classList.contains('blog-post-page');
+        let previousY = window.scrollY;
+        let hideTimer;
+
         function toggleScrollTop() {
-            if (window.scrollY > 100) {
-                scrollTop.classList.add('active');
-            } else {
-                scrollTop.classList.remove('active');
+            const y = Math.max(0, window.scrollY);
+            const atEnd = y + window.innerHeight >= document.documentElement.scrollHeight - 8;
+            const compact = onPost && compactPost.matches;
+            const reveal = !compact || atEnd || y < previousY || scrollTop.matches(':focus-visible');
+            previousY = y;
+            scrollTop.classList.toggle('active', y > 100 && reveal);
+            clearTimeout(hideTimer);
+            if (compact && !atEnd && reveal) {
+                hideTimer = setTimeout(() => {
+                    if (!scrollTop.matches(':focus-visible')) scrollTop.classList.remove('active');
+                }, 1400);
             }
         }
 
-        scrollTop.addEventListener('click', (event) => {
-            event.preventDefault();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+        scrollTop.addEventListener('click', () => {
+            const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+            window.scrollTo({ top: 0, behavior: reduced ? 'instant' : 'smooth' });
         });
-
+        scrollTop.addEventListener('blur', toggleScrollTop);
         window.addEventListener('load', toggleScrollTop);
-        document.addEventListener('scroll', toggleScrollTop);
+        window.addEventListener('resize', toggleScrollTop);
+        document.addEventListener('scroll', toggleScrollTop, { passive: true });
         toggleScrollTop();
         scrollTop.dataset.initialized = 'true';
     }
@@ -80,11 +93,10 @@
         topbar.dataset.initialized = 'true';
     }
 
-    function setupSearchForm(formSelector, inputSelector) {
-        const searchForm = document.querySelector(formSelector);
-        const searchInput = document.querySelector(inputSelector);
+    function setupSearchForm(searchForm) {
+        const searchInput = searchForm.querySelector('input');
 
-        if (!searchForm || !searchInput || searchForm.dataset.initialized === 'true') {
+        if (!searchInput || searchForm.dataset.initialized === 'true') {
             return;
         }
 
@@ -169,21 +181,16 @@
         searchForm.dataset.initialized = 'true';
     }
 
-    window.initBlogShell = function initBlogShell(options = {}) {
-        const run = function() {
-            setupDestinations();
-            setupScrollTop();
-            setupHomeTopbar();
+    function initBlogShell() {
+        setupDestinations();
+        setupScrollTop();
+        setupHomeTopbar();
+        document.querySelectorAll('form[data-collapsible-search]').forEach(setupSearchForm);
+    }
 
-            if (options.formSelector && options.inputSelector) {
-                setupSearchForm(options.formSelector, options.inputSelector);
-            }
-        };
-
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', run, { once: true });
-        } else {
-            run();
-        }
-    };
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initBlogShell, { once: true });
+    } else {
+        initBlogShell();
+    }
 })();

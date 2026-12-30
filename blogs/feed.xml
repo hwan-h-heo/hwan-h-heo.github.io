@@ -6,6 +6,14 @@
     <description>Technical articles on sparse 3D generation, neural rendering, mesh processing, CUDA kernels, and production inference optimization.</description>
     <language>en</language>
     <item>
+      <title>3D Generation Metrics Are All Shit</title>
+      <link>https://hwan-h-heo.github.io/blogs/posts/3d-generation-metrics/</link>
+      <guid isPermaLink="true">https://hwan-h-heo.github.io/blogs/posts/3d-generation-metrics/</guid>
+      <pubDate>Wed, 30 Dec 2026 00:00:00 GMT</pubDate>
+      <language>en</language>
+      <description>How do you tell if an image-to-3D model got better when there’s no ground-truth mesh?</description>
+    </item>
+    <item>
       <title>From PCG to Muon: The Geometry of Preconditioners and Optimizers</title>
       <link>https://hwan-h-heo.github.io/blogs/posts/from-pcg-to-muon/</link>
       <guid isPermaLink="true">https://hwan-h-heo.github.io/blogs/posts/from-pcg-to-muon/</guid>

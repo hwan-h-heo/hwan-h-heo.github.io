@@ -13,16 +13,20 @@
     <link rel="icon" type="image/x-icon" href="../../assets/favicon.ico" />
     <link rel="stylesheet" href="/assets/css/site-icons.css?v=32957b8b04">
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Manrope:wght@500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link href="../css/blog.css?v=07f0ddda40" rel="stylesheet" />
+    <link href="../css/blog.css?v=364e56c99f" rel="stylesheet" />
     <link href="../css/sidebar.css?v=975e92b635" rel="stylesheet" />
     <link href="/css/sidebar-nav.css?v=6503f0effb" rel="stylesheet" />
-    <link href="../css/typography.css?v=5feaa1dfce" rel="stylesheet" />
-    <link href="../css/post.css?v=4884cbcde2" rel="stylesheet" />
+    <link href="../css/typography.css?v=72d7cbd204" rel="stylesheet" />
+    <link href="../css/post.css?v=7e10012eb6" rel="stylesheet" />
     <link rel="stylesheet" href="/vendor/katex/katex.min.css?v=00e0b09417">
     <link rel="stylesheet" href="/vendor/prismjs/themes/prism.min.css?v=928e23e6b9" />
-    <link href="./editor.css?v=48b1890c59" rel="stylesheet" />
+    <link href="./editor.css?v=4d25202d6f" rel="stylesheet" />
 </head>
 <body>
+    <a class="editor-blog-link" href="/blogs/">
+        <svg class="site-icon" aria-hidden="true"><use href="/assets/icons/site-icons.svg#icon-arrow-left"></use></svg>
+        Blog
+    </a>
     <header id="header" class="header blog-sidebar dark-background public-site-sidebar" data-sidebar-mode="rail">
         <div class="profile-img">
             <img src="/assets/icon.webp" alt="Portrait illustration of Hwan Heo">
@@ -372,6 +376,7 @@
                             <button class="icon-button" type="button" data-insert="heading3" title="Insert H3 heading">H3</button>
                             <button class="icon-button" type="button" data-insert="bold" title="Bold"><strong>B</strong></button>
                             <button class="icon-button" type="button" data-insert="italic" title="Italic"><em>I</em></button>
+                            <button id="more-formats" class="icon-button" type="button" aria-expanded="false">More</button>
                             <button class="icon-button" type="button" data-insert="code" title="Code block"><code>{ }</code></button>
                             <button class="icon-button" type="button" data-insert="quote" title="Blockquote" aria-label="Blockquote"><svg class="site-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/site-icons.svg#icon-quote"></use></svg></button>
                             <button class="icon-button" type="button" data-insert="list" title="List" aria-label="List"><svg class="site-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/site-icons.svg#icon-list-ul"></use></svg></button>
@@ -548,6 +553,6 @@
     <script src="/vendor/prismjs/plugins/autoloader/prism-autoloader.min.js?v=0233342795" data-autoloader-path="/vendor/prismjs/components/"></script>
     <script src="/assets/js/site-icons.js?v=76c23064c5"></script>
     <script src="../js/markdown-with-math.js?v=d91c966c00"></script>
-    <script src="./editor.js?v=cf0da9bea4"></script>
+    <script src="./editor.js?v=c61b848932"></script>
 </body>
 </html>

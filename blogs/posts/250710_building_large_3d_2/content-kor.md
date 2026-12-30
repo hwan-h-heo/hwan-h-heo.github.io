@@ -150,7 +150,7 @@ def query(self, query_points: torch.Tensor, hidden_states: torch.Tensor):
 
 TLDR: _3D as a Spatial Grid_
 
-반면, Sparse Voxel VAE는 3D 데이터를 2D 이미지의 확장판, 즉 **3D 공간 그리드 (Grid)**로 취급한다. Trellis 와 같은 모델에서 사용하는 이 방식은 U-Net 과 비슷한 3D Convolutional Network 구조를 차용한다.
+반면, Sparse Voxel VAE는 3D 데이터를 2D 이미지의 확장판, 즉 <strong>3D 공간 그리드 (Grid)</strong>로 취급한다. Trellis 와 같은 모델에서 사용하는 이 방식은 U-Net 과 비슷한 3D Convolutional Network 구조를 차용한다.
 
 <img src='./250710_building_large_3d_2/assets/image-6.png' width=100%>
 
@@ -317,7 +317,7 @@ def pixel_shuffle_3d(x: torch.Tensor, scale_factor: int) -> torch.Tensor:
 
 ### D.1. Diffusion Transformer
 
-2D 이미지 생성에서 DiT의 혁신은 Vision Transformer(ViT)의 방법론을 차용한 것에서 시작한다. ViT는 이미지를 일정한 크기의 **패치(Patch)**로 자르고, 각 패치를 하나의 **토큰(Token)**으로 간주하여 Transformer의 입력 시퀀스로 사용한다.
+2D 이미지 생성에서 DiT의 혁신은 Vision Transformer(ViT)의 방법론을 차용한 것에서 시작한다. ViT는 이미지를 일정한 크기의 <strong>패치(Patch)</strong>로 자르고, 각 패치를 하나의 <strong>토큰(Token)</strong>으로 간주하여 Transformer의 입력 시퀀스로 사용한다.
 <img src='./250710_building_large_3d_2/assets/image-12.png' width=50%>
 
 
@@ -347,7 +347,7 @@ class DiT(nn.Module):
 
 이전 단계에서 vecset-based VAE를 통해 3D Mesh를 vecset-based latent, 즉 PointCloud 형태의 잠재 latent vector 로 변환한 것을 상기해보자. 이 데이터의 형태는 ```[Batch, Num_points, Latent_dim]``` 이다.
 
-즉, Vec-set VAE의 출력물은 **이미 ```[B, N, C]``` 형태의 token sequence **이다. 따라서 DiT 는 이 시퀀스를 바로 처리할 수 있으며, **2D 이미지 DiT에서 필요했던 Patchify 과정이 필요 없어진다.** 
+즉, Vec-set VAE의 출력물은 <strong>이미 ```[B, N, C]``` 형태의 token sequence</strong>이다. 따라서 DiT 는 이 시퀀스를 바로 처리할 수 있으며, **2D 이미지 DiT에서 필요했던 Patchify 과정이 필요 없어진다.**
 
 이 경우에 DiT model 은 feature dimension 만 맞춰주는 간단한 linear layer 정도를 제외하면, cross-attention 과 self-attention 으로 이루어진 일반적인 Transformer block 의 집합으로 간단하게 이루어진다. 
 ```python
@@ -545,7 +545,7 @@ Diffusion 모델의 복잡한 score-matching 목적 함수 대신, "_직선 경�
 왜 이런 현상이 발생할까? 저자들은 높은 reconstruction quality 만을 목표로 학습된 VAE의 latent space 이 의미론적으로 잘 구조화되어 있지 않기 때문이라고 주장한다. 
 즉, 잠재 공간 내의 벡터들이 무질서하게 흩어져 있어, 생성 모델이 '고양이'와 같은 특정 개념을 학습하기 매우 어렵다는 것.
 
-VA-VAE의 해결책은 simple yet effective 한데, VAE의 latent space 를 **Vision Foundation Model (e.g., DINO)의 feature space 와 align **시키는 것이다. VAE 학습 시, latent vector 와 DINO featur vector 간의 cosine similarity 를 높이는 loss 추가하는 것만으로, latent space 에 다음과 같은 이점이 생긴다.
+VA-VAE의 해결책은 simple yet effective 한데, VAE의 latent space 를 <strong>Vision Foundation Model (e.g., DINO)의 feature space 와 align</strong>시키는 것이다. VAE 학습 시, latent vector 와 DINO featur vector 간의 cosine similarity 를 높이는 loss 추가하는 것만으로, latent space 에 다음과 같은 이점이 생긴다.
 
 - Semantically Rich & Well-structured: Semantically 유사한 객체들이 latent space 에서도 가깝게 모임
 

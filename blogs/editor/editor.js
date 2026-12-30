@@ -331,6 +331,14 @@
 
         el.editorTextarea.addEventListener('paste', handleImagePaste);
 
+        const moreFormats = document.getElementById('more-formats');
+        moreFormats.addEventListener('pointerdown', event => event.preventDefault());
+        moreFormats.addEventListener('click', () => {
+            const expand = moreFormats.getAttribute('aria-expanded') !== 'true';
+            moreFormats.setAttribute('aria-expanded', String(expand));
+            moreFormats.textContent = expand ? 'Less' : 'More';
+        });
+
         document.querySelectorAll('[data-insert]').forEach((button) => {
             button.addEventListener('pointerdown', (event) => event.preventDefault());
             button.addEventListener('click', () => insertMarkdown(button.dataset.insert));

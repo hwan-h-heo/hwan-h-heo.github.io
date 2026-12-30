@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <meta name="description" content="How do you tell if an image-to-3D model got better when there’s no ground-truth mesh?" />
+    <meta name="keywords" content="post, 3d-generation, 3D Generation, Evaluation, 3D graphics, computer vision, machine learning" />
+    <meta name="author" content="Hwan Heo" />
+    <link rel="canonical" href="https://hwan-h-heo.github.io/blogs/posts/3d-generation-metrics/" />
+    <link rel="alternate" hreflang="en" href="https://hwan-h-heo.github.io/blogs/posts/3d-generation-metrics/" />
+    <link rel="alternate" hreflang="ko" href="https://hwan-h-heo.github.io/blogs/posts/3d-generation-metrics-kor/" />
+    <link rel="alternate" hreflang="x-default" href="https://hwan-h-heo.github.io/blogs/posts/3d-generation-metrics/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://hwan-h-heo.github.io/blogs/posts/3d-generation-metrics/" />
+    <meta property="og:title" content="3D Generation Metrics Are All Shit" />
+    <meta property="og:description" content="How do you tell if an image-to-3D model got better when there’s no ground-truth mesh?" />
+    <meta property="og:image" content="https://hwan-h-heo.github.io/assets/generated/social/02ec711c6c5728e2.jpg" />
+    <meta property="og:image:secure_url" content="https://hwan-h-heo.github.io/assets/generated/social/02ec711c6c5728e2.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="3D Generation Metrics Are All Shit cover image" />
+    <meta name="twitter:image" content="https://hwan-h-heo.github.io/assets/generated/social/02ec711c6c5728e2.jpg" />
+    <meta name="twitter:image:alt" content="3D Generation Metrics Are All Shit cover image" />
+    <meta property="og:site_name" content="HwanHeo's Blog" />
+    <meta property="article:published_time" content="2026-12-30T00:00:00.000Z" />
+    <meta property="article:modified_time" content="2026-12-30T00:00:00.000Z" />
+    <meta property="article:author" content="Hwan Heo" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content="https://hwan-h-heo.github.io/blogs/posts/3d-generation-metrics/" />
+    <meta name="twitter:title" content="3D Generation Metrics Are All Shit" />
+    <meta name="twitter:description" content="How do you tell if an image-to-3D model got better when there’s no ground-truth mesh?" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"3D Generation Metrics Are All Shit","description":"How do you tell if an image-to-3D model got better when there’s no ground-truth mesh?","url":"https://hwan-h-heo.github.io/blogs/posts/3d-generation-metrics/","mainEntityOfPage":"https://hwan-h-heo.github.io/blogs/posts/3d-generation-metrics/","image":["https://hwan-h-heo.github.io/assets/generated/social/02ec711c6c5728e2.jpg"],"author":{"@type":"Person","@id":"https://hwan-h-heo.github.io/#person","name":"Hwan Heo","url":"https://hwan-h-heo.github.io/"},"publisher":{"@type":"Person","@id":"https://hwan-h-heo.github.io/#person","name":"Hwan Heo","url":"https://hwan-h-heo.github.io/"},"datePublished":"2026-12-30","dateModified":"2026-12-30","inLanguage":"en"}</script>
+
+    <title>3D Generation Metrics Are All Shit | Hwan Heo</title>
+    <link rel="icon" type="image/x-icon" href="/assets/favicon.ico" />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Manrope:wght@500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="/blogs/css/blog.css?v=364e56c99f" rel="stylesheet" />
+    <link href="/blogs/css/typography.css?v=72d7cbd204" rel="stylesheet" />
+    <link href="/blogs/css/post.css?v=7e10012eb6" rel="stylesheet" />
+    <link href="/assets/css/site-icons.css?v=32957b8b04" rel="stylesheet" />
+    <script src="/assets/js/site-icons.js?v=76c23064c5"></script>
+
+
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-RF7ETSKPK9"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-RF7ETSKPK9');
+    </script>
+        <script src="/js/site-theme.js?v=10c02144ac"></script>
+    <link href="/assets/css/site-theme.css?v=bf7029de49" rel="stylesheet">
+    <link href="/blogs/css/site-reading.css?v=b943328cab" rel="stylesheet">
+    <meta name="site-deploy-version" content="2ce923422a593326">
+    <script defer src="/assets/js/deploy-refresh.js?v=ee9c6c8f26"></script>
+</head>
+<body class="blog-post-page site-reading">
+
+    <main class="main blog-post-main">
+        <nav class="post-site-nav" id="mainNav" aria-label="Post utilities">
+            <div class="blog-shell">
+                <div class="post-reading-row">
+                    <div class="post-reading-column post-utility-column">
+                        <div class="blog-utility-start">
+                            <a class="post-nav-home" href="/blogs/" aria-label="Back to Blog Home">
+                                <svg class="site-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/site-icons.svg#icon-arrow-left"></use></svg>
+                                <span class="post-nav-home-label">Blog<span class="post-nav-home-suffix"> Home</span></span>
+                            </a>
+                            <div class="blog-destinations">
+                                <a href="/">Portfolio</a>
+                                <details class="blog-labs">
+                                    <summary>Labs</summary>
+                                    <div class="blog-labs-panel">
+                                        <a href="/blogs/3DViewer/">3D Viewer</a>
+                                        <a href="/blogs/editor/">Markdown Editor</a>
+                                    </div>
+                                </details>
+                            </div>
+                        </div>
+                        <ul class="post-nav-actions">
+                            <li class="post-nav-action post-nav-contents-item" hidden></li>
+                            <li class="post-nav-action post-nav-search-item">
+                                <form id="post-nav-search-form" class="post-nav-search" role="search" data-collapsible-search>
+                                    <label class="visually-hidden" for="post-nav-search-input">Search blog posts</label>
+                                    <input id="post-nav-search-input" type="search" placeholder="Search…" enterkeyhint="search" />
+                                    <button type="submit" aria-label="Search" aria-controls="post-nav-search-input" aria-expanded="false">
+                                        <svg class="site-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/site-icons.svg#icon-search"></use></svg>
+                                    </button>
+                                </form>
+                            </li>
+                            <li class="post-nav-action"><button class="blog-theme-toggle post-nav-theme-toggle" type="button" data-theme-toggle aria-label="Toggle color theme" aria-pressed="false"><svg class="site-icon theme-toggle-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/site-icons.svg#icon-moon-stars"></use></svg></button></li>
+                            <li class="post-nav-action"><a href="/blogs/posts/3d-generation-metrics-kor/" class="post-nav-language-link" data-language-target="kor" aria-label="한국어로 전환" title="한국어로 전환">가</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <header class="masthead post-masthead">
+            <div class="blog-shell post-hero-shell">
+                <div class="post-reading-row">
+                    <div class="post-reading-column post-hero-column">
+                        <div class="post-heading">
+                            <div class="post-hero-series">
+                                <span class="post-hero-series-label">Series</span>
+                                <span class="post-hero-series-separator" aria-hidden="true">/</span>
+                                <a href="/blogs/series/3d-generation/">
+                                    <span class="post-hero-series-name">3D AI</span>
+                                    <span class="post-hero-series-arrow" aria-hidden="true">→</span>
+                                </a>
+                            </div>
+                            <h1>3D Generation Metrics Are All Shit</h1>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <article class="post-article">
+            <div class="blog-shell">
+                <div class="post-reading-row">
+                    <div class="post-reading-column post-hero-column post-intro-column">
+                        <div class="post-intro-layout">
+                            <div class="post-intro-copy">
+                                <p class="post-intro-deck">How do you tell if an image-to-3D model got better when there’s no ground-truth mesh?</p>
+                                <div class="post-intro-topics" aria-label="Topics">
+                                    <span class="post-intro-topics-label">Topics</span>
+                                    <span class="post-intro-topics-separator" aria-hidden="true">/</span>
+                                    <div class="post-tags"><a class="post-tag" href="/blogs/tags/3d-generation/">3D Generation</a><span class="post-tag-separator" aria-hidden="true">·</span><span class="post-tag">Evaluation</span></div>
+                                </div>
+                            </div>
+                            <aside class="post-article-info" aria-label="Article details">
+                                <ul>
+                                    <li data-post-detail="author">
+                                        <strong>Author</strong>
+                                        <span>Hwan Heo</span>
+                                    </li>
+                                    <li data-post-detail="published">
+                                        <strong>Published</strong>
+                                        <time datetime="2026-12-30">December 30, 2026</time>
+                                    </li>
+                                    <li data-post-detail="reading">
+                                        <strong>Reading</strong>
+                                        <span class="post-detail-reading">14 min read</span>
+                                    </li>
+                                </ul>
+                            </aside>
+                        </div>
+                    </div>
+                    <div class="post-reading-column main-content">
+                        <details class="post-contents"><summary>Contents</summary><nav aria-label="Contents"><ol class="toc-list"><li class="toc-item toc-item-level-2" data-level="2"><a class="toc-link" href="#toc-heading-0" title="1. What did the model get right?" aria-label="1. What did the model get right?"><span class="toc-link-text">1. What did the model get right?</span></a></li><li class="toc-item toc-item-level-2" data-level="2"><a class="toc-link" href="#toc-heading-1" title="2. Ten thousand!" aria-label="2. Ten thousand!"><span class="toc-link-text">2. Ten thousand!</span></a></li><li class="toc-item toc-item-level-2" data-level="2"><a class="toc-link" href="#toc-heading-2" title="3. Why don’t you just sample more points?" aria-label="3. Why don’t you just sample more points?"><span class="toc-link-text">3. Why don’t you just sample more points?</span></a></li><li class="toc-item toc-item-level-2" data-level="2"><a class="toc-link" href="#toc-heading-3" title="4. How about just the part we can see?" aria-label="4. How about just the part we can see?"><span class="toc-link-text">4. How about just the part we can see?</span></a></li><li class="toc-item toc-item-level-2" data-level="2"><a class="toc-link" href="#toc-heading-4" title="5. DINOv2 actually looks promising" aria-label="5. DINOv2 actually looks promising"><span class="toc-link-text">5. DINOv2 actually looks promising</span></a></li><li class="toc-item toc-item-level-2" data-level="2"><a class="toc-link" href="#toc-heading-5" title="6. Fine. Turn the lights off." aria-label="6. Fine. Turn the lights off."><span class="toc-link-text">6. Fine. Turn the lights off.</span></a></li><li class="toc-item toc-item-level-2" data-level="2"><a class="toc-link" href="#toc-heading-6" title="So what goes in the report?" aria-label="So what goes in the report?"><span class="toc-link-text">So what goes in the report?</span></a></li></ol></nav></details><nav id="post-toc" class="toc" aria-label="Table of contents"><div class="toc-title">On This Page</div><ol class="toc-list"><li class="toc-item toc-item-level-2" data-level="2"><a class="toc-link" href="#toc-heading-0" title="1. What did the model get right?" aria-label="1. What did the model get right?"><span class="toc-link-text">1. What did the model get right?</span></a></li><li class="toc-item toc-item-level-2" data-level="2"><a class="toc-link" href="#toc-heading-1" title="2. Ten thousand!" aria-label="2. Ten thousand!"><span class="toc-link-text">2. Ten thousand!</span></a></li><li class="toc-item toc-item-level-2" data-level="2"><a class="toc-link" href="#toc-heading-2" title="3. Why don’t you just sample more points?" aria-label="3. Why don’t you just sample more points?"><span class="toc-link-text">3. Why don’t you just sample more points?</span></a></li><li class="toc-item toc-item-level-2" data-level="2"><a class="toc-link" href="#toc-heading-3" title="4. How about just the part we can see?" aria-label="4. How about just the part we can see?"><span class="toc-link-text">4. How about just the part we can see?</span></a></li><li class="toc-item toc-item-level-2" data-level="2"><a class="toc-link" href="#toc-heading-4" title="5. DINOv2 actually looks promising" aria-label="5. DINOv2 actually looks promising"><span class="toc-link-text">5. DINOv2 actually looks promising</span></a></li><li class="toc-item toc-item-level-2" data-level="2"><a class="toc-link" href="#toc-heading-5" title="6. Fine. Turn the lights off." aria-label="6. Fine. Turn the lights off."><span class="toc-link-text">6. Fine. Turn the lights off.</span></a></li><li class="toc-item toc-item-level-2" data-level="2"><a class="toc-link" href="#toc-heading-6" title="So what goes in the report?" aria-label="So what goes in the report?"><span class="toc-link-text">So what goes in the report?</span></a></li></ol></nav><button id="copyButton" type="button" aria-label="Copy post link">
+    <svg class="site-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/site-icons.svg#icon-link-45deg"></use></svg>
+</button>
+
+<div id="myshare_modal" class="share_modal" role="status" aria-live="polite" aria-hidden="true">
+    <div class="share_modal-content">
+        <button class="share_modal_close" type="button" aria-label="Dismiss">
+            <svg class="site-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/site-icons.svg#icon-x-lg"></use></svg>
+        </button>
+        <span class="share_modal-icon" aria-hidden="true">
+            <svg class="site-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/site-icons.svg#icon-check2"></use></svg>
+        </span>
+        <span class="share_modal-message">
+            <strong>Link copied</strong>
+            <small>Post URL is ready to share.</small>
+        </span>
+        <div class="copy_indicator-container">
+            <div class="copy_indicator" id="share_modalIndicator"></div>
+        </div>
+    </div>
+</div>
+
+<link rel="stylesheet" href="/blogs/posts/261230_3d_metrics/assets/metrics.css?v=19697b06ea">
+<script defer src="/blogs/posts/261230_3d_metrics/assets/metrics.js?v=169dd9c30f"></script>
+
+<p>The evaluation metric I’ve used most often while training 3D generative models is probably my own eyes.</p>
+<p>I keep a folder of illustrations around for testing. Every time I get a new checkpoint, I run it on the same images and spend a while spinning the results around in a mesh viewer. At this point I can usually tell you where a model is going to screw up just by looking at the input.</p>
+<p>Take the orc below. The first thing I do is zoom in on his face. The deep furrows between his eyebrows are easy to spot. I’m more interested in how many of those tiny wrinkles just under his eyes survived.</p>
+<figure class="post-media gm-figure gm-sampling post-media--editorial" data-initial-mesh="orc">
+  <div class="gm-bar" hidden>
+    <select aria-label="Choose a generated mesh"></select>
+    <span data-draw></span>
+    <button type="button">Resample ↻</button>
+  </div>
+  <div class="gm-panel">
+    <div class="gm-stage" data-image-lightbox="off">
+      <img src="/blogs/posts/261230_3d_metrics/assets/sampling.webp" width="1024" height="1024" alt="An orc mesh and 10,000 points sampled from its surface" data-reading-surface="original" decoding="async" fetchpriority="high" loading="lazy">
+      <canvas width="1024" height="1024" hidden aria-hidden="true"></canvas>
+      <div class="gm-legend"><span data-faces>66,255,094 faces</span><span>10,000 points</span></div>
+      <span class="gm-divider" hidden></span>
+      <input type="range" min="0" max="100" value="50" hidden aria-label="Visible percentage of mesh">
+    </div>
+    <output class="gm-scores" aria-live="polite" aria-atomic="true">
+      <span>Uni3D <b data-uni>0.3740</b></span>
+      <span>ULIP-2 <b data-ulip>0.4374</b></span>
+    </output>
+  </div>
+  <span role="status" data-error></span>
+  <figcaption><span class="post-figure-index">FIG. 01</span><span class="post-figure-caption">Drag the divider to compare the mesh with 10,000 sampled points. Resample cycles through 12 draws from the same mesh. Both scores compare the displayed point cloud with the input image.</span></figcaption>
+</figure>
+
+<p>I was quite happy doing this. If something I’d spent weeks trying to fix finally worked, great. If something that used to work broke, I’d go back and dig through the code.</p>
+<p>Then I had to <strong>report</strong> the results.</p>
+<blockquote>
+<p>So how much better is the new model?</p>
+</blockquote>
+<p>There are only so many times you can point at a slide and say, “Look just under his eyes. He looked a lot younger last time.” And even if nobody at work ever asked, I’d still have a table to fill out the moment I sat down to write a tech report or submit a paper to a conference or journal.</p>
+<p>So I went through a bunch of recent 3D generation papers to see what everyone else was using.</p>
+<p>Oh. These are almost all shit.</p>
+<h2 id="toc-heading-0">1. What did the model get right?</h2>
+<p>Evaluation is tricky in pretty much every generative modeling problem. There’s one thing about 3D that makes it particularly awkward, though.</p>
+<p>I can check the illustration to see whether the orc got both tusks and how pointed his ears should be. How deep should those wrinkles under his eyes be, though? And if I turn him around, how should the braids hanging in front of his ears continue around the back of his head?</p>
+<p>If I’d rendered the image from an existing 3D asset, I could at least compute a Chamfer distance or an F-score against the original mesh. With some of the illustrations in my test folder, there’s a good chance even the artist never gave the back a second thought.</p>
+<blockquote>
+<p>How do you evaluate an image-to-3D result quantitatively when you have no ground-truth mesh?</p>
+</blockquote>
+<p>Looking through papers like <a href="https://arxiv.org/html/2505.17412v1">Direct3D-S2</a> and <a href="https://arxiv.org/html/2512.14692v1">TRELLIS.2</a>, you’ll come across 3D encoders such as <a href="https://arxiv.org/abs/2310.06773">Uni3D</a>, <a href="https://arxiv.org/abs/2305.08275">ULIP-2</a> and <a href="https://github.com/Colin97/OpenShape">OpenShape</a>. Sample a point cloud from the generated surface, embed it, and compute its cosine similarity to the input image embedding.</p>
+<p>You can also render the mesh back into 2D and compare <a href="https://github.com/openai/CLIP">CLIP</a> or <a href="https://arxiv.org/abs/2304.07193">DINOv2</a> features, or measure a perceptual distance like <a href="https://arxiv.org/abs/1801.03924">LPIPS</a>. That sounds fairly direct, at least for the part of the object you can see in the image.</p>
+<p>I started with the point clouds.</p>
+<h2 id="toc-heading-1">2. Ten thousand!</h2>
+<p>The <a href="https://github.com/baaivision/Uni3D/blob/main/scripts/inference.sh">Uni3D inference script</a> and the <a href="https://github.com/salesforce/ULIP/blob/main/models/pointbert/ULIP_2_PointBERT_10k_colored_pointclouds.yaml">ULIP-2 PointBERT 10K config</a> both take 10,000 points.</p>
+<p><strong>Ten thousand!</strong></p>
+<p><strong>Ten thousand!!</strong></p>
+<p>The models I’ve been training lately generate meshes on 1536³ and 2048³ grids, sometimes higher. Before decimation, the triangle counts are in the tens of millions. That orc alone has 66,255,094 triangles.</p>
+<p>The right half of the first figure shows what you get when you use farthest point sampling to spread ten thousand points over that surface. Drag the divider all the way to the left. You’re seeing the points from the back of his head in there, too.</p>
+<p>Forget the wrinkles. If I hadn’t seen the left half first, I’m not sure I could even find his eyes.</p>
+<p>Hit Resample once on the orc. Uni3D jumps from 0.3740 to 0.3917. How much better did the model get at generating wrinkles just now?</p>
+<p>All I did was resample the points.</p>
+<p>What happens if I actually change the mesh?</p>
+<p>I wanted to soften the fine detail while keeping the silhouettes intact. I took nine generated meshes and used quadric error metrics (QEM) to bring each one down to about 100,000 triangles. The grooves around the base of this vise make the difference particularly easy to see.</p>
+<figure class="post-media gm-figure gm-vise post-media--editorial">
+  <div class="gm-grid gm-four">
+    <div><span>Input image</span><img src="/blogs/posts/261230_3d_metrics/assets/vise-input.webp" width="1024" height="1024" alt="Vise base and jaws · Input image" data-reading-surface="original" decoding="async" loading="lazy"><div class="gm-crop gm-base" aria-hidden="true"><img src="/blogs/posts/261230_3d_metrics/assets/vise-input.webp" width="1024" height="1024" alt="3D Generation Metrics Are All Shit — 2. Ten thousand!" data-reading-surface="original" decoding="async" loading="lazy"></div></div>
+    <div><span>Original</span><img src="/blogs/posts/261230_3d_metrics/assets/vise-original.webp" width="1024" height="1024" alt="Vise base and jaws · Original" data-reading-surface="original" decoding="async" loading="lazy"><div class="gm-crop gm-base" aria-hidden="true"><img src="/blogs/posts/261230_3d_metrics/assets/vise-original.webp" width="1024" height="1024" alt="3D Generation Metrics Are All Shit — 2. Ten thousand!, figure 2" data-reading-surface="original" decoding="async" loading="lazy"></div></div>
+    <div><span>QEM · 100K</span><img src="/blogs/posts/261230_3d_metrics/assets/vise-qem.webp" width="1024" height="1024" alt="Vise base and jaws · QEM · 100K" data-reading-surface="original" decoding="async" loading="lazy"><div class="gm-crop gm-base" aria-hidden="true"><img src="/blogs/posts/261230_3d_metrics/assets/vise-qem.webp" width="1024" height="1024" alt="3D Generation Metrics Are All Shit — 2. Ten thousand!, figure 3" data-reading-surface="original" decoding="async" loading="lazy"></div></div>
+    <div><span>SDF · 256³</span><img src="/blogs/posts/261230_3d_metrics/assets/vise-sdf.webp" width="1024" height="1024" alt="Vise base and jaws · SDF · 256³" data-reading-surface="original" decoding="async" loading="lazy"><div class="gm-crop gm-base" aria-hidden="true"><img src="/blogs/posts/261230_3d_metrics/assets/vise-sdf.webp" width="1024" height="1024" alt="3D Generation Metrics Are All Shit — 2. Ten thousand!, figure 4" data-reading-surface="original" decoding="async" loading="lazy"></div></div>
+  </div>
+  <figcaption><span class="post-figure-index">FIG. 02</span><span class="post-figure-caption">The crops show the same strip around the base. Look at the spacing of the grooves and the edges at either end.</span></figcaption>
+</figure>
+
+<p>The vise went from 48,289,294 triangles to 98,800 and still looks pretty good. Averaged over eight views of each of the nine meshes, the silhouette IoU with the original was 99.42%.</p>
+<p><strong>Is the original necessarily the better mesh?</strong> In places I actually prefer the 100K version. QEM cleaned up some of the little bumps. Zoom in on the base, though, and the edges of the grooves have softened quite a bit. I wanted to know how much of that difference would show up in the scores.</p>
+<p>I also resampled each original as a signed distance field on a 256³ grid and ran Marching Cubes. Mean silhouette IoU came out to 94.31%. On this dragon you can skip the zoom.</p>
+<figure class="post-media gm-figure gm-wings post-media--editorial">
+  <div class="gm-grid gm-pair">
+    <div><span>Original</span><img src="/blogs/posts/261230_3d_metrics/assets/dragon-original.webp" width="1024" height="1024" alt="Dragon with intact wing membranes" data-reading-surface="original" decoding="async" loading="lazy"></div>
+    <div><span>SDF · 256³</span><img src="/blogs/posts/261230_3d_metrics/assets/dragon-sdf.webp" width="1024" height="1024" alt="Dragon after resampling, with much of the membrane missing" data-reading-surface="original" decoding="async" loading="lazy"></div>
+  </div>
+  <figcaption><span class="post-figure-index">FIG. 03</span><span class="post-figure-caption">The same dragon after resampling on a 256³ grid.</span></figcaption>
+</figure>
+
+<p>One draw clearly wasn’t going to cut it. I sampled 10,000 points 60 times per mesh, keeping the color of every point the same. Here’s the mean cosine similarity to the corresponding input image, averaged over the draws and then over the nine examples.</p>
+<table>
+<thead>
+<tr>
+<th>Metric ↑</th>
+<th align="right">Original</th>
+<th align="right">QEM 100K</th>
+<th align="right">SDF 256³</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Uni3D</td>
+<td align="right">0.38060</td>
+<td align="right">0.38414</td>
+<td align="right"><strong>0.38872</strong></td>
+</tr>
+<tr>
+<td>ULIP-2</td>
+<td align="right">0.43737</td>
+<td align="right"><strong>0.43795</strong></td>
+<td align="right">0.42485</td>
+</tr>
+<tr>
+<td>OpenShape</td>
+<td align="right">0.22420</td>
+<td align="right"><strong>0.22560</strong></td>
+<td align="right">0.22426</td>
+</tr>
+</tbody></table>
+<p>Huh. <strong>All three went up after decimation.</strong></p>
+<p>On individual examples, the 100K mesh scored higher on eight, seven and six of the nine assets, respectively. Uni3D went from 0.3934 to 0.3965 on the vise. The standard deviation from resampling the original was 0.0091. Throwing out over 48 million triangles moved the mean by 0.003.</p>
+<p>Even the dragon with daylight coming through its wings went from 0.4530 to 0.4552 on Uni3D. At least ULIP-2 took a fairly convincing dive from 0.4495 to 0.4000.</p>
+<p>At this point I wondered if I’d messed up the implementation. For each mesh, I averaged the scores for each of the nine images over 60 draws and picked the image with the highest mean. Even with the 100K meshes, all three got all nine right.</p>
+<p>It knows exactly which vise this is. So do I. <strong>How about the grooves?</strong></p>
+<h2 id="toc-heading-2">3. Why don’t you just sample more points?</h2>
+<p>Fine. Ten thousand, a hundred thousand, <strong>a million</strong>.</p>
+<p>Both checkpoints expect 10,000 points. I left the models alone and changed only the input. Starting with the first three draws per mesh from the last experiment, I kept all the points at each step and filled in the rest with farthest point sampling. Each cell gives the mean over nine examples for the <strong>original / 100K</strong> meshes, where 100K refers to the triangle count.</p>
+<table>
+<thead>
+<tr>
+<th align="right">Points</th>
+<th align="right">Uni3D</th>
+<th align="right">ULIP-2</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">10,000</td>
+<td align="right">0.3810 / <strong>0.3860</strong></td>
+<td align="right"><strong>0.4392</strong> / 0.4364</td>
+</tr>
+<tr>
+<td align="right">100,000</td>
+<td align="right">0.3795 / <strong>0.3865</strong></td>
+<td align="right">0.4387 / <strong>0.4421</strong></td>
+</tr>
+<tr>
+<td align="right">1,000,000</td>
+<td align="right">0.2326 / <strong>0.2348</strong></td>
+<td align="right">0.3542 / <strong>0.3626</strong></td>
+</tr>
+</tbody></table>
+<p>The scores barely budge at a hundred thousand points. At a million, both drop sharply. On the original orc alone, Uni3D goes from 0.3842 to 0.1838.</p>
+<p>So does the original finally beat the 100K mesh at a million points? On <strong>four out of nine</strong> examples for each encoder.</p>
+<p>Maybe the scores are just on a different scale now. So I asked Uni3D to match each original mesh to one of the nine input images again, this time one draw at a time. At 10,000 and 100,000 points it got all 27 draws right each time. At a million it got 24. Twice it mistook the orc for the stone troll. Once it looked at the dragon and picked the shoebill.</p>
+<p>I gave it a hundred times as many points!</p>
+<figure class="post-media gm-figure gm-density post-media--editorial">
+  <div class="gm-grid">
+    <div><span>10,000</span>
+      <img src="/blogs/posts/261230_3d_metrics/assets/orc-10k-points.webp" width="672" height="672" loading="lazy" decoding="async" data-reading-surface="original" alt="All 10,000 points on the orc">
+      <img src="/blogs/posts/261230_3d_metrics/assets/orc-10k-groups.webp" width="672" height="672" loading="lazy" decoding="async" data-reading-surface="original" alt="9,997 distinct points in Uni3D neighborhoods">
+      <small>9,997</small>
+    </div>
+    <div><span>100,000</span>
+      <img src="/blogs/posts/261230_3d_metrics/assets/orc-100k-points.webp" width="672" height="672" loading="lazy" decoding="async" data-reading-surface="original" alt="All 100,000 points on the orc">
+      <img src="/blogs/posts/261230_3d_metrics/assets/orc-100k-groups.webp" width="672" height="672" loading="lazy" decoding="async" data-reading-surface="original" alt="32,671 distinct points in Uni3D neighborhoods">
+      <small>32,671</small>
+    </div>
+    <div><span>1,000,000</span>
+      <img src="/blogs/posts/261230_3d_metrics/assets/orc-1m-points.webp" width="672" height="672" loading="lazy" decoding="async" data-reading-surface="original" alt="All 1,000,000 points on the orc">
+      <img src="/blogs/posts/261230_3d_metrics/assets/orc-1m-groups.webp" width="672" height="672" loading="lazy" decoding="async" data-reading-surface="original" alt="32,768 distinct points in Uni3D neighborhoods">
+      <small>32,768</small>
+    </div>
+  </div>
+  <figcaption><span class="post-figure-index">FIG. 04</span><span class="post-figure-caption">The first draw of the orc from the opening figure. Top, all input points. Bottom, the distinct points grouped by Uni3D, projected from the same view. A point in several groups counts once.</span></figcaption>
+</figure>
+
+<p>Compare the two images on the right. Uni3D picks 512 centers and groups the nearest 64 points around each one to form a token. That leaves room for at most 512 × 64 = 32,768 distinct points in those groups. ULIP-2 takes 32 neighbors per center, so its limit is half that.</p>
+<p>On this orc, 32,671 distinct points made it into the groups at 100,000 inputs. At a million, 32,768. <strong>I put in another 900,000 points and got 97 more out.</strong></p>
+<p>What bothers me even more than those 97 points is what happens as you look across the bottom row. Look at all that empty space opening up between the clusters. I measured the distance from each center to its 64th neighbor on this orc. At a million points, the average was about a sixth of what it was at ten thousand.</p>
+<p>I’d sampled a hundred times as many points so the encoder could get a better look at the wrinkles under the orc’s eyes. In the process I’d managed to shrink the receptive field of each input token down to a tiny patch. I think that’s a big part of why the scores got so much less reliable at a million points.</p>
+<h2 id="toc-heading-3">4. How about just the part we can see?</h2>
+<p>I used <a href="https://github.com/microsoft/MoGe">MoGe-2</a> to estimate normals from the input image, rendered normals from the mesh as close to the input view as I could, and compared the two with CLIP and LPIPS.</p>
+<p>The CLIP model I used, ViT-B/32, takes a <strong>224 × 224</strong> image. At 32 × 32 pixels per patch, that gives me seven patches across and seven down.</p>
+<figure class="post-media gm-figure gm-resize post-media--editorial">
+  <div class="gm-bar"><label><input name="gm-grid" type="checkbox" checked>Show patch boundaries</label></div>
+  <div class="gm-grid gm-pair">
+    <div><span>1,024 × 1,024</span><img src="/blogs/posts/261230_3d_metrics/assets/vise-1024.webp" width="1024" height="1024" alt="Original normal render of the vise" data-reading-surface="original" decoding="async" loading="lazy"></div>
+    <div><span>224 × 224</span><div class="gm-clip"><img src="/blogs/posts/261230_3d_metrics/assets/vise-224.webp" width="224" height="224" alt="224 px normal render used by CLIP" data-reading-surface="original" decoding="async" loading="lazy"></div></div>
+  </div>
+  <figcaption><span class="post-figure-index">FIG. 05</span><span class="post-figure-caption">Right, the actual input to CLIP ViT-B/32 enlarged for display. Each grid cell spans 32 × 32 input pixels.</span></figcaption>
+</figure>
+
+<p>I’d gone to all the trouble of getting the details back at 2048³ and here I was squinting at them at 224. Sure, the features can encode information within each patch, too. Still, looking at that image, I had to wonder what on earth I was doing. CLIP scored the 100K version higher on five out of nine examples under both flat and smooth shading.</p>
+<p>LPIPS got the full 1024 × 1024 images. This time the original had the smaller distance on <strong>seven out of nine</strong>. Now we’re getting somewhere.</p>
+<figure class="post-media gm-figure gm-orc post-media--editorial">
+  <div class="gm-bar"><span>LPIPS ↓</span><label hidden><input type="checkbox">Smooth shading</label></div>
+  <div class="gm-grid gm-four">
+    <div><span>Input RGB</span><img src="/blogs/posts/261230_3d_metrics/assets/orc-input.webp" width="512" height="512" alt="Input illustration of the orc with fine wrinkles under his eyes and between his eyebrows" data-reading-surface="original" decoding="async" loading="lazy"></div>
+    <div><span>MoGe-2</span><img src="/blogs/posts/261230_3d_metrics/assets/orc-moge.webp" width="1024" height="1024" alt="Estimated normals from the orc image" data-reading-surface="original" decoding="async" loading="lazy"></div>
+    <div data-mesh="0" data-scores="0.4393 0.4370"><span>Original</span><img src="/blogs/posts/261230_3d_metrics/assets/orc-0-0.webp" width="1024" height="1024" alt="Original orc normals" data-reading-surface="original" decoding="async" loading="lazy"><output data-best>0.4393</output></div>
+    <div data-mesh="3" data-scores="0.4425 0.3956"><span>QEM · 100K</span><img src="/blogs/posts/261230_3d_metrics/assets/orc-3-0.webp" width="1024" height="1024" alt="Decimated orc normals" data-reading-surface="original" decoding="async" loading="lazy"><output>0.4425</output></div>
+  </div>
+  <figcaption><span class="post-figure-index">FIG. 06</span><span class="post-figure-caption">Toggle the shading on both meshes. LPIPS compares each render to the same normal map estimated by MoGe-2.</span></figcaption>
+</figure>
+
+<p>Back to those wrinkles under the orc’s eyes. Watch them and the furrows between his eyebrows as you turn on Smooth shading. His face relaxes and LPIPS on the 100K mesh drops from 0.4425 to 0.3956. The original goes from 0.4393 to 0.4370.</p>
+<p>I counted again. Still <strong>seven to two</strong>.</p>
+<p>The 100K meshes have the seven.</p>
+<p>Of course, I have no idea how good the estimated normals are to begin with. Smoothing out all those wrinkles might well bring the mesh closer to the estimate. Why bother estimating normals in the first place, then?</p>
+<h2 id="toc-heading-4">5. DINOv2 actually looks promising</h2>
+<p>I fed DINOv2 ViT-L/14 the input RGB image and a plain gray render of the mesh. <a href="https://arxiv.org/html/2607.24298v1">UMI3D, Appendix A.4</a> also measures DINOv2 similarity between an input and a matched view. Since I wanted to know how closely the base of the vise matched, I skipped the single CLS token for the whole image. Instead, I compared patch tokens at corresponding locations by cosine similarity, averaging only over patches at least half covered by the object in the input image.</p>
+<p>At 518 × 518, that gives me a 37 × 37 grid. I picked out a 9 × 4 rectangle over the grooves on the front of the base. With smooth shading and the light on the left, the original scores 0.6275 and the 100K version scores 0.5755.</p>
+<figure class="post-media gm-figure gm-patch post-media--editorial">
+  <div class="gm-region" data-image-lightbox="off">
+    <div class="gm-board" role="group" aria-label="Vise comparison area. Use arrow keys to move.">
+      <img src="/blogs/posts/261230_3d_metrics/assets/vise-input.webp" width="1024" height="1024" alt="Selected 9 × 4 patches on the vise illustration" data-reading-surface="original" decoding="async" loading="lazy">
+      <span></span>
+    </div>
+    <div class="gm-zoom">
+      <div>Original <output>0.6275</output></div>
+      <div class="gm-crop"><img src="/blogs/posts/261230_3d_metrics/assets/vise-original.webp" width="1024" height="1024" alt="Selected area of the original" data-reading-surface="original" decoding="async" loading="lazy"></div>
+      <div>QEM · 100K <output>0.5755</output></div>
+      <div class="gm-crop"><img src="/blogs/posts/261230_3d_metrics/assets/vise-qem.webp" width="1024" height="1024" alt="Selected area of the 100K mesh" data-reading-surface="original" decoding="async" loading="lazy"></div>
+    </div>
+  </div>
+  <div class="gm-readout" hidden>
+    <span aria-live="polite">Original higher <output>22 / 36</output></span>
+    <button type="button">Reset to base</button>
+  </div>
+  <figcaption><span class="post-figure-index">FIG. 07</span><span class="post-figure-caption">Click the input or use the arrow keys to move the white box. Only foreground patches in the 9 × 4 box count.</span></figcaption>
+</figure>
+
+<p>The original only wins 22 of those 36 patches, though. Move one patch over on the very same groove and the 100K mesh can win. Each token has been through every layer of self-attention by now. I’d hesitate to read a patch score as a verdict on the particular groove underneath it.</p>
+<p>Still, I was getting my hopes up. Average over the whole foreground and the original wins on all nine assets. Move the light from left to right to head-on, try both flat and smooth shading, and the original goes <strong>54 for 54</strong>.</p>
+<p>The comparison I care about during training is usually a lot closer than that. I have two pretty good meshes and I’d like to know which one is a little better. So I went back to the originals and made two more versions of each, at roughly three million and one million triangles.</p>
+<table>
+<thead>
+<tr>
+<th>Pair under matching render settings</th>
+<th align="right">First mesh scored higher</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Original vs. 100K</td>
+<td align="right"><strong>54 / 54</strong></td>
+</tr>
+<tr>
+<td>3M vs. 1M</td>
+<td align="right">47 / 54</td>
+</tr>
+<tr>
+<td>Original vs. 3M</td>
+<td align="right">25 / 54</td>
+</tr>
+</tbody></table>
+<p>Take the vise with smooth shading. Light it from the left and the original gets 0.7254 to the 3M mesh’s 0.7240. Move the light to the camera and it’s 0.7194 to 0.7214. <strong>I changed which model was better by moving a light.</strong> I haven’t even brought a second model into the experiment yet.</p>
+<p>Moving the light alone reversed the order of the original and the 3M mesh on five assets. Switching the shading under a fixed light did it on six. I also ran five iterations of Laplacian smoothing on the 3M geometry. On the dragon, the smoothed version won under all six settings.</p>
+<h2 id="toc-heading-5">6. Fine. Turn the lights off.</h2>
+<p>I kept the RGB input and compared it to an unlit normal render. I also bumped the DINOv2 input up to 1036 × 1036, giving me 74 patches per side.</p>
+<table>
+<thead>
+<tr>
+<th>First mesh scored higher</th>
+<th align="right">Face normals</th>
+<th align="right">Vertex normals</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Original vs. 100K</td>
+<td align="right"><strong>9 / 9</strong></td>
+<td align="right"><strong>9 / 9</strong></td>
+</tr>
+<tr>
+<td>3M vs. 1M</td>
+<td align="right"><strong>9 / 9</strong></td>
+<td align="right"><strong>9 / 9</strong></td>
+</tr>
+<tr>
+<td>Original vs. 3M</td>
+<td align="right">3 / 9</td>
+<td align="right"><strong>6 / 9</strong></td>
+</tr>
+</tbody></table>
+<p>I’ll happily take that consistency on 3M vs. 1M. Between the original and the 3M mesh, I sometimes have a hard time picking a winner myself.</p>
+<p>For one last experiment, I tried to get the original to beat the 3M mesh <strong>without touching the geometry</strong>.</p>
+<figure class="post-media gm-figure gm-dragon post-media--editorial">
+  <div class="gm-grid gm-four">
+    <div><span>Input image</span><img src="/blogs/posts/261230_3d_metrics/assets/dragon-input.webp" width="1024" height="1024" alt="Dragon head and wings · Input image" data-reading-surface="original" decoding="async" loading="lazy"><div class="gm-crop gm-head" aria-hidden="true"><img src="/blogs/posts/261230_3d_metrics/assets/dragon-input.webp" width="1024" height="1024" alt="3D Generation Metrics Are All Shit — 6. Fine. Turn the lights off." data-reading-surface="original" decoding="async" loading="lazy"></div><small>Cosine ↑</small></div>
+    <div><span>Original</span><img src="/blogs/posts/261230_3d_metrics/assets/dragon-0-1.webp" width="1024" height="1024" alt="Dragon head and wings · Original" data-reading-surface="original" decoding="async" loading="lazy"><div class="gm-crop gm-head" aria-hidden="true"><img src="/blogs/posts/261230_3d_metrics/assets/dragon-0-1.webp" width="1024" height="1024" alt="3D Generation Metrics Are All Shit — 6. Fine. Turn the lights off., figure 2" data-reading-surface="original" decoding="async" loading="lazy"></div><small>0.69228</small></div>
+    <div><span>QEM · 3M</span><img src="/blogs/posts/261230_3d_metrics/assets/dragon-1-1.webp" width="1024" height="1024" alt="Dragon head and wings · QEM · 3M" data-reading-surface="original" decoding="async" loading="lazy"><div class="gm-crop gm-head" aria-hidden="true"><img src="/blogs/posts/261230_3d_metrics/assets/dragon-1-1.webp" width="1024" height="1024" alt="3D Generation Metrics Are All Shit — 6. Fine. Turn the lights off., figure 3" data-reading-surface="original" decoding="async" loading="lazy"></div><small>0.70176</small></div>
+    <div><span>Original + blur</span><img src="/blogs/posts/261230_3d_metrics/assets/dragon-6-1.webp" width="1024" height="1024" alt="Dragon head and wings · Original + blur" data-reading-surface="original" decoding="async" loading="lazy"><div class="gm-crop gm-head" aria-hidden="true"><img src="/blogs/posts/261230_3d_metrics/assets/dragon-6-1.webp" width="1024" height="1024" alt="3D Generation Metrics Are All Shit — 6. Fine. Turn the lights off., figure 4" data-reading-surface="original" decoding="async" loading="lazy"></div><small>0.70276</small></div>
+  </div>
+  <figcaption><span class="post-figure-index">FIG. 08</span><span class="post-figure-caption">Far right, the original normal render after a Gaussian blur.</span></figcaption>
+</figure>
+
+<p>The original dragon gets 0.69228. The 3M version gets 0.70176. I applied a tiny Gaussian blur, σ = 1 pixel, to the original 1024 × 1024 normal map and normalized the vectors back to unit length.</p>
+<p><strong>0.70276.</strong></p>
+<p>It beats the 3M mesh now. Blurring the original vertex normal render this way improved the score on eight of the nine examples.</p>
+<p>Back to that report. What if those had been the scores for the model I trained yesterday and the one I trained today? I’d probably have put the larger number in bold and moved on.</p>
+<h2 id="toc-heading-6">So what goes in the report?</h2>
+<p>After all that fiddling, the closest I got to something useful on these examples was to fix the camera and average DINOv2 patch similarities over the foreground, comparing the input RGB image with an unlit normal render.</p>
+<p>Would I trust that score to tell me which of two models reliably generates better fine detail? Not at all.</p>
+<p>I still put the bigger number in <strong>bold</strong>. I do have a report to write.</p>
+<p>I used to do it without a second thought. Now I agonize over it for a while and bold the same number.</p>
+<p>So here I am, spinning the orc around again for the report.</p>
+<p><strong>ALL 3D Gen Metrics are SHIT.</strong></p>
+
+                    </div>
+                    <div class="post-reading-column post-end-matter">
+                        <section class="post-author-note" aria-labelledby="post-author-name">
+                            <img class="post-author-portrait" src="/assets/profile4-author.png" alt="Hwan Heo" loading="lazy">
+                            <div class="post-author-copy">
+                                <span class="post-author-kicker">Written by</span>
+                                <h2 id="post-author-name">Hwan Heo</h2>
+                                <p>Lead 3D AI Research Engineer building production systems across large-scale 3D generation, CUDA inference, and graphics pipelines.</p>
+                                <div class="post-author-links" aria-label="Author links">
+                                    <a href="mailto:hwan.heo.ai@gmail.com">Email</a>
+                                    <a href="https://www.linkedin.com/in/hwan-heo-0905korea/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+                                </div>
+                            </div>
+                        </section>
+                        <nav id="post-series" class="post-series" aria-label="In this series">
+            <details class="reading-series" data-series-id="3d-generation" open>
+                <summary>
+                    <span class="reading-series-label">Series</span>
+                    <strong>3D AI</strong>
+                    <span class="reading-series-position">10 / 10</span>
+                    <svg class="site-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/site-icons.svg#icon-chevron-down"></use></svg>
+                </summary>
+                <ol reversed><li><span class="reading-series-row" aria-current="page">
+                <span class="reading-series-index" aria-hidden="true">10</span>
+                <span class="reading-series-title">3D Generation Metrics Are All Shit</span>
+                <span class="reading-series-current">Reading now</span></span></li><li><a class="reading-series-row" href="/blogs/posts/from-pcg-to-muon/">
+                <span class="reading-series-index" aria-hidden="true">09</span>
+                <span class="reading-series-title">From PCG to Muon: The Geometry of Preconditioners and Optimizers</span>
+                <time datetime="2026-10-22">Oct 2026</time></a></li><li><a class="reading-series-row" href="/blogs/posts/optimizing-sparse-3d-generation-inference/">
+                <span class="reading-series-index" aria-hidden="true">08</span>
+                <span class="reading-series-title">What the Compiler Missed in Sparse 3D Inference</span>
+                <time datetime="2026-07-27">Jul 2026</time></a></li><li><a class="reading-series-row" href="/blogs/posts/varco3d-a-year-in-review-2025-retrospective/">
+                <span class="reading-series-index" aria-hidden="true">07</span>
+                <span class="reading-series-title">VARCO 3D: A Year in Review — 2025 Retrospective</span>
+                <time datetime="2026-01-15">Jan 2026</time></a></li><li><a class="reading-series-row" href="/blogs/posts/from-flow-matching-to-optimal-transport-a-physics-based-view-of-generative-models/">
+                <span class="reading-series-index" aria-hidden="true">06</span>
+                <span class="reading-series-title">From Flow Matching to Optimal Transport: A Physics-based View of Generative Models</span>
+                <time datetime="2025-08-10">Aug 2025</time></a></li><li><a class="reading-series-row" href="/blogs/posts/building-large-3d-generative-model-2-vae-and-dit-deep-dive/">
+                <span class="reading-series-index" aria-hidden="true">05</span>
+                <span class="reading-series-title">Building Large 3D Generative Model (2) VAE and DiT Deep Dive</span>
+                <time datetime="2025-07-10">Jul 2025</time></a></li><li><a class="reading-series-row" href="/blogs/posts/building-large-3d-generative-model-1-data-pre-processing/">
+                <span class="reading-series-index" aria-hidden="true">04</span>
+                <span class="reading-series-title">Building Large 3D Generative Model (1) Data pre-processing</span>
+                <time datetime="2025-07-02">Jul 2025</time></a></li><li><a class="reading-series-row" href="/blogs/posts/an-era-of-3d-generation/">
+                <span class="reading-series-index" aria-hidden="true">03</span>
+                <span class="reading-series-title">An Era of 3D Generation</span>
+                <time datetime="2025-03-02">Mar 2025</time></a></li><li><a class="reading-series-row" href="/blogs/posts/is-diffusions-estimated-depth-really-good/">
+                <span class="reading-series-index" aria-hidden="true">02</span>
+                <span class="reading-series-title">Is Diffusion&#39;s Estimated Depth Really Good?</span>
+                <time datetime="2024-04-26">Apr 2024</time></a></li><li><a class="reading-series-row" href="/blogs/posts/can-sora-understand-3d/">
+                <span class="reading-series-index" aria-hidden="true">01</span>
+                <span class="reading-series-title">Can Sora Understand 3D?</span>
+                <time datetime="2024-02-26">Feb 2024</time></a></li></ol>
+            </details></nav>
+                        <div id="post-navigation" class="post-navigation-space"><nav class="post-nav-grid" aria-label="Posts by publication date">
+        
+            <a class="post-nav-card is-older" rel="prev" href="/blogs/posts/from-pcg-to-muon/">
+                <span class="post-nav-kicker">
+                    <svg class="site-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/site-icons.svg#icon-arrow-left"></use></svg><span>Previous post</span>
+                    <time datetime="2026-10-22">Oct 22, 2026</time>
+                </span>
+                <strong>From PCG to Muon: The Geometry of Preconditioners and Optimizers</strong>
+            </a>
+        
+    </nav></div>
+                    </div>
+                </div>
+            </div>
+        </article>
+
+        <button id="scroll-top" class="scroll-top button_top post-scroll-top" type="button" aria-label="Back to top">
+            <svg class="site-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/site-icons.svg#icon-arrow-up"></use></svg>
+        </button>
+
+        <footer class="blog-post-footer">
+            <div class="blog-shell">
+                <div class="post-reading-row">
+                    <div class="post-reading-column">
+                        <div class="blog-footer-note">Copyright © Hwan Heo</div>
+                        <nav class="blog-publication-links" aria-label="Publication links">
+                            <a href="/blogs/">Blog Home</a>
+                            <a href="/">Portfolio ↗</a>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </main>
+
+    <script type="application/json" id="blog-post-config">{
+  "postId": "261230_3d_metrics",
+  "lang": "eng",
+  "alternateLang": "kor",
+  "alternateHref": "/blogs/posts/3d-generation-metrics-kor/",
+  "runtimeFeatures": {
+    "katex": false,
+    "prism": false,
+    "modelViewer": false,
+    "modelViewerTextureToggle": false,
+    "three": false,
+    "tween": false,
+    "simpleModelViewer": false,
+    "gaussianSplats": false
+  }
+}</script>
+
+    <script src="/blogs/js/theme-toggle.js?v=02f1278dd5"></script>
+    <script src="/blogs/js/blog-shell.js?v=fa1da4c03c"></script>
+    <script src="/blogs/js/post-page.js?v=b8ef392da8"></script>
+</body>
+</html>

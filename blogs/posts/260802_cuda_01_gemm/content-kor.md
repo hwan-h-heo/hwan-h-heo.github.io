@@ -311,7 +311,7 @@ Operand path는 architecture마다 다르다.
 
 - Volta부터 Ampere까지 널리 사용된 warp-level MMA에서는 shared-memory operand를 thread별 register fragment로 옮기고 accumulator도 register에 둔다.
 - **Hopper WGMMA**는 B를 shared-memory descriptor로 참조한다. 구성에 따라 A는 shared memory 또는 register에서 공급하고 accumulator는 register에 둔다. [PTX ISA — WGMMA](https://docs.nvidia.com/cuda/parallel-thread-execution/#asynchronous-warpgroup-level-matrix-multiply-accumulate-instructions-wgmma)
-- **Blackwell SM100 `tcgen05.mma`**는 accumulator를 Tensor Memory(TMEM)에 저장한다. A는 shared memory 또는 TMEM, B는 shared memory에서 공급할 수 있다. [NVIDIA CUTLASS — tcgen05 MMA Programming Guide](https://docs.nvidia.com/cutlass/latest/media/docs/pythonDSL/mma_docs/tcgen05_programming.html)
+- <strong>Blackwell SM100 `tcgen05.mma`</strong>는 accumulator를 Tensor Memory(TMEM)에 저장한다. A는 shared memory 또는 TMEM, B는 shared memory에서 공급할 수 있다. [NVIDIA CUTLASS — tcgen05 MMA Programming Guide](https://docs.nvidia.com/cutlass/latest/media/docs/pythonDSL/mma_docs/tcgen05_programming.html)
 
 그래서 모든 세대를 “thread register fragment” 하나로 묶어 설명하기는 어렵다.
 

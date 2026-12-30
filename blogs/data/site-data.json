@@ -1,9 +1,34 @@
 {
   "blogHome": {
-    "featuredPostId": "261022_pcg_muon",
+    "featuredPostId": "261230_3d_metrics",
     "archiveStartPostId": "250106_tomography"
   },
   "posts": [
+    {
+      "id": "261230_3d_metrics",
+      "title_eng": "3D Generation Metrics Are All Shit",
+      "title_kor": "3D Generation Metrics Are All Shit",
+      "subtitle_eng": "How do you tell if an image-to-3D model got better when there’s no ground-truth mesh?",
+      "subtitle_kor": "GT mesh가 없는 이미지 한 장으로 3D 생성 모델이 얼마나 좋아졌는지 알 수 있을까?",
+      "date": "2026-12-30",
+      "category": "post",
+      "series": "3d-generation",
+      "languages": [
+        "eng",
+        "kor"
+      ],
+      "slug": "3d-generation-metrics",
+      "tags": [
+        "3D Generation",
+        "Evaluation"
+      ],
+      "cover": "/blogs/posts/261230_3d_metrics/assets/cover.webp",
+      "status": "published",
+      "updated": "2026-12-30",
+      "coverPreviews": {
+        "cover": "/assets/generated/blog-covers/261230_3d_metrics-50dab74e4ab0f9e9.webp"
+      }
+    },
     {
       "id": "261022_pcg_muon",
       "title_eng": "From PCG to Muon: The Geometry of Preconditioners and Optimizers",

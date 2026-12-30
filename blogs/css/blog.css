@@ -1156,7 +1156,7 @@ header.masthead.post-masthead .post-heading h1 {
     margin-bottom: 0.08rem;
     color: var(--blog-color-subtle);
     font-family: var(--blog-mono);
-    font-size: 0.6rem;
+    font-size: 0.6875rem;
     font-weight: 500;
     letter-spacing: 0;
     line-height: 1.3;
@@ -2623,6 +2623,21 @@ html[lang="ko"] .blog-home-hero h1 {
     letter-spacing: 0;
 }
 
+#search-results-heading {
+    min-width: 0;
+    flex-shrink: 1;
+    white-space: nowrap;
+}
+
+#search-query {
+    min-width: 0;
+    text-transform: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.5;
+    color: var(--blog-color-accent-strong);
+}
+
 .blog-home-archive-rule {
     display: none;
 }
@@ -2858,6 +2873,7 @@ html[lang="ko"] .blog-home-hero h1 {
 }
 
 .blog-search-state strong {
+    overflow-wrap: anywhere;
     color: var(--blog-home-ink);
     font-weight: 650;
 }
@@ -3750,29 +3766,6 @@ html[data-theme="dark"] #mainNav .post-nav-portfolio-link:focus,
 html[data-theme="dark"] #mainNav.is-fixed .post-nav-portfolio-link:hover,
 html[data-theme="dark"] #mainNav.is-fixed .post-nav-portfolio-link:focus {
     color: #4dd7b4;
-}
-
-html[data-theme="dark"] #mainNav .post-nav-search {
-    border-color: rgba(216, 226, 239, 0.2);
-    background: rgba(13, 17, 23, 0.5);
-}
-
-html[data-theme="dark"] #mainNav .post-nav-search:focus-within {
-    border-color: rgba(77, 215, 180, 0.48);
-    box-shadow: 0 0 0 3px rgba(77, 215, 180, 0.1);
-}
-
-html[data-theme="dark"] #mainNav .post-nav-search input {
-    color: #e5edf6;
-}
-
-html[data-theme="dark"] #mainNav .post-nav-search input::placeholder {
-    color: rgba(216, 226, 239, 0.48);
-}
-
-html[data-theme="dark"] #mainNav .post-nav-search button {
-    color: #07110e;
-    background: rgba(77, 215, 180, 0.9);
 }
 
 @media (min-width: 992px) {

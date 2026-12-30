@@ -1813,3 +1813,35 @@ body.is-public-tools-open {
         min-height: 420px;
     }
 }
+
+.editor-blog-link, #more-formats { display: none; }
+
+@media (max-width: 1199px) {
+    .is-public-editor .editor-blog-link {
+        display: inline-flex;
+        position: absolute;
+        inset: 12px auto auto 64px;
+        min-height: 36px;
+        align-items: center;
+        gap: 6px;
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 700;
+    }
+    .toolbar-document-actions, .toolbar-actions, .toolbar-group {
+        flex-wrap: wrap;
+        overflow: visible;
+    }
+    .toolbar-document-actions .button { padding-inline: 9px; }
+    .toolbar-document-actions .site-icon { display: none; }
+    .toolbar-group + .toolbar-group {
+        padding: 8px 0 0;
+        border: 0;
+        border-top: 1px solid var(--border);
+    }
+    #more-formats { display: inline-flex; }
+    #more-formats[aria-expanded="false"] ~ button,
+    .toolbar-actions:has(#more-formats[aria-expanded="false"]) .toolbar-group-snippets {
+        display: none;
+    }
+}

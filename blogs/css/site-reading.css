@@ -1,4 +1,10 @@
 /* Shared backdrop and light reading surfaces; native Blog ink and syntax colors remain. */
+@font-face {
+    font-family:'Site Inter';
+    font-weight:700;
+    font-display:swap;
+    src:url('/assets/hero/sculpture/fonts/inter-700-latin.woff2') format('woff2');
+}
 /* The language switch stays readable before the full Korean font loads. */
 @font-face {
     font-family:'Noto Sans KR Language';
@@ -189,12 +195,28 @@ html body.site-reading #mainNav .post-nav-contents-item[hidden] { display:none; 
 }
 
 
-/* Light article surfaces carry a faint slate tint at the paper's brightness. */
+/* Keep text links distinct even when the green is hard to perceive. */
+.site-reading .main-content :is(p,li,td,figcaption) a:not(:has(img,video)) {
+    color:var(--blog-color-accent-strong);
+    text-decoration:underline;
+    text-decoration-thickness:1px;
+    text-decoration-color:color-mix(in srgb,currentColor 52%,transparent);
+}
+.site-reading .main-content :is(p,li,td,figcaption) a:is(:hover,:focus-visible) {
+    text-decoration-color:currentColor;
+}
+html[data-theme="light"] .site-reading .main-content :is(figcaption,.caption) { color:var(--ed-soft); }
+.site-reading .main-content .post-ink-red { color:#a33530; }
+.site-reading .main-content .post-ink-blue { color:#205a94; }
+html[data-theme="dark"] .site-reading .main-content .post-ink-red { color:#ff9990; }
+html[data-theme="dark"] .site-reading .main-content .post-ink-blue { color:#8ecaff; }
+
 html[data-theme="light"] .site-reading.blog-post-page {
-    --post-panel:color-mix(in srgb,var(--ed-paper),var(--blog-color-line) 30%);
+    --blog-color-muted:var(--ed-soft);
+    --blog-color-subtle:var(--ed-soft);
+    --post-panel:color-mix(in srgb,var(--ed-paper),var(--ed-ink) 3%);
     --post-panel-muted:color-mix(in srgb,var(--post-panel),var(--blog-color-ink) 3%);
     --post-panel-line:color-mix(in srgb,var(--ed-paper),var(--blog-color-ink) 8%);
-    --post-panel-stripe:color-mix(in srgb,var(--post-panel),var(--blog-color-ink) 1%);
     --post-code-muted:#596772;
 }
 /* Only white-backed figures merge into paper; originals remain available in lightboxes. */
@@ -214,15 +236,12 @@ html[data-theme="light"] .site-reading.blog-post-page #copyButton:is(:hover,:foc
 html[data-theme="light"] .site-reading.blog-post-page .share_modal-content {
     border-color:var(--post-panel-line); background:var(--post-panel);
 }
-html[data-theme="light"] .site-reading.blog-post-page .main-content :is(pre,table) {
+html[data-theme="light"] .site-reading.blog-post-page .main-content pre {
     border-color:var(--post-panel-line); background:var(--post-panel);
 }
 html[data-theme="light"] .site-reading.blog-post-page .main-content :not(pre)>code {
     background:var(--post-panel-muted);
 }
-html[data-theme="light"] .site-reading.blog-post-page .main-content :is(th,td) { border-color:var(--post-panel-line); }
-html[data-theme="light"] .site-reading.blog-post-page .main-content thead th { background:var(--post-panel-muted); }
-html[data-theme="light"] .site-reading.blog-post-page .main-content tbody tr:nth-child(even) td { background:var(--post-panel-stripe); }
 html[data-theme="light"] .site-reading.blog-post-page .main-content blockquote {
     border-color:var(--post-panel-line); background:var(--post-panel-muted);
 }
@@ -244,6 +263,7 @@ html[data-theme="light"] .site-reading.blog-post-page .main-content .token.strin
 
 /* Keep the native syntax hues, including unfenced/plain-text blocks in dark mode. */
 html[data-theme="dark"] .site-reading .main-content pre { color:#c9d3df; }
+.site-reading .main-content :is(.post-ink-blue,.post-ink-red) strong,
 .site-reading .main-content a>code { color:inherit; }
 .site-reading .share_modal-icon { grid-column:1; grid-row:1; }
 .site-reading .share_modal-message { grid-column:2; grid-row:1; }

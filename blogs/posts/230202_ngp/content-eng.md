@@ -77,7 +77,7 @@ The following figure visualizes the forward process of Multi-Resolution Hash Enc
     <figcaption style="text-align: center; font-size: 15px;"> <strong>Figure 3.</strong> Multi-Resolution Hash Encoding </figcaption>
 </figure>
 <ul>
-<li>Each voxel&#39;s vertex at different resolutions (<span style="color:#F9B6B9"><strong>red</strong></span> and <span style="color:#B1DBEB"><strong>blue</strong></span>) is stored in a table with a learnable feature vector of dimension $F$. 
+<li>Each voxel&#39;s vertex at different resolutions (<span class="post-ink-red"><strong>red</strong></span> and <span class="post-ink-blue"><strong>blue</strong></span>) is stored in a table with a learnable feature vector of dimension $F$.
     The table-to-vertex mapping is defined through a hash function over the vertex coordinates.
 </li><br/>
 <li>For any point in space, its encoding is determined by a linear interpolation between the features of all corner vertices of the hypercube to which the point belongs.</li><br/>

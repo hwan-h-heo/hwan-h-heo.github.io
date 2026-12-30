@@ -36,7 +36,7 @@ For a linearly inseparable data point $x$, let $\phi (x)$ be a non-linear mappin
 
 The kernel trick performs kernel regression without explicitly finding the feature map by defining the kernel as follows:
 
-$$K(x, \ x&#39;) = \phi(x) ^T \phi(x&#39;)
+$$K(x, \ x') = \phi(x) ^T \phi(x')
 $$
 
 This approach is interpreted as using a feature map $\phi$ with desirable properties through the kernel, rather than mapping input $x$ and then taking the inner product.

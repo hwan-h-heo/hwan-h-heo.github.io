@@ -108,6 +108,15 @@ header.masthead .post-heading .post-title-term {
     white-space: nowrap;
 }
 
+@media (max-width: 365px) {
+    header.masthead .post-heading .post-title-term {
+        display: inline-block;
+        max-width: 100%;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+}
+
 @media (min-width: 992px) {
     header.masthead:not(.post-masthead) .post-heading {
         width: min(86vw, 58rem);
@@ -671,50 +680,71 @@ header.masthead .post-heading .meta {
     }
 }
 
+/* Keep the semantic table layout while wide comparisons scroll independently. */
+.main-content .post-table-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    margin: 2rem 0;
+}
+
+.main-content .post-table-scroll table {
+    display: table;
+    margin: 0;
+}
+
 .main-content table {
     width: 100%;
     margin: 2rem 0;
-    border: 1px solid #dbe4ee;
+    border: 0;
+    border-block: 1px solid color-mix(in srgb, var(--ed-ink, currentColor) 32%, transparent);
     border-collapse: separate;
     border-spacing: 0;
-    border-radius: 4px;
-    background: #fff;
-    box-shadow: none;
-    overflow: hidden;
     font-size: 0.88rem;
+    font-variant-numeric: tabular-nums;
     line-height: 1.55;
 }
 
-.main-content th,
-.main-content td {
-    padding: 0.72rem 0.82rem;
+.main-content :is(th, td) {
+    padding: .68rem .55rem;
     border: 0;
-    border-right: 1px solid #e5edf4;
-    border-bottom: 1px solid #e5edf4;
+    border-bottom: 1px solid var(--ed-line-soft, #8883);
     text-align: left;
     vertical-align: top;
 }
 
-.main-content th:last-child,
-.main-content td:last-child {
-    border-right: 0;
-}
-
-.main-content tr:last-child > th,
-.main-content tr:last-child > td {
-    border-bottom: 0;
-}
+.main-content :is(th, td)[align="right"] { text-align: right; }
+.main-content :is(th, td)[align="center"] { text-align: center; }
+.main-content :is(th, td):first-child { padding-left: .25rem; }
+.main-content :is(th, td):last-child { padding-right: .25rem; }
+.main-content tbody tr:last-child > :is(th, td) { border-bottom: 0; }
 
 .main-content thead th {
-    background: #f4f8fb;
-    color: #1d2c3a;
-    font-size: 0.78rem;
+    border-bottom-color: var(--ed-line, #8886);
+    color: var(--ed-strong, inherit);
+    font-size: .8rem;
     font-weight: 700;
-    letter-spacing: 0.01em;
+    letter-spacing: .01em;
 }
 
-.main-content tbody tr:nth-child(even) td {
-    background: #fbfdff;
+.main-content .pin-labels tr > :first-child {
+    position: sticky;
+    left: 0;
+    background: var(--ed-paper);
+    box-shadow: 1px 0 var(--ed-line);
+}
+
+.main-content .can-scroll-right {
+    mask-image: linear-gradient(to left, transparent, #000 1.25rem);
+}
+
+.main-content :is(.post-table-scroll, .katex-display, pre):focus-visible {
+    outline: 2px solid var(--ed-focus);
+    outline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+    .main-content :is(th, td) { padding-inline: .25rem; }
 }
 
 .main-content td img,
@@ -989,8 +1019,8 @@ html[data-theme="dark"] .main-content :not(pre) > code {
 
 html[data-theme="dark"] .main-content pre,
 html[data-theme="dark"] .main-content pre[class*="language-"] {
-    border-color: #263241;
-    background: #111820;
+    border-color: var(--ed-line, #263241);
+    background: #191a1e;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
@@ -1076,26 +1106,6 @@ html[data-theme="dark"] .main-content blockquote footer,
 html[data-theme="dark"] .main-content figcaption,
 html[data-theme="dark"] .main-content .caption {
     color: #93a2b3;
-}
-
-html[data-theme="dark"] .main-content table {
-    border-color: #263241;
-    background: #111820;
-    box-shadow: none;
-}
-
-html[data-theme="dark"] .main-content th,
-html[data-theme="dark"] .main-content td {
-    border-color: #263241;
-}
-
-html[data-theme="dark"] .main-content thead th {
-    background: #172130;
-    color: #e8eef6;
-}
-
-html[data-theme="dark"] .main-content tbody tr:nth-child(even) td {
-    background: #141d29;
 }
 
 html[data-theme="dark"] header.masthead .post-heading .meta {

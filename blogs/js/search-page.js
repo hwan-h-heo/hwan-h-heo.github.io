@@ -77,7 +77,7 @@ document.addEventListener('DOMContentLoaded', async function() {
     function formatDate(date, language) {
         return new Date(`${date}T00:00:00`).toLocaleDateString(
             language === 'kor' ? 'ko-KR' : 'en-US',
-            { year: 'numeric', month: language === 'kor' ? 'numeric' : 'long', day: 'numeric' }
+            { year: 'numeric', month: 'long', day: 'numeric' }
         );
     }
 
@@ -185,11 +185,16 @@ document.addEventListener('DOMContentLoaded', async function() {
             }
         });
         if (searchInput) {
-            searchInput.placeholder = 'Search...';
+            searchInput.placeholder = language === 'kor' ? '검색…' : 'Search…';
         }
         renderSearchResults(language);
     }
 
+    const queryLabel = document.getElementById('search-query');
+    if (queryLabel && rawSearchTerm) {
+        queryLabel.textContent = '“' + rawSearchTerm + '”';
+        queryLabel.hidden = false;
+    }
     if (searchInput) {
         searchInput.value = rawSearchTerm;
     }

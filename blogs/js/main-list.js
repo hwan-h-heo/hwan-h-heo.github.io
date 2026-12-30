@@ -146,7 +146,7 @@ document.addEventListener('DOMContentLoaded', async function() {
 
     function formatDate(dateString, lang) {
         const locale = lang === 'kor' ? 'ko-KR' : 'en-US';
-        return new Date(dateString).toLocaleDateString(locale, {
+        return new Date(`${dateString}T00:00:00`).toLocaleDateString(locale, {
             year: 'numeric',
             month: 'long',
             day: 'numeric'
@@ -155,7 +155,7 @@ document.addEventListener('DOMContentLoaded', async function() {
 
     function formatShortDate(dateString, lang) {
         const locale = lang === 'kor' ? 'ko-KR' : 'en-US';
-        return new Date(dateString).toLocaleDateString(locale, {
+        return new Date(`${dateString}T00:00:00`).toLocaleDateString(locale, {
             year: 'numeric',
             month: 'short'
         });
