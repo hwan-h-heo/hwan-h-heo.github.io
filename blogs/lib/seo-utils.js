@@ -133,32 +133,17 @@ function getSeriesTitle(siteData, seriesId, lang = 'eng') {
     return siteData.series?.[seriesId]?.[lang] || siteData.series?.[seriesId]?.eng || 'Series';
 }
 
-function getLanguageSummary(post) {
-    return post.languages
-        .map((lang) => getLanguageMeta(lang).label)
-        .join(', ');
-}
-
-function renderLanguageLinks(post) {
-    return post.languages
-        .map((lang) => {
-            const meta = getLanguageMeta(lang);
-            return `<a href="${escapeHtml(getPostLanguageRoute(post, lang))}" hreflang="${meta.hreflang}">${escapeHtml(meta.label)}</a>`;
-        })
-        .join(', ');
-}
-
 function renderPostLanguageNotice(post, lang) {
     const notice = getPostLanguageNotice(post, lang);
     return `<span class="post-language-note" data-post-language-note${notice ? '' : ' hidden'}>${escapeHtml(notice)}</span>`;
 }
 
-function renderTags(post, siteData = null) {
+function renderTags(post, siteData = null, lang = 'eng') {
     const archivedTags = siteData ? getArchivedTagSet(siteData) : new Set();
     return (post.tags || [])
         .map((tag) => {
             if (archivedTags.has(tag)) {
-                return `<a class="post-tag" href="${escapeHtml(getTagRoute(tag))}">${escapeHtml(tag)}</a>`;
+                return `<a class="post-tag" href="${escapeHtml(getTagRoute(tag, lang))}">${escapeHtml(tag)}</a>`;
             }
             return `<span class="post-tag">${escapeHtml(tag)}</span>`;
         })
@@ -196,16 +181,16 @@ function renderBlogCoverImage(post, title, options = {}) {
 
 function renderPostPreview(post, lang, siteData, options = {}) {
     const title = getPostTitle(post, lang);
-    const subtitle = getPostSubtitle(post, lang);
+    const subtitle = getPostSubtitle(post, lang, { truncate: false });
     const seriesTitle = getSeriesTitle(siteData, post.series, lang);
     const url = getPostLanguageRoute(post, lang);
-    const tagsHtml = renderTags(post, siteData);
+    const tagsHtml = renderTags(post, siteData, lang);
     const layoutClass = options.mediaSide === 'right' ? ' post-preview-media-right' : '';
 
     return `
         <article class="post-preview${layoutClass}" data-post-id="${escapeHtml(post.id)}" data-post-category="${escapeHtml(post.category)}">
             <div class="post-card-link">
-                <a href="${escapeHtml(url)}" class="post-card-cover" aria-label="Read ${escapeHtml(title)}">
+                <a href="${escapeHtml(url)}" class="post-card-cover" aria-label="${lang === 'kor' ? '글 읽기' : 'Read'} ${escapeHtml(title)}">
                     ${renderBlogCoverImage(post, title)}
                 </a>
                 <div class="post-card-body">
@@ -223,9 +208,6 @@ function renderPostPreview(post, lang, siteData, options = {}) {
                     ${tagsHtml ? `<div class="post-tag-row">${tagsHtml}</div>` : ''}
                 </div>
             </div>
-            <nav class="visually-hidden" aria-label="Available languages">
-                ${renderLanguageLinks(post)}
-            </nav>
         </article>
     `;
 }
@@ -240,14 +222,14 @@ function renderFeaturedPost(siteData, lang = 'eng') {
     const subtitle = getPostSubtitle(featuredPost, lang, { truncate: false });
     const seriesTitle = getSeriesTitle(siteData, featuredPost.series, lang);
     const url = getPostLanguageRoute(featuredPost, lang);
-    const tagsHtml = renderTags(featuredPost, siteData);
+    const tagsHtml = renderTags(featuredPost, siteData, lang);
 
     return `
             <article class="blog-feature-card" data-post-id="${escapeHtml(featuredPost.id)}">
                 <div class="blog-feature-label">
                     <span data-feature-label>Featured</span>
                 </div>
-                <a class="blog-feature-cover" href="${escapeHtml(url)}" aria-label="Read ${escapeHtml(title)}">
+                <a class="blog-feature-cover" href="${escapeHtml(url)}" aria-label="${lang === 'kor' ? '글 읽기' : 'Read'} ${escapeHtml(title)}">
                     ${renderBlogCoverImage(featuredPost, title, { eager: true })}
                 </a>
                 <div class="blog-feature-copy">
@@ -263,14 +245,11 @@ function renderFeaturedPost(siteData, lang = 'eng') {
                         ${renderPostLanguageNotice(featuredPost, lang)}
                     </div>
                     ${tagsHtml ? `<div class="post-tag-row">${tagsHtml}</div>` : ''}
-                    <a class="blog-feature-read" href="${escapeHtml(url)}" aria-label="Read ${escapeHtml(title)}">
-                        <span data-feature-read-label>Read post</span>
+                    <a class="blog-feature-read" href="${escapeHtml(url)}" aria-label="${lang === 'kor' ? '글 읽기' : 'Read'} ${escapeHtml(title)}">
+                        <span data-feature-read-label>${lang === 'kor' ? '글 읽기' : 'Read post'}</span>
                         ${renderSiteIcon('arrow-right')}
                     </a>
                 </div>
-                <nav class="visually-hidden" aria-label="Available languages">
-                    ${renderLanguageLinks(featuredPost)}
-                </nav>
             </article>
     `;
 }
@@ -300,7 +279,7 @@ function renderSeriesGroups(siteData, lang = 'eng') {
                         </li>
                 `;
             }).join('');
-            const seriesRoute = getSeriesRoute(seriesId);
+            const seriesRoute = getSeriesRoute(seriesId, lang);
 
             return `
                     <article class="series-group" data-series-id="${escapeHtml(seriesId)}">
@@ -325,22 +304,33 @@ function renderSeriesGroups(siteData, lang = 'eng') {
         }).join('');
 }
 
-function getPostAlternates(post) {
-    const alternates = post.languages.map((lang) => ({
+function getLanguageAlternates(paths) {
+    const links = Object.entries(paths).map(([lang, route]) => ({
         lang,
         hreflang: getLanguageMeta(lang).hreflang,
-        href: getPostCanonicalUrl(post, lang)
+        href: getAbsoluteUrl(route)
     }));
-
-    if (post.languages.includes('eng')) {
-        alternates.push({
-            lang: 'x-default',
-            hreflang: 'x-default',
-            href: getPostCanonicalUrl(post, 'eng')
-        });
+    if (paths.eng) {
+        links.push({ lang: 'x-default', hreflang: 'x-default', href: getAbsoluteUrl(paths.eng) });
     }
+    return links;
+}
 
-    return alternates;
+function getPostAlternates(post) {
+    return getLanguageAlternates(Object.fromEntries(post.languages.map(lang => [lang, getPostLanguageRoute(post, lang)])));
+}
+
+function renderAlternateLinks(links) {
+    return links.map(({ hreflang, href }) =>
+        `    <link rel="alternate" hreflang="${hreflang}" href="${escapeHtml(href)}" />`
+    ).join('\n');
+}
+
+function renderListingLanguageLink({ paths, language }) {
+    const ko = language === 'kor';
+    const other = ko ? 'eng' : 'kor';
+    const label = ko ? 'Switch to English' : '한국어로 전환';
+    return `<a id="lang-toggle-main" class="blog-home-language" href="${escapeHtml(paths[other])}" hreflang="${getLanguageMeta(other).hreflang}" aria-label="${label}" title="${label}">${ko ? 'A' : '가'}</a>`;
 }
 
 // siteData.posts is the published, newest-first list. Insert only the page being
@@ -439,6 +429,9 @@ module.exports = {
     getAbsoluteUrl,
     getFeaturedPost,
     getLanguageMeta,
+    getLanguageAlternates,
+    renderAlternateLinks,
+    renderListingLanguageLink,
     getPostAlternates,
     getPostCanonicalUrl,
     getPostSubtitle,
@@ -448,7 +441,6 @@ module.exports = {
     isValidDateString,
     renderChronologicalPostNavigation,
     renderFeaturedPost,
-    renderLanguageLinks,
     renderPostPreview,
     renderSeriesGroups,
     renderSeriesNavigation,

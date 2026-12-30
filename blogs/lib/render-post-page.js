@@ -1,4 +1,4 @@
-const { getSeriesRoute } = require('./site-routes');
+const { getBlogHomeRoute, getSeriesRoute, getTagRoute } = require('./site-routes');
 const { render: renderSiteIcon } = require('../../assets/js/site-icons');
 const { getPortfolioAuthor } = require('./portfolio-profile');
 const { getPostSocialImage, renderSocialImageMetadata } = require('./social-images');
@@ -10,6 +10,7 @@ const {
     getPostLanguageRoute,
     getPostTitle,
     getSeriesTitle,
+    renderAlternateLinks,
     renderChronologicalPostNavigation,
     renderSeriesNavigation,
     renderTags,
@@ -140,9 +141,8 @@ function renderPostPage({ post, lang, contentHtml, metaDescription, readingTime,
     const searchLabel = lang === 'kor' ? '블로그 글 검색' : 'Search blog posts';
     const searchPlaceholder = lang === 'kor' ? '검색…' : 'Search…';
     const searchButtonLabel = lang === 'kor' ? '검색' : 'Search';
-    const alternateLinksHtml = getPostAlternates(post)
-        .map((alternate) => `    <link rel="alternate" hreflang="${alternate.hreflang}" href="${alternate.href}" />`)
-        .join('\n');
+    const alternateLinksHtml = renderAlternateLinks(getPostAlternates(post));
+    const homeHref = getBlogHomeRoute(lang);
     const robotsMetaHtml = post.status === 'unlisted'
         ? '    <meta name="robots" content="noindex, nofollow" />\n'
         : '';
@@ -159,11 +159,16 @@ function renderPostPage({ post, lang, contentHtml, metaDescription, readingTime,
     ].join(', ');
     const seriesTitle = post.series ? getSeriesTitle(siteData, post.series, lang) : 'Technical Writing';
     const hasPublicSeries = post.series && siteData.posts.some((entry) => entry.series === post.series);
-    const seriesHref = hasPublicSeries ? getSeriesRoute(post.series) : '/blogs/';
+    const seriesHref = hasPublicSeries ? getSeriesRoute(post.series, lang) : homeHref;
+    const alternateListings = hasAlternateLang ? undefined : Object.fromEntries([
+        [homeHref, getBlogHomeRoute(alternateLang)],
+        ...(hasPublicSeries ? [[seriesHref, getSeriesRoute(post.series, alternateLang)]] : []),
+        ...(post.tags || []).map(tag => [getTagRoute(tag, lang), getTagRoute(tag, alternateLang)])
+    ]);
     const heroSummary = post[`subtitle_${lang}`] || post.subtitle_eng || metaDescription;
     const displayTitleHtml = renderPostDisplayTitle(title);
     const tagHtml = (post.tags || []).length
-        ? `<div class="post-tags">${renderTags(post, siteData)}</div>`
+        ? `<div class="post-tags">${renderTags(post, siteData, lang)}</div>`
         : '';
     const authorCopy = lang === 'kor'
         ? {
@@ -251,7 +256,7 @@ ${renderConditionalHeadAssets(activeRuntimeFeatures)}
                 <div class="post-reading-row">
                     <div class="post-reading-column post-utility-column">
                         <div class="blog-utility-start">
-                            <a class="post-nav-home" href="/blogs/" aria-label="Back to Blog Home">
+                            <a class="post-nav-home" href="${homeHref}" data-listing-home aria-label="${lang === 'kor' ? '블로그 홈으로' : 'Back to Blog Home'}">
                                 ${renderSiteIcon('arrow-left')}
                                 <span class="post-nav-home-label">Blog<span class="post-nav-home-suffix"> Home</span></span>
                             </a>
@@ -369,7 +374,7 @@ ${renderConditionalHeadAssets(activeRuntimeFeatures)}
                     <div class="post-reading-column">
                         <div class="blog-footer-note">Copyright © Hwan Heo</div>
                         <nav class="blog-publication-links" aria-label="Publication links">
-                            <a href="/blogs/">Blog Home</a>
+                            <a href="${homeHref}" data-listing-home>${lang === 'kor' ? '블로그 홈' : 'Blog Home'}</a>
                             <a href="/">Portfolio ↗</a>
                         </nav>
                     </div>
@@ -383,6 +388,7 @@ ${renderConditionalHeadAssets(activeRuntimeFeatures)}
             lang,
             alternateLang,
             alternateHref,
+            alternateListings,
             runtimeFeatures: activeRuntimeFeatures
         })}</script>
 ${renderConditionalBodyScripts(activeRuntimeFeatures)}

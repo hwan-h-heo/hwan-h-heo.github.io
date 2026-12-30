@@ -6,8 +6,7 @@ const { listSeriesRedirectEntries } = require('../blogs/lib/legacy-redirects');
 const {
     getPostRoute,
     listProjectEntries,
-    listSeriesArchiveEntries,
-    listTagArchiveEntries
+    listBlogPages
 } = require('../blogs/lib/site-routes');
 
 const repoRoot = path.join(__dirname, '..');
@@ -15,6 +14,7 @@ const outputPath = path.join(repoRoot, 'docs', 'public-route-compatibility.md');
 
 function buildMarkdown() {
     const siteData = loadSiteData();
+    const listings = listBlogPages(siteData);
     const lines = [
         '# Public Route Compatibility',
         '',
@@ -28,7 +28,7 @@ function buildMarkdown() {
         '- `/#resume`',
         '- `/#portfolio`',
         '- `/#blog`',
-        '- `/blogs/`',
+        ...listings.filter(page => !page.archive).map(page => `- \`${page.path}\``),
         '- `/blogs/search/`',
         '- `/blogs/3DViewer/`',
         '- `/blogs/editor/` local editor UI, API only under `npm run edit`',
@@ -53,16 +53,16 @@ function buildMarkdown() {
 
     lines.push('', '## Blog Archive Routes', '');
     lines.push('### Series Archives', '');
-    listSeriesArchiveEntries(siteData).forEach((entry) => {
-        lines.push(`- \`${entry.path}\` (${entry.posts.length} posts)`);
+    listings.filter(page => page.type === 'series-archive').forEach((page) => {
+        lines.push(`- \`${page.path}\` (${page.archive.posts.length} posts)`);
     });
     lines.push('', '### Retired Series Redirects', '');
     listSeriesRedirectEntries(siteData).forEach((entry) => {
         lines.push(`- \`${entry.path}\` → \`${entry.target}\` (preserves query parameters and fragment with JavaScript)`);
     });
     lines.push('', '### Tag Archives', '');
-    listTagArchiveEntries(siteData).forEach((entry) => {
-        lines.push(`- \`${entry.path}\` (${entry.posts.length} posts)`);
+    listings.filter(page => page.type === 'tag-archive').forEach((page) => {
+        lines.push(`- \`${page.path}\` (${page.archive.posts.length} posts)`);
     });
 
     lines.push('', '## Project Routes', '');

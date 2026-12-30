@@ -19,8 +19,17 @@ article, in lists and in portfolio previews.
   the description from the subtitle and article.
 - Put archive introductions in `series[id].description` and
   `tagDescriptions[tag]`, each with `eng` and `kor` strings. Use the exact
-  tag name. The archive renders English statically and follows the reader's
-  language choice in the browser.
+  tag name. The build uses each translation for both the visible introduction
+  and the page description.
+
+The blog home is available at `/blogs/` and `/blogs/kor/`. Series, tags and
+articles use the existing English slug and a `-kor` suffix for Korean.
+`listBlogPages` supplies both versions of each listing to the static build,
+route checks and sitemap. Each page has its own canonical URL, with reciprocal
+`en` and `ko` alternates and English as `x-default`. Opening a listing URL
+always selects its language, including when a reader has a different saved
+preference. Articles published only in English keep a single URL and an
+`영문` label in Korean lists.
 
 Internal search considers both translations' metadata and the selected
 article's body. In `blogs/js/blog-search.js`, add terms to the same group only

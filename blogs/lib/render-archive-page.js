@@ -1,14 +1,20 @@
 const { SITE_URL } = require('./site-config');
+const { getBlogHomeRoute } = require('./site-routes');
 const { isFromArchive } = require('./site-data');
 const { render: renderSiteIcon } = require('../../assets/js/site-icons');
 const { getPostSocialImage, renderSocialImageMetadata } = require('./social-images');
 const {
     escapeHtml,
+    getLanguageMeta,
+    getLanguageAlternates,
+    getSeriesTitle,
+    renderAlternateLinks,
+    renderListingLanguageLink,
     renderPostPreview,
     serializeStructuredData
 } = require('./seo-utils');
 
-function renderArchiveEntries(posts, siteData) {
+function renderArchiveEntries(posts, siteData, language) {
     let archiveStarted = false;
 
     return posts.map((post, index) => {
@@ -28,33 +34,47 @@ function renderArchiveEntries(posts, siteData) {
             archiveStarted = true;
         }
 
-        return `${fromArchiveHeading}${renderPostPreview(post, 'eng', siteData, {
+        return `${fromArchiveHeading}${renderPostPreview(post, language, siteData, {
             mediaSide: fromArchive ? 'left' : 'right'
         })}`;
     }).join('');
 }
 
-function renderArchivePage({ title, description, descriptionKor, canonicalPath, posts, siteData, archiveKind = 'tag' }) {
-    const canonicalUrl = `${SITE_URL}${canonicalPath}`;
+function renderArchivePage(page, siteData) {
+    const { language, archive } = page;
+    const { posts, seriesId, tag } = archive;
+    const ko = language === 'kor';
+    const htmlLang = getLanguageMeta(language).htmlLang;
+    const home = getBlogHomeRoute(language);
+    const canonicalUrl = SITE_URL + page.path;
+    const topic = seriesId ? getSeriesTitle(siteData, seriesId, language) : tag;
+    const suffix = seriesId ? (ko ? '시리즈' : 'Series') : (ko ? '관련 글' : 'Articles');
+    const title = `${topic} ${suffix}`;
+    const descriptions = seriesId ? siteData.series?.[seriesId]?.description : siteData.tagDescriptions?.[tag];
+    const description = descriptions?.[language] || (ko
+        ? `허환의 기술 블로그에서 ${topic} 관련 연구와 구현 과정을 다룬 글을 모았습니다.`
+        : `Research and implementation notes on ${topic} by Hwan Heo.`);
+    const count = ko ? `글 ${posts.length}편` : `${posts.length} ${posts.length === 1 ? 'article' : 'articles'}`;
     const socialImage = getPostSocialImage(posts[0]);
     const structuredData = {
         '@context': 'https://schema.org',
         '@type': 'CollectionPage',
         name: title,
+        inLanguage: htmlLang,
         description,
         url: canonicalUrl,
         isPartOf: {
             '@type': 'Blog',
             name: "Hwan Heo's Blog",
-            url: `${SITE_URL}/blogs/`
+            url: SITE_URL + home
         }
     };
 
-    const postHtml = renderArchiveEntries(posts, siteData);
-    const archiveContext = archiveKind === 'series' ? 'Series Index' : 'Topic Index';
+    const postHtml = renderArchiveEntries(posts, siteData, language);
+    const archiveContext = seriesId ? 'Series Index' : 'Topic Index';
 
     return `<!DOCTYPE html>
-<html lang="en">
+<html lang="${htmlLang}">
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
@@ -62,6 +82,7 @@ function renderArchivePage({ title, description, descriptionKor, canonicalPath, 
         <meta name="author" content="Hwan Heo" />
         <title>${escapeHtml(title)} | Hwan Heo</title>
         <link rel="canonical" href="${canonicalUrl}" />
+${renderAlternateLinks(getLanguageAlternates(page.paths))}
         <meta property="og:type" content="website" />
         <meta property="og:title" content="${escapeHtml(title)}" />
         <meta property="og:description" content="${escapeHtml(description)}" />
@@ -85,7 +106,7 @@ ${renderSocialImageMetadata(socialImage, `${posts[0].title_eng} cover image`)}
         <main class="main blog-home-main">
             <nav class="blog-home-topbar" id="blogHomeTopbar" aria-label="Blog utilities">
                 <div class="blog-utility-start">
-                    <a class="blog-home-back" href="/blogs/" aria-label="Back to blog home">
+                    <a class="blog-home-back" href="${home}" aria-label="${ko ? '블로그 홈으로' : 'Back to blog home'}">
                         ${renderSiteIcon('arrow-left')}
                         <span>Blog</span>
                     </a>
@@ -102,16 +123,16 @@ ${renderSocialImageMetadata(socialImage, `${posts[0].title_eng} cover image`)}
                 </div>
                 <div class="blog-home-toolbar-actions">
                     <form id="blog-home-search-form" class="blog-home-search" role="search" data-collapsible-search>
-                        <label class="visually-hidden" for="blog-home-search-input">Search posts</label>
-                        <input type="text" id="blog-home-search-input" placeholder="Search...">
-                        <button type="submit" aria-label="Search">
+                        <label class="visually-hidden" for="blog-home-search-input">${ko ? '블로그 글 검색' : 'Search posts'}</label>
+                        <input type="text" id="blog-home-search-input" placeholder="${ko ? '검색…' : 'Search...'}">
+                        <button type="submit" aria-label="${ko ? '검색' : 'Search'}">
                             ${renderSiteIcon('search')}
                         </button>
                     </form>
                     <button class="blog-theme-toggle" type="button" data-theme-toggle aria-label="Toggle color theme" aria-pressed="false">
                         ${renderSiteIcon('moon-stars', { className: 'theme-toggle-icon' })}
                     </button>
-                    <button id="lang-toggle-main" class="blog-home-language" type="button" aria-label="한국어로 전환" title="한국어로 전환">가</button>
+                    ${renderListingLanguageLink(page)}
                 </div>
             </nav>
 
@@ -127,7 +148,7 @@ ${renderSocialImageMetadata(socialImage, `${posts[0].title_eng} cover image`)}
                             <span class="blog-editorial-edition" lang="en">Hwan's Blog</span>
                         </div>
                         <h1>${escapeHtml(title)}</h1>
-                        <p lang="en"${descriptionKor ? ` data-archive-kor="${escapeHtml(descriptionKor)}"` : ''}>${escapeHtml(description)}</p>
+                        <p lang="${htmlLang}">${escapeHtml(description)}</p>
                     </div>
                 </div>
             </header>
@@ -140,7 +161,7 @@ ${renderSocialImageMetadata(socialImage, `${posts[0].title_eng} cover image`)}
                             <span>Articles</span>
                         </h2>
                         <span class="blog-home-archive-rule" aria-hidden="true"></span>
-                        <span class="blog-archive-count">${posts.length} ${posts.length === 1 ? 'article' : 'articles'}</span>
+                        <span class="blog-archive-count">${count}</span>
                     </div>
                     <div class="blog-home-tab-content">
                         ${postHtml}
@@ -148,11 +169,9 @@ ${renderSocialImageMetadata(socialImage, `${posts[0].title_eng} cover image`)}
                 </section>
             </div>
         </main>
-        <script src="/blogs/js/site-data-client.js"></script>
         <script src="/blogs/js/blog-cover-media.js"></script>
         <script src="/blogs/js/blog-shell.js"></script>
         <script src="/blogs/js/theme-toggle.js"></script>
-        <script src="/blogs/js/archive-page.js"></script>
     </body>
 </html>`;
 }

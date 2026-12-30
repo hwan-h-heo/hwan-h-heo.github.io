@@ -10,12 +10,14 @@ const { SITE_URL } = require('../blogs/lib/site-config');
 const { loadRawSiteData, loadSiteData } = require('../blogs/lib/site-data');
 const {
     getPostRoute,
-    listSeriesArchiveEntries,
-    listTagArchiveEntries,
+    getBlogHomeRoute,
+    getSeriesRoute,
+    getTagRoute,
+    listBlogPages,
     listProjectEntries
 } = require('../blogs/lib/site-routes');
 const { listSeriesRedirectEntries, loadLegacyRedirects, validateLegacyRedirects } = require('../blogs/lib/legacy-redirects');
-const { getFeaturedPost, getPostTitle } = require('../blogs/lib/seo-utils');
+const { getFeaturedPost, getPostTitle, getPostLanguageRoute } = require('../blogs/lib/seo-utils');
 const { getPortfolioProfile } = require('../blogs/lib/portfolio-profile');
 const { getPostSocialImage, getProjectSocialImage, getSocialImage } = require('../blogs/lib/social-images');
 
@@ -105,7 +107,6 @@ function getExpectedPostRoutes(siteData) {
 function getIndexablePages(siteData) {
     return [
         { label: '/', route: '/', relativePath: 'index.html', expectedCanonical: `${SITE_URL}/`, type: 'portfolio' },
-        { label: '/blogs/', route: '/blogs/', relativePath: path.join('blogs', 'index.html'), expectedCanonical: `${SITE_URL}/blogs/`, type: 'blog-index' },
         ...getExpectedPostRoutes(siteData).map(({ post, language, route, absolute }) => ({
             label: route,
             route,
@@ -115,21 +116,15 @@ function getIndexablePages(siteData) {
             post,
             language
         })),
-        ...listSeriesArchiveEntries(siteData).map((entry) => ({
-            label: entry.path,
-            route: entry.path,
-            relativePath: routeToDistRelative(entry.path),
-            expectedCanonical: `${SITE_URL}${entry.path}`,
-            type: 'archive',
-            archive: entry
-        })),
-        ...listTagArchiveEntries(siteData).map((entry) => ({
-            label: entry.path,
-            route: entry.path,
-            relativePath: routeToDistRelative(entry.path),
-            expectedCanonical: `${SITE_URL}${entry.path}`,
-            type: 'archive',
-            archive: entry
+        ...listBlogPages(siteData).map(({ path: route, language, paths, archive }) => ({
+            label: route,
+            route,
+            relativePath: routeToDistRelative(route),
+            expectedCanonical: SITE_URL + route,
+            type: archive ? 'archive' : 'blog-index',
+            language,
+            paths,
+            archive
         })),
         ...listProjectEntries().map((entry) => ({
             label: entry.route,
@@ -195,39 +190,49 @@ function collectSitemapUrls(errors) {
     return urls;
 }
 
-function checkStaticIndex(siteData, rawSiteData, errors) {
-    const indexPath = path.join(distRoot, 'blogs', 'index.html');
-    if (!fs.existsSync(indexPath)) {
-        errors.push('Missing generated blog index at blogs/dist/blogs/index.html.');
-        return;
-    }
-
-    const { $ } = loadHtml(path.join('blogs', 'index.html'));
-    const hrefs = new Set($('a[href]').map((index, element) => normalizeHref($(element).attr('href'))).get());
-    const postHrefs = [...hrefs].filter((href) => href.startsWith('/blogs/posts/') && !href.includes('?id='));
-
-    if (postHrefs.length === 0) {
-        errors.push('Blog index contains no static post links.');
-    }
-
-    getExpectedPostRoutes(siteData).forEach(({ post, language, route }) => {
-        if (!hrefs.has(route)) {
-            errors.push(`Published ${language} route for "${post.id}" is absent from the static blog index: ${route}`);
+function checkStaticListings(siteData, rawSiteData, errors) {
+    const nonPublic = rawSiteData.posts.filter(post => (post.status || 'published') !== 'published');
+    for (const { path: route, language, paths, archive } of listBlogPages(siteData)) {
+        const file = routeToDistRelative(route);
+        if (!fs.existsSync(path.join(distRoot, file))) {
+            errors.push(`Missing static blog listing: ${route}`);
+            continue;
         }
-    });
-
-    (rawSiteData.posts || [])
-        .filter((post) => (post.status || 'published') !== 'published')
-        .forEach((post) => {
-            if ($(`[data-post-id="${post.id}"]`).length || [...hrefs].some((href) => href.includes(post.slug || post.id))) {
-                errors.push(`Non-public post "${post.id}" appears in the generated blog index.`);
+        const { $ } = loadHtml(file);
+        const ko = language === 'kor';
+        if ($('html').attr('lang') !== (ko ? 'ko' : 'en')
+            || $('a#lang-toggle-main').attr('href') !== (ko ? paths.eng : paths.kor)
+            || $('.blog-publication-brand, .blog-home-back').attr('href') !== getBlogHomeRoute(language)) {
+            errors.push(`${route} has the wrong language or navigation links.`);
+        }
+        const hrefs = $('a[href]').map((i, el) => $(el).attr('href')).get();
+        for (const post of nonPublic) {
+            if ($(`[data-post-id="${post.id}"]`).length || hrefs.some(href => href.includes(post.slug || post.id))) {
+                errors.push(`${route} links to non-public post "${post.id}".`);
+            }
+        }
+        const expected = archive?.posts || siteData.posts;
+        if ($('article[data-post-id]').length !== expected.length) {
+            errors.push(`${route} must show exactly ${expected.length} published articles.`);
+        }
+        for (const post of expected) {
+            const title = $(`article[data-post-id="${post.id}"]`).find('.post-title a, .blog-feature-copy h2 a');
+            if (title.length !== 1 || title.attr('href') !== getPostLanguageRoute(post, language)
+                || title.text().trim() !== getPostTitle(post, language)) {
+                errors.push(`${route} has a missing, duplicated or mislocalized article: ${post.id}.`);
+            }
+        }
+        $('a.post-tag').each((i, tag) => {
+            if ($(tag).attr('href') !== getTagRoute($(tag).text(), language)) {
+                errors.push(`${route} has a mislocalized tag link: ${$(tag).text()}.`);
             }
         });
-
-    const cardIds = $('[data-post-id]').map((index, element) => $(element).attr('data-post-id')).get();
-    const duplicateCardIds = cardIds.filter((id, index) => cardIds.indexOf(id) !== index);
-    if (duplicateCardIds.length > 0) {
-        errors.push(`Featured/regular post cards are duplicated in the blog index: ${[...new Set(duplicateCardIds)].join(', ')}`);
+        $('.series-group').each((i, group) => {
+            const seriesId = $(group).attr('data-series-id');
+            if ($(group).find('.series-title a').attr('href') !== getSeriesRoute(seriesId, language)) {
+                errors.push(`${route} links to the wrong language for series ${seriesId}.`);
+            }
+        });
     }
 }
 
@@ -303,7 +308,7 @@ function checkUnlistedPosts(siteData, errors) {
     const unlistedPosts = siteData.unlistedPosts || [];
     const discoveryFiles = [
         path.join(distRoot, 'index.html'),
-        path.join(distRoot, 'blogs', 'index.html'),
+        ...listBlogPages(siteData).map(page => path.join(distRoot, routeToDistRelative(page.path))),
         path.join(distRoot, 'blogs', 'feed.xml'),
         path.join(distRoot, 'sitemap.xml'),
         path.join(distRoot, 'google-sitemap.xml'),
@@ -375,12 +380,25 @@ function checkSitemap(siteData, errors) {
         if (!locSet.has(`${SITE_URL}${route}`)) errors.push(`Sitemap is missing portfolio route: ${route}`);
     });
 
-    [...listSeriesArchiveEntries(siteData), ...listTagArchiveEntries(siteData)].forEach((entry) => {
-        const absolute = `${SITE_URL}${entry.path}`;
+    for (const { path: route, paths } of listBlogPages(siteData)) {
+        const absolute = SITE_URL + route;
         if (!locSet.has(absolute)) {
-            errors.push(`Sitemap is missing archive URL: ${absolute}`);
+            errors.push(`Sitemap is missing listing URL: ${absolute}`);
         }
-    });
+        const alternates = sitemapAlternatesByLoc.get(absolute) || [];
+        const { $ } = loadHtml(routeToDistRelative(route));
+        const links = $('link[rel="alternate"][hreflang]');
+        if (alternates.length !== 3 || links.length !== 3) {
+            errors.push(`${route} must specify three language alternates in HTML and the sitemap.`);
+        }
+        for (const [hreflang, target] of Object.entries({ en: paths.eng, ko: paths.kor, 'x-default': paths.eng })) {
+            const href = SITE_URL + target;
+            if (!alternates.some(link => link.hreflang === hreflang && link.href === href)
+                || links.filter(`[hreflang="${hreflang}"]`).attr('href') !== href) {
+                errors.push(`${route} is missing the ${hreflang} alternate ${href} in HTML or the sitemap.`);
+            }
+        }
+    }
 
     getExpectedPostRoutes(siteData).forEach(({ post, language, absolute }) => {
         if (!locSet.has(absolute)) {
@@ -495,8 +513,8 @@ function checkDescriptions(siteData, errors) {
         }
         const description = descriptions[0].replace(/\s+/g, ' ').trim();
         const configured = page.post?.[`seoDescription_${page.language}`]
-            || (page.archive?.type === 'series' && siteData.series[page.archive.seriesId]?.description?.eng)
-            || (page.archive?.type === 'tag' && siteData.tagDescriptions[page.archive.tag]?.eng);
+            || (page.archive?.type === 'series' && siteData.series[page.archive.seriesId]?.description?.[page.language])
+            || (page.archive?.type === 'tag' && siteData.tagDescriptions[page.archive.tag]?.[page.language]);
         if (configured && description !== configured.trim()) {
             errors.push(`${page.label} does not use its configured search description.`);
         }
@@ -686,8 +704,9 @@ function checkStructuredData(siteData, errors) {
 
         if (page.type === 'blog-index' || page.type === 'archive') {
             const expectedTypes = page.type === 'blog-index' ? ['Blog', 'WebSite'] : ['CollectionPage'];
-            if (!parsedBlocks.some((block) => expectedTypes.includes(block['@type']))) {
-                errors.push(`${page.label} JSON-LD must include ${expectedTypes.join(' or ')} structured data.`);
+            const listing = parsedBlocks.find(block => expectedTypes.includes(block['@type']));
+            if (listing?.url !== page.expectedCanonical || listing?.inLanguage !== (page.language === 'kor' ? 'ko' : 'en')) {
+                errors.push(`${page.label} must have localized ${expectedTypes.join(' or ')} structured data at its canonical URL.`);
             }
             return;
         }
@@ -947,7 +966,7 @@ async function main() {
     const rawSiteData = loadRawSiteData();
     const siteData = loadSiteData();
 
-    checkStaticIndex(siteData, rawSiteData, errors);
+    checkStaticListings(siteData, rawSiteData, errors);
     checkPortfolioIndex(siteData, errors);
     checkPrivatePostSources(siteData, errors);
     checkUnlistedPosts(siteData, errors);

@@ -6,6 +6,10 @@ const { getPostSocialImage, getSocialImage, renderSocialImageMetadata } = requir
 const {
     escapeHtml,
     getFeaturedPost,
+    getLanguageAlternates,
+    getLanguageMeta,
+    renderAlternateLinks,
+    renderListingLanguageLink,
     renderFeaturedPost,
     renderPostPreview,
     renderSeriesGroups,
@@ -22,31 +26,33 @@ function replaceOrFail(html, pattern, replacement, label) {
     return html.replace(pattern, replacement);
 }
 
-function renderBlogHeadMetadata(siteData) {
+function renderBlogHeadMetadata(siteData, page, title, description) {
+    const canonicalUrl = SITE_URL + page.path;
     const featured = getFeaturedPost(siteData);
     const socialImage = featured ? getPostSocialImage(featured) : getSocialImage(getPortfolioProfile().socialImage);
     const structuredData = {
         '@context': 'https://schema.org',
         '@type': 'Blog',
         name: "Hwan Heo's Blog",
-        url: `${SITE_URL}/blogs/`,
-        description: BLOG_DESCRIPTION,
+        url: canonicalUrl,
+        description,
         author: getPortfolioAuthor(),
         image: socialImage.url,
-        inLanguage: 'en'
+        inLanguage: getLanguageMeta(page.language).htmlLang
     };
 
     return [
-        `        <link rel="canonical" href="${SITE_URL}/blogs/" />`,
+        `        <link rel="canonical" href="${canonicalUrl}" />`,
+        renderAlternateLinks(getLanguageAlternates(page.paths)),
         '        <link rel="alternate" type="application/rss+xml" title="Hwan Heo\'s Blog" href="/blogs/feed.xml" />',
         '        <meta property="og:type" content="website" />',
-        `        <meta property="og:title" content="${escapeHtml(BLOG_TITLE)}" />`,
-        `        <meta property="og:description" content="${escapeHtml(BLOG_DESCRIPTION)}" />`,
-        `        <meta property="og:url" content="${SITE_URL}/blogs/" />`,
+        `        <meta property="og:title" content="${escapeHtml(title)}" />`,
+        `        <meta property="og:description" content="${escapeHtml(description)}" />`,
+        `        <meta property="og:url" content="${canonicalUrl}" />`,
         renderSocialImageMetadata(socialImage, featured ? `${featured.title_eng} cover image` : 'Hwan Heo portfolio cover'),
         '        <meta name="twitter:card" content="summary_large_image" />',
-        `        <meta name="twitter:title" content="${escapeHtml(BLOG_TITLE)}" />`,
-        `        <meta name="twitter:description" content="${escapeHtml(BLOG_DESCRIPTION)}" />`,
+        `        <meta name="twitter:title" content="${escapeHtml(title)}" />`,
+        `        <meta name="twitter:description" content="${escapeHtml(description)}" />`,
         `        <script type="application/ld+json">${serializeStructuredData(structuredData)}</script>`
     ].join('\n');
 }
@@ -61,7 +67,7 @@ function renderArchiveEntries(posts, lang, siteData) {
                         <div class="blog-home-era-break">
                             <h3>
                                 <span class="blog-home-era-index" aria-hidden="true">03</span>
-                                <span data-i18n="fromArchiveTitle">From the Archive</span>
+                                <span>From the Archive</span>
                             </h3>
                             <span class="blog-home-era-rule" aria-hidden="true"></span>
                         </div>`
@@ -77,8 +83,13 @@ function renderArchiveEntries(posts, lang, siteData) {
     }).join('');
 }
 
-function renderStaticBlogIndex(sourceHtml, siteData) {
-    const lang = 'eng';
+function renderStaticBlogIndex(sourceHtml, siteData, page) {
+    const lang = page.language;
+    const ko = lang === 'kor';
+    const title = ko ? '3D 생성 AI와 CUDA 엔지니어링 기술 블로그 | 허환 (Hwan Heo)' : BLOG_TITLE;
+    const description = ko
+        ? '3D 생성 모델의 데이터 전처리와 학습, 메시 처리, NeRF와 Gaussian Splatting, CUDA 커널 구현과 추론 최적화에 관한 허환의 연구 노트.'
+        : BLOG_DESCRIPTION;
     const featuredPost = getFeaturedPost(siteData);
     const allPosts = siteData.posts;
     const regularPosts = allPosts.filter((post) => post.id !== featuredPost?.id);
@@ -88,18 +99,27 @@ function renderStaticBlogIndex(sourceHtml, siteData) {
     const seriesHtml = renderSeriesGroups(siteData, lang)
         || '<p class="blog-home-empty">No series yet.</p>';
 
-    let html = sourceHtml;
+    let html = replaceOrFail(sourceHtml, /<!-- language-link -->/, renderListingLanguageLink(page), 'language switch');
+    html = html.replace('<html lang="en">', `<html lang="${getLanguageMeta(lang).htmlLang}">`)
+        .replace('class="blog-publication-brand" href="/blogs/"', `class="blog-publication-brand" href="${page.path}"`);
+    if (ko) {
+        html = html.replace('placeholder="Search..."', 'placeholder="검색…"')
+            .replace('>Search posts</label>', '>블로그 글 검색</label>')
+            .replace('aria-label="Search"', 'aria-label="검색"')
+            .replace('aria-label="Blog categories"', 'aria-label="글 분류"')
+            .replace('aria-label="Back to top"', 'aria-label="맨 위로"');
+    }
     html = html.replace(
         /<meta name="description" content="[^"]*" \/>/,
-        `<meta name="description" content="${escapeHtml(BLOG_DESCRIPTION)}" />`
+        `<meta name="description" content="${escapeHtml(description)}" />`
     );
     html = html.replace(
         /<title>[^<]*<\/title>/,
-        `<title>${escapeHtml(BLOG_TITLE)}</title>`
+        `<title>${escapeHtml(title)}</title>`
     );
     html = html.replace(
         '</head>',
-        `${renderBlogHeadMetadata(siteData)}\n    </head>`
+        `${renderBlogHeadMetadata(siteData, page, title, description)}\n    </head>`
     );
     html = replaceOrFail(
         html,

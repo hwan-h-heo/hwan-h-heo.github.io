@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
 
 const { SITE_URL } = require('../blogs/lib/site-config');
 const { loadSiteData } = require('../blogs/lib/site-data');
-const { getPostRoute, listTagArchiveEntries } = require('../blogs/lib/site-routes');
+const { getPostRoute, getTagRoute, listTagArchiveEntries } = require('../blogs/lib/site-routes');
 const { getLaunchOptions, startStaticServer } = require('./check-rendered-site');
 
 const repoRoot = path.join(__dirname, '..');
@@ -928,10 +928,9 @@ async function assertBlogHomeInteractions(page, testCase, width, options) {
         initialTitleState.previewDateFontFamily === initialTitleState.featureDateFontFamily,
         'Featured and archive dates no longer share a font role.'
     );
-    await page.evaluate(() => {
-        window.__blogStaticPreview = document.querySelector('.post-preview[data-post-id]');
-    });
     await page.locator('#lang-toggle-main').click();
+    await page.waitForURL('**/blogs/kor/');
+    await page.evaluate(() => document.fonts.ready);
     const koreanState = await page.evaluate((initialPostTitles) => {
         const stableTitleIssues = Array.from(document.querySelectorAll('.post-preview[data-post-id]')).flatMap((card) => {
             const title = card.querySelector('.post-title');
@@ -952,7 +951,7 @@ async function assertBlogHomeInteractions(page, testCase, width, options) {
         const featureTitle = document.querySelector('.blog-feature-copy h2');
         return {
             button: document.querySelector('#lang-toggle-main')?.textContent.trim(),
-            preservedStaticPreview: window.__blogStaticPreview === document.querySelector('.post-preview[data-post-id]'),
+            samePostCount: Object.keys(initialPostTitles).length === document.querySelectorAll('.post-preview[data-post-id]').length,
             lang: document.documentElement.lang,
             title: document.querySelector('.blog-home-hero-copy h1')?.textContent,
             featureLang: featureTitle?.lang,
@@ -970,7 +969,7 @@ async function assertBlogHomeInteractions(page, testCase, width, options) {
         };
     }, initialTitleState.postTitles);
     assert(koreanState.lang === 'ko' && koreanState.button === 'A', 'Blog language toggle did not switch to Korean.');
-    assert(koreanState.preservedStaticPreview, 'Blog language toggle replaced the server-rendered preview markup.');
+    assert(koreanState.samePostCount, 'The Korean home does not have the same article count.');
     assert(koreanState.title && initialTitleState.heroTitle, 'Blog language toggle left the hero copy empty.');
     assert(
         koreanState.featureTitle === initialTitleState.localizedTitle
@@ -991,6 +990,7 @@ async function assertBlogHomeInteractions(page, testCase, width, options) {
     assert(koreanState.stableTitleIssues.length === 0, `Blog language toggle restyled unchanged titles: ${koreanState.stableTitleIssues.join(', ')}`);
     assert(Math.abs(koreanState.heroWidth - initialTitleState.heroWidth) < 0.5, 'Blog language toggle changed the fixed English hero-title width.');
     await page.locator('#lang-toggle-main').click();
+    await page.waitForURL('**/blogs/');
 
     const themeToggle = page.locator('[data-theme-toggle]').first();
     await themeToggle.click();
@@ -1354,7 +1354,7 @@ async function assertBlogArchiveUtilities(page, testCase, width) {
             });
             assert(koreanResults.some((result) => result.notice === '영문'),
                 'Korean search excluded all English-only articles.');
-            const archivePaths = new Set(listTagArchiveEntries(siteData).map((entry) => entry.path));
+            const archivePaths = new Set(listTagArchiveEntries(siteData).map((entry) => getTagRoute(entry.tag, 'kor')));
             const tagLinks = await page.locator('#search-results-container a.post-tag').evaluateAll((links) => (
                 links.map((link) => link.getAttribute('href'))
             ));

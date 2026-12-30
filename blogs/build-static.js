@@ -41,10 +41,9 @@ const {
     buildSitemapEntries,
     getPostRoute,
     listProjectEntries,
-    listSeriesArchiveEntries,
-    listTagArchiveEntries
+    listBlogPages
 } = require('./lib/site-routes');
-const { escapeXml, getPostAlternates, truncateText } = require('./lib/seo-utils');
+const { escapeXml, getLanguageAlternates, getPostAlternates, truncateText } = require('./lib/seo-utils');
 const { analyzeChangedFiles, getChangedFiles, serializeChangedFiles } = require('../scripts/lib/change-impact');
 const { renderBlock: renderPortfolioBlock } = require('../js/portfolio-blocks');
 const { render: renderPortfolioBlogPreview } = require('../js/portfolio-blog-preview');
@@ -501,11 +500,15 @@ function replaceLegacyPostLinks(htmlContent, lang = 'eng') {
     return updatedHtmlContent;
 }
 
-function generateBlogIndex() {
-    const sourcePath = path.join(__dirname, 'index.html');
-    const html = renderStaticBlogIndex(fs.readFileSync(sourcePath, 'utf8'), siteData);
-    fs.writeFileSync(path.join(distDir, 'blogs', 'index.html'), html);
-    console.log('Generated static blog index: /blogs/index.html');
+function generateBlogListings() {
+    const template = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+    for (const page of listBlogPages(siteData)) {
+        const html = page.archive
+            ? renderArchivePage(page, siteData)
+            : renderStaticBlogIndex(template, siteData, page);
+        writeHtmlRoute(page.path, html);
+        console.log(`Generated ${page.type}: ${page.path}`);
+    }
 }
 
 function renderLegacyRedirectPage(redirects) {
@@ -594,36 +597,6 @@ function writeHtmlRoute(routePath, html) {
     const outputDir = path.join(distDir, routePath.replace(/^\/+|\/+$/g, ''));
     ensureDirSync(outputDir);
     fs.writeFileSync(path.join(outputDir, 'index.html'), html);
-}
-
-function generateArchivePages() {
-    listSeriesArchiveEntries(siteData).forEach((entry) => {
-        const copy = siteData.series[entry.seriesId]?.description;
-        writeHtmlRoute(entry.path, renderArchivePage({
-            title: `${entry.title} Series`,
-            description: copy?.eng || `Articles in the ${entry.title} series by Hwan Heo.`,
-            descriptionKor: copy?.kor,
-            canonicalPath: entry.path,
-            posts: entry.posts,
-            siteData,
-            archiveKind: 'series'
-        }));
-        console.log(`Generated series archive: ${entry.path}`);
-    });
-
-    listTagArchiveEntries(siteData).forEach((entry) => {
-        const copy = siteData.tagDescriptions[entry.tag];
-        writeHtmlRoute(entry.path, renderArchivePage({
-            title: `${entry.title} Articles`,
-            description: copy?.eng || `Technical articles tagged ${entry.title}, covering implementation details and research notes by Hwan Heo.`,
-            descriptionKor: copy?.kor,
-            canonicalPath: entry.path,
-            posts: entry.posts,
-            siteData,
-            archiveKind: 'tag'
-        }));
-        console.log(`Generated tag archive: ${entry.path}`);
-    });
 }
 
 function normalizeEditorialFigures(htmlContent) {
@@ -1097,10 +1070,10 @@ function generateSitemap() {
     urls.forEach((url) => {
         lines.push('  <url>');
         lines.push(`    <loc>${escapeXml(url.loc)}</loc>`);
-        if (url.type === 'post' && url.id && siteData.postById[url.id]) {
-            getPostAlternates(siteData.postById[url.id]).forEach((alternate) => {
-                lines.push(`    <xhtml:link rel="alternate" hreflang="${alternate.hreflang}" href="${escapeXml(alternate.href)}" />`);
-            });
+        const alternates = url.paths ? getLanguageAlternates(url.paths)
+            : url.type === 'post' ? getPostAlternates(siteData.postById[url.id]) : [];
+        for (const alternate of alternates) {
+            lines.push(`    <xhtml:link rel="alternate" hreflang="${alternate.hreflang}" href="${escapeXml(alternate.href)}" />`);
         }
         if (url.lastmod) {
             lines.push(`    <lastmod>${escapeXml(url.lastmod)}</lastmod>`);
@@ -1200,9 +1173,8 @@ async function buildSite() {
     generatePortfolioIndex();
     validateContentFiles();
     validateLegacyRedirects(siteData, legacyRedirects);
-    generateBlogIndex();
+    generateBlogListings();
     generateLegacyRedirectPages();
-    generateArchivePages();
     await generatePostPages();
     generateSitemap();
     generateFeed();
@@ -1250,9 +1222,8 @@ async function buildIncremental(options = {}) {
     await generateBlogCoverPreviews({ siteData, repoRoot, distDir });
     generatePortfolioIndex();
     const generatedRoutes = await generatePostPages(impact.postTargets);
-    generateBlogIndex();
+    generateBlogListings();
     generateLegacyRedirectPages();
-    generateArchivePages();
     generateSitemap();
     generateFeed();
     generateSearchIndex({ siteData, repoRoot, distDir });

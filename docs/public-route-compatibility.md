@@ -11,6 +11,7 @@ Generated from current source metadata. Preserve these routes unless a documente
 - `/#portfolio`
 - `/#blog`
 - `/blogs/`
+- `/blogs/kor/`
 - `/blogs/search/`
 - `/blogs/3DViewer/`
 - `/blogs/editor/` local editor UI, API only under `npm run edit`
@@ -20,6 +21,8 @@ Generated from current source metadata. Preserve these routes unless a documente
 
 | Post ID | Language | Route |
 | --- | --- | --- |
+| `261230_3d_metrics` | eng | `/blogs/posts/3d-generation-metrics/` |
+| `261230_3d_metrics` | kor | `/blogs/posts/3d-generation-metrics-kor/` |
 | `261022_pcg_muon` | eng | `/blogs/posts/from-pcg-to-muon/` |
 | `261022_pcg_muon` | kor | `/blogs/posts/from-pcg-to-muon-kor/` |
 | `260818_quad_remesh` | eng | `/blogs/posts/quad-remesh/` |
@@ -80,6 +83,7 @@ Generated from current source metadata. Preserve these routes unless a documente
 
 | Legacy ID | Canonical English Route |
 | --- | --- |
+| `/blogs/posts/?id=261230_3d_metrics` | `/blogs/posts/3d-generation-metrics/` |
 | `/blogs/posts/?id=261022_pcg_muon` | `/blogs/posts/from-pcg-to-muon/` |
 | `/blogs/posts/?id=260818_quad_remesh` | `/blogs/posts/quad-remesh/` |
 | `/blogs/posts/?id=260802_cuda_01_gemm` | `/blogs/posts/gemm-on-nvidia-gpus/` |
@@ -115,10 +119,14 @@ Generated from current source metadata. Preserve these routes unless a documente
 
 ### Series Archives
 
-- `/blogs/series/3d-generation/` (9 posts)
+- `/blogs/series/3d-generation/` (10 posts)
+- `/blogs/series/3d-generation-kor/` (10 posts)
 - `/blogs/series/graphics/` (6 posts)
+- `/blogs/series/graphics-kor/` (6 posts)
 - `/blogs/series/cuda/` (2 posts)
+- `/blogs/series/cuda-kor/` (2 posts)
 - `/blogs/series/nerf-and-gs/` (9 posts)
+- `/blogs/series/nerf-and-gs-kor/` (9 posts)
 
 ### Retired Series Redirects
 
@@ -126,14 +134,22 @@ Generated from current source metadata. Preserve these routes unless a documente
 
 ### Tag Archives
 
-- `/blogs/tags/3d-generation/` (8 posts)
+- `/blogs/tags/3d-generation/` (9 posts)
+- `/blogs/tags/3d-generation-kor/` (9 posts)
 - `/blogs/tags/cuda/` (3 posts)
-- `/blogs/tags/gaussian-splatting/` (9 posts)
+- `/blogs/tags/cuda-kor/` (3 posts)
+- `/blogs/tags/gaussian-splatting/` (8 posts)
+- `/blogs/tags/gaussian-splatting-kor/` (8 posts)
 - `/blogs/tags/generative-ai/` (8 posts)
+- `/blogs/tags/generative-ai-kor/` (8 posts)
 - `/blogs/tags/graphics/` (4 posts)
-- `/blogs/tags/neural-rendering/` (9 posts)
+- `/blogs/tags/graphics-kor/` (4 posts)
+- `/blogs/tags/neural-rendering/` (10 posts)
+- `/blogs/tags/neural-rendering-kor/` (10 posts)
 - `/blogs/tags/three-js/` (2 posts)
-- `/blogs/tags/web-3d/` (2 posts)
+- `/blogs/tags/three-js-kor/` (2 posts)
+- `/blogs/tags/web-3d/` (3 posts)
+- `/blogs/tags/web-3d-kor/` (3 posts)
 
 ## Project Routes
 

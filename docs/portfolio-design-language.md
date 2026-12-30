@@ -403,7 +403,10 @@ And Motion and implemented in `assets/css/hero-sculpture.css`.
   Their cover is the same calm `#101011` ink without the obsolete photographic
   banner. Their preview rows use the Blog home hierarchy: series, title,
   subtitle, localized publication date, then tags. Home, series, tag and search
-  listings share the preferred-language policy: use that article language when
+  listings share the preferred-language policy. The home, series and tag URLs
+  determine the displayed language. Keep the same listing and active home tab
+  when switching languages. Keep Korean words intact in archive introductions.
+  Use the selected article language when
   available, otherwise retain the English original with a quiet `영문` note beside
   its date in Korean listings, including the Series tab. Search both the displayed
   metadata and the resolved article language's body. Opening an English-only

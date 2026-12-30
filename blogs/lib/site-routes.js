@@ -1,6 +1,11 @@
 const fs = require('fs');
 const path = require('path');
-const { getPostSeriesIds } = require('../js/site-data-client');
+const {
+    createArchiveSlug,
+    getPostSeriesIds,
+    getBlogHomeUrl: getBlogHomeRoute,
+    getTagUrl: getTagRoute
+} = require('../js/site-data-client');
 
 const DEFAULT_REPO_ROOT = path.join(__dirname, '..', '..');
 
@@ -9,21 +14,8 @@ function getPostRoute(post, language) {
     return `/blogs/posts/${slug}/`;
 }
 
-function createArchiveSlug(value) {
-    return String(value || '')
-        .toLowerCase()
-        .replace(/&/g, 'and')
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/-+/g, '-')
-        .replace(/^-|-$/g, '');
-}
-
-function getTagRoute(tag) {
-    return `/blogs/tags/${createArchiveSlug(tag)}/`;
-}
-
-function getSeriesRoute(seriesId) {
-    return `/blogs/series/${createArchiveSlug(seriesId)}/`;
+function getSeriesRoute(seriesId, language = 'eng') {
+    return `/blogs/series/${createArchiveSlug(seriesId)}${language === 'kor' ? '-kor' : ''}/`;
 }
 
 function listTagArchiveEntries(siteData, minimumPosts = 2) {
@@ -103,10 +95,34 @@ function listProjectEntries(repoRoot = DEFAULT_REPO_ROOT) {
         .sort((a, b) => a.slug.localeCompare(b.slug));
 }
 
+// The HTML, navigation and sitemap all use the same pairs of listing URLs.
+function listBlogPages(siteData) {
+    const pages = [];
+    const seen = new Set();
+    function add(type, pathFor, archive) {
+        const paths = { eng: pathFor('eng'), kor: pathFor('kor') };
+        for (const [language, route] of Object.entries(paths)) {
+            if (seen.has(route)) throw new Error(`Duplicate blog route: ${route}`);
+            seen.add(route);
+            pages.push({ type, path: route, paths, language, archive });
+        }
+    }
+    add('blog-index', getBlogHomeRoute);
+    for (const entry of listSeriesArchiveEntries(siteData)) {
+        add('series-archive', lang => getSeriesRoute(entry.seriesId, lang), entry);
+    }
+    for (const entry of listTagArchiveEntries(siteData)) {
+        add('tag-archive', lang => getTagRoute(entry.tag, lang), entry);
+    }
+    return pages;
+}
+
 function buildPublicRoutes(siteData, repoRoot = DEFAULT_REPO_ROOT) {
     const routes = [
         { path: '/', type: 'portfolio' },
-        { path: '/blogs/', type: 'blog-index' },
+        ...listBlogPages(siteData).map(({ path, type, language, archive }) => ({
+            path, type, language, id: archive?.seriesId || archive?.tag
+        })),
         { path: '/blogs/search/?q=3d', type: 'blog-search' },
         { path: '/blogs/3DViewer/', type: 'utility' },
         { path: '/blogs/editor/', type: 'editor' }
@@ -121,14 +137,6 @@ function buildPublicRoutes(siteData, repoRoot = DEFAULT_REPO_ROOT) {
                 language
             });
         });
-    });
-
-    listSeriesArchiveEntries(siteData).forEach((entry) => {
-        routes.push({ path: entry.path, type: 'series-archive', id: entry.seriesId });
-    });
-
-    listTagArchiveEntries(siteData).forEach((entry) => {
-        routes.push({ path: entry.path, type: 'tag-archive', id: entry.tag });
     });
 
     listProjectEntries(repoRoot).forEach((entry) => {
@@ -146,7 +154,12 @@ function archiveLastModified(posts) {
 function buildSitemapEntries(siteData, repoRoot = DEFAULT_REPO_ROOT) {
     const entries = [
         { path: '/', changefreq: 'weekly', priority: '1.0' },
-        { path: '/blogs/', changefreq: 'weekly', priority: '0.9' }
+        ...listBlogPages(siteData).map(({ path, paths, archive }) => ({
+            path, paths,
+            lastmod: archive ? archiveLastModified(archive.posts) : undefined,
+            changefreq: archive ? 'monthly' : 'weekly',
+            priority: archive ? '0.6' : '0.9'
+        }))
     ];
 
     siteData.posts.forEach((post) => {
@@ -160,28 +173,6 @@ function buildSitemapEntries(siteData, repoRoot = DEFAULT_REPO_ROOT) {
                 changefreq: 'monthly',
                 priority: '0.8'
             });
-        });
-    });
-
-    listSeriesArchiveEntries(siteData).forEach((entry) => {
-        entries.push({
-            path: entry.path,
-            type: 'series-archive',
-            id: entry.seriesId,
-            lastmod: archiveLastModified(entry.posts),
-            changefreq: 'monthly',
-            priority: '0.6'
-        });
-    });
-
-    listTagArchiveEntries(siteData).forEach((entry) => {
-        entries.push({
-            path: entry.path,
-            type: 'tag-archive',
-            id: entry.tag,
-            lastmod: archiveLastModified(entry.posts),
-            changefreq: 'monthly',
-            priority: '0.6'
         });
     });
 
@@ -202,6 +193,8 @@ module.exports = {
     buildPublicRoutes,
     buildSitemapEntries,
     createArchiveSlug,
+    getBlogHomeRoute,
+    listBlogPages,
     getPostRoute,
     getSeriesRoute,
     getTagRoute,

@@ -1852,6 +1852,7 @@ html { overflow-y: scroll; }
 
 .blog-home-language {
     display: inline-flex;
+    text-decoration: none;
     align-items: center;
     justify-content: center;
     min-width: 2rem;
@@ -2809,6 +2810,23 @@ html[lang="ko"] .blog-home-hero h1 {
 
 .blog-home-tab-panel[hidden] {
     display: none;
+}
+
+@media (scripting: none) {
+    .blog-home-tabs {
+        display: none;
+    }
+
+    .blog-home-tab-panel[hidden] {
+        display: block;
+        margin-top: 2rem;
+    }
+}
+
+.blog-archive-page .blog-editorial-utility-copy > p:lang(ko) {
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
 }
 
 .blog-search-page .blog-home-hero h1 {

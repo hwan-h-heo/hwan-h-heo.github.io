@@ -6,11 +6,11 @@
         <meta name="description" content="Hwan Heo's personal blog about 3d computer vision and machine learning" />
         <meta name="author" content="Hwan Heo" />
         <title>HwanHeo's Blog</title>
-        <link rel="icon" type="image/x-icon" href="../assets/favicon.ico" />
+        <link rel="icon" type="image/x-icon" href="/assets/favicon.ico" />
         <!-- Google fonts-->
         <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Manrope:wght@500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
         <!-- Blog styles -->
-        <link href="css/blog.css" rel="stylesheet" />
+        <link href="/blogs/css/blog.css" rel="stylesheet" />
         <link href="/assets/css/site-icons.css" rel="stylesheet" />
         <script async src="https://www.googletagmanager.com/gtag/js?id=G-RF7ETSKPK9"></script>
         <script>
@@ -21,7 +21,7 @@
         </script>
         <script src="/js/site-theme.js"></script>
     <script src="/assets/js/site-icons.js"></script>
-    <link href="css/typography.css" rel="stylesheet">
+    <link href="/blogs/css/typography.css" rel="stylesheet">
     <link href="/assets/css/site-theme.css" rel="stylesheet">
     <link href="/blogs/css/site-reading.css" rel="stylesheet">
     </head>
@@ -44,7 +44,7 @@
             <div class="blog-home-toolbar-actions">
                 <form id="blog-home-search-form" class="blog-home-search" role="search" data-collapsible-search>
                     <label class="visually-hidden" for="blog-home-search-input">Search posts</label>
-                    <input type="text" id="blog-home-search-input" data-placeholder-i18n="searchPlaceholder" placeholder="Search...">
+                    <input type="text" id="blog-home-search-input" placeholder="Search...">
                     <button type="submit" aria-label="Search">
                         <svg class="site-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/site-icons.svg#icon-search"></use></svg>
                     </button>
@@ -52,7 +52,7 @@
                 <button class="blog-theme-toggle" type="button" data-theme-toggle aria-label="Toggle color theme" aria-pressed="false">
                     <svg class="site-icon" data-icon="moon-stars" aria-hidden="true" focusable="false"><use href="/assets/icons/site-icons.svg#icon-moon-stars"></use></svg>
                 </button>
-                <button id="lang-toggle-main" class="blog-home-language" type="button" aria-label="한국어로 전환" title="한국어로 전환">가</button>
+                <!-- language-link -->
             </div>
         </nav>
 
@@ -95,19 +95,19 @@
                 <div class="blog-home-archive-head">
                     <h2 id="blog-home-archive-title">
                         <span class="blog-home-archive-index" aria-hidden="true">02</span>
-                        <span data-i18n="archiveTitle">Articles</span>
+                        <span>Articles</span>
                     </h2>
                     <span class="blog-home-archive-rule" aria-hidden="true"></span>
                     <ul class="blog-home-tabs" role="tablist" aria-label="Blog categories">
                         <li class="blog-home-tab-item" role="presentation">
                             <button class="blog-home-tab is-active" id="posts-tab-control" data-tab-target="#posts-tab" type="button" role="tab" aria-controls="posts-tab" aria-selected="true" tabindex="0">
-                                <span data-i18n="tabPosts">Posts</span>
+                                <span>Posts</span>
                                 <span class="blog-home-tab-count" id="posts-count"></span>
                             </button>
                         </li>
                         <li class="blog-home-tab-item" role="presentation">
                             <button class="blog-home-tab" id="series-tab-control" data-tab-target="#series-tab" type="button" role="tab" aria-controls="series-tab" aria-selected="false" tabindex="-1">
-                                <span data-i18n="tabSeries">Series</span>
+                                <span>Series</span>
                                 <span class="blog-home-tab-count" id="series-count"></span>
                             </button>
                         </li>
@@ -146,11 +146,10 @@
                 </div>
             </div>
         </footer>
-        <script src="./js/site-data-client.js"></script>
-        <script src="./js/blog-cover-media.js"></script>
-        <script src="./js/blog-shell.js"></script>
-        <script src="./js/theme-toggle.js"></script>
-        <script src="./js/main-list.js"></script>
+        <script src="/blogs/js/blog-cover-media.js"></script>
+        <script src="/blogs/js/blog-shell.js"></script>
+        <script src="/blogs/js/theme-toggle.js"></script>
+        <script src="/blogs/js/main-list.js"></script>
     </main>
     </body>
 </html>

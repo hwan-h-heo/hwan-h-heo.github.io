@@ -95,13 +95,20 @@
         return new Set([...counts].filter(([, count]) => count >= minimumPosts).map(([tag]) => tag));
     }
 
-    function getTagUrl(tag) {
-        const slug = String(tag)
+    function getBlogHomeUrl(language = 'eng') {
+        return language === 'kor' ? '/blogs/kor/' : '/blogs/';
+    }
+
+    function createArchiveSlug(value) {
+        return String(value || '')
             .toLowerCase()
             .replace(/&/g, 'and')
             .replace(/[^a-z0-9]+/g, '-')
             .replace(/^-|-$/g, '');
-        return `/blogs/tags/${slug}/`;
+    }
+
+    function getTagUrl(tag, language = 'eng') {
+        return `/blogs/tags/${createArchiveSlug(tag)}${language === 'kor' ? '-kor' : ''}/`;
     }
 
     function getPostUrl(post, lang) {
@@ -127,6 +134,8 @@
         getPostLanguage,
         getPostLanguageNotice,
         getArchivedTagSet,
+        createArchiveSlug,
+        getBlogHomeUrl,
         getTagUrl,
         getPostUrl,
         isFromArchive
