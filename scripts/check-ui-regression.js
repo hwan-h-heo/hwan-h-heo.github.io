@@ -694,6 +694,11 @@ async function assertBlogHomeInteractions(page, testCase, width, options) {
         const siteData = await fetch('/blogs/data/site-data.json').then((response) => response.json());
         const featuredPostId = siteData.blogHome?.featuredPostId || '';
         const featuredPost = siteData.posts.find((post) => post.id === featuredPostId);
+        // A Korean article can keep its English title. Check the text language
+        // separately from the article URL and the localized subtitle.
+        const hasKorean = featuredPost?.languages?.includes('kor');
+        const localizedTitle = (hasKorean && featuredPost.title_kor) || featuredPost?.title_eng || '';
+        const localizedSubtitle = (hasKorean && featuredPost.subtitle_kor) || featuredPost?.subtitle_eng || '';
         const archiveStartPostId = siteData.blogHome?.archiveStartPostId || '';
         const archiveStartPost = siteData.posts.find((post) => post.id === archiveStartPostId);
         const archiveStartDate = archiveStartPost?.date || '';
@@ -715,7 +720,10 @@ async function assertBlogHomeInteractions(page, testCase, width, options) {
         const previewTags = firstPreview?.querySelector('.post-tag-row');
         const postArchiveCards = Array.from(document.querySelectorAll('#posts-tab .post-preview'));
         return {
-            configuredFeaturedLanguage: featuredPost?.languages?.includes('kor') ? 'ko' : 'en',
+            configuredFeaturedLanguage: /\p{Script=Hangul}/u.test(localizedTitle) ? 'ko' : 'en',
+            localizedTitle,
+            localizedSubtitle,
+            localizedUrl: `/blogs/posts/${featuredPost?.slug}${hasKorean ? '-kor' : ''}/`,
             configuredFeaturedPostId: featuredPostId,
             configuredArchiveStartPostId: archiveStartPostId,
             configuredPostCount: siteData.posts.filter((post) => (post.status || 'published') === 'published').length,
@@ -947,7 +955,10 @@ async function assertBlogHomeInteractions(page, testCase, width, options) {
             preservedStaticPreview: window.__blogStaticPreview === document.querySelector('.post-preview[data-post-id]'),
             lang: document.documentElement.lang,
             title: document.querySelector('.blog-home-hero-copy h1')?.textContent,
-            featureLang: document.querySelector('.blog-feature-copy h2')?.lang,
+            featureLang: featureTitle?.lang,
+            featureTitle: featureTitle?.textContent.trim(),
+            featureSubtitle: featureSubtitle?.textContent.trim() || '',
+            featureUrl: featureTitle?.querySelector('a')?.pathname,
             featureSubtitleWrap: featureSubtitle ? getComputedStyle(featureSubtitle).textWrap : '',
             featureTitleWrap: featureTitle ? getComputedStyle(featureTitle).textWrap : '',
             heroIntroFontFamily: heroIntroStyle.fontFamily,
@@ -961,6 +972,12 @@ async function assertBlogHomeInteractions(page, testCase, width, options) {
     assert(koreanState.lang === 'ko' && koreanState.button === 'A', 'Blog language toggle did not switch to Korean.');
     assert(koreanState.preservedStaticPreview, 'Blog language toggle replaced the server-rendered preview markup.');
     assert(koreanState.title && initialTitleState.heroTitle, 'Blog language toggle left the hero copy empty.');
+    assert(
+        koreanState.featureTitle === initialTitleState.localizedTitle
+            && koreanState.featureSubtitle === initialTitleState.localizedSubtitle
+            && koreanState.featureUrl === initialTitleState.localizedUrl,
+        'Blog language toggle did not show the localized featured post and its link.'
+    );
     assert(
         koreanState.featureLang === initialTitleState.configuredFeaturedLanguage,
         'Blog language toggle used the wrong language for the configured featured title.'
