@@ -183,8 +183,8 @@ body.edition-site {
 .edition-chapter .about-name { font-family:var(--heading-font); font-weight:400; }
 .edition-chapter .resume-subsection { background:transparent; padding-bottom:0; }
 .edition-chapter .resume-document-row { border-color:var(--ed-line); }
-.edition-chapter .resume-document-row, .edition-chapter .resume-document-download { color:var(--ed-ink); }
-.edition-site .edition-chapter :is(.resume-document-download,.portfolio-disclosure-meta) .site-icon { color:var(--ed-soft); }
+.edition-chapter .resume-document-row, .edition-chapter .resume-document-link { color:var(--ed-ink); }
+.edition-site .edition-chapter :is(.resume-document-link,.portfolio-disclosure-meta) .site-icon { color:var(--ed-soft); }
 .edition-chapter .resume .resume-item h4 { font-size:14px; font-weight:600; line-height:1.5; }
 .edition-chapter .resume .resume-period { font-size:11px; }
 .edition-chapter .resume .resume-entry-meta { font-size:12px; line-height:1.6; }
