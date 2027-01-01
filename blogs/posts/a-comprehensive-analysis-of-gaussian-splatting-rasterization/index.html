@@ -45,6 +45,8 @@
     <link rel="stylesheet" href="/vendor/katex/katex.min.css?v=00e0b09417">
     <script defer src="/vendor/katex/katex.min.js?v=fa140498b8"></script>
     <script defer src="/vendor/katex/contrib/auto-render.min.js?v=e5372d199b"></script>
+    <link href="/blogs/css/motion-figure.css?v=e4256bf33a" rel="stylesheet">
+    <script defer src="/blogs/js/motion-figure.js?v=a152da7ce7"></script>
 
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-RF7ETSKPK9"></script>
     <script>
@@ -55,8 +57,8 @@
     </script>
         <script src="/js/site-theme.js?v=10c02144ac"></script>
     <link href="/assets/css/site-theme.css?v=bf7029de49" rel="stylesheet">
-    <link href="/blogs/css/site-reading.css?v=b943328cab" rel="stylesheet">
-    <meta name="site-deploy-version" content="97e1a253485e2048">
+    <link href="/blogs/css/site-reading.css?v=14163fd840" rel="stylesheet">
+    <meta name="site-deploy-version" content="a134fd1e23a59929">
     <script defer src="/assets/js/deploy-refresh.js?v=ee9c6c8f26"></script>
 </head>
 <body class="blog-post-page site-reading">
@@ -176,10 +178,11 @@
 </div>
 
 <h2 id="toc-heading-0"><span id="intro"></span>Introduction</h2>
-<figure class="post-media post-media--editorial">
-    <img src="/blogs/posts/240805_gs/assets/teaser.gif" alt="Gaussian Splatting Teaser by Luma AI" width="100%" loading="lazy" decoding="async">
+<figure id="figure-splats-teaser" class="post-media post-media--editorial">
+    <img src="/blogs/posts/240805_gs/assets/teaser.gif" alt="Gaussian Splatting Teaser by Luma AI" width="800" height="537" data-reading-surface="original" loading="lazy" decoding="async">
     <figcaption><span class="post-figure-index">FIG. 01</span><span class="post-figure-caption">3D GS by Luma AI</span></figcaption>
 </figure>
+
 <p class="lang eng">
     One of the most significant advantages of 3D Gaussian Splatting lies in its exceptional rendering speed, exceeding 100 frames per second (fps). 
     This performance, faster than any other NeRF-based method, is achieved through a well-designed tile-based rasterization process. 
@@ -187,10 +190,19 @@
 </p>
 
 <h2 id="toc-heading-1"><span id="sec1"></span>1. 3D Gaussian as Primitive Kernel</h2>
-<figure class="post-media post-media--editorial">
-    <img src="/blogs/posts/240805_gs/assets/gs.jpg" alt="3D Gaussian as Primitive Kernel" width="100%" loading="lazy" decoding="async" data-reading-surface="paper">
-    <figcaption><span class="post-figure-index">FIG. 02</span><span class="post-figure-caption">NeRF vs 3D GS, source: <span style="text-decoration: underline;"><a href="https://towardsdatascience.com/a-comprehensive-overview-of-gaussian-splatting-e7d570081362">Kate's medium</a></span></span></figcaption>
+<figure class="motion-figure post-media post-media--editorial" id="figure-splats-kernels" data-mode="still" data-motion-figure="en"
+      aria-label="Ray samples and Gaussian primitives">
+    <div class="motion-stage">
+        <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="/blogs/posts/240805_gs/assets/splats-kernels-en-dark.webp">
+            <img src="/blogs/posts/240805_gs/assets/splats-kernels-en-light.webp" width="1280" height="720" loading="lazy" decoding="async" data-reading-surface="original" alt="Ray samples and Gaussian primitives">
+        </picture>
+        
+    </div>
+    
+    <figcaption><span class="post-figure-index">FIG. 02</span><span class="post-figure-caption">NeRF vs. 3D GS · <a href="https://towardsdatascience.com/a-comprehensive-overview-of-gaussian-splatting-e7d570081362">Kate’s Medium article</a> <span class="motion-originals"><a href="/blogs/posts/240805_gs/assets/gs.jpg" target="_blank" rel="noopener">Original</a></span></span></figcaption>
 </figure>
+
 <p class="lang eng">
     The basic idea of 3D Gaussian Splatting is to represent a scene with explicit, learnable primitives, contrasting with the implicit approach utilized in NeRF (Neural Radiance Fields). 
     The explicit representation offers several advantages, as discussed in a previous review of 2D Gaussian Splatting 
@@ -310,10 +322,18 @@ cov3D[5] = Sigma[2][2];
 
 <h2 id="toc-heading-2"><span id="sec2"></span>2. Splatting (Projection of Primitives)</h2>
 <h3 id="toc-heading-3"><span id="sec2.1"></span>2.1. Projection</h3>
-<figure class="post-media post-media--editorial post-media--narrow" style="--post-figure-media-width: 55%;">
-    <img src="/blogs/posts/240805_gs/assets/splatting.jpg" alt="Splatting of primitives" style="width:55%" loading="lazy" decoding="async">
-    <figcaption><span class="post-figure-index">FIG. 03</span><span class="post-figure-caption">Projection of 3D Gaussian, <br/> source: <span style="text-decoration: underline;"><a href="https://dl.acm.org/doi/10.1145/3355089.3356513"><em>Differentiable Surface Splatting for Point-based Geometry Processing </em></a></span></span></figcaption>
-</figure> 
+<figure class="motion-figure post-media post-media--editorial" id="figure-splats-projection" data-mode="auto" data-motion-figure="en"
+    data-image-lightbox="off" data-deck="/blogs/posts/240805_gs/assets/splats-projection.html?lang=en" data-steps="3" aria-label="Projecting the Gaussian footprint">
+    <div class="motion-stage">
+        <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="/blogs/posts/240805_gs/assets/splats-projection-en-dark.webp">
+            <img src="/blogs/posts/240805_gs/assets/splats-projection-en-light.webp" width="1280" height="720" loading="lazy" decoding="async" data-reading-surface="original" alt="Projecting the Gaussian footprint">
+        </picture>
+        
+    </div>
+    
+    <figcaption><span class="post-figure-index">FIG. 03</span><span class="post-figure-caption">Projection of a 3D Gaussian · <a href="https://dl.acm.org/doi/10.1145/3355089.3356513">Differentiable Surface Splatting for Point-based Geometry Processing</a> <span class="motion-originals"><a href="/blogs/posts/240805_gs/assets/splatting.jpg" target="_blank" rel="noopener">Original</a></span></span><button class="motion-once motion-play" type="button" aria-label="Play" hidden><svg class="site-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/site-icons.svg#icon-caret-right-fill"></use></svg></button></figcaption>
+</figure>
 
 
 <p class="lang eng">
@@ -365,12 +385,22 @@ cov3D[5] = Sigma[2][2];
     <li>
         <p> 
             the image space pixel $(u,v)$ in a pinhole camera model,
-            <figure class="post-media post-media--editorial post-media--narrow" style="--post-figure-media-width: 60%;">
-                <img src="/blogs/posts/240805_gs/assets/pinhole.jpg" width="60%" height="50%" alt="A Comprehensive Analysis of Gaussian Splatting Rasterization — 2.1. Projection" loading="lazy" decoding="async" data-reading-surface="paper">
-                <figcaption><span class="post-figure-index">FIG. 04</span><span class="post-figure-caption">Pinhole camera model, by Fusion of Imaging and Inertial Sensors for Navigation</span></figcaption>
-            </figure>
         </p>
-    </li>
+
+<figure class="motion-figure post-media post-media--editorial" id="figure-splats-pinhole" data-mode="still" data-motion-figure="en"
+      aria-label="One coordinate of the pinhole projection">
+    <div class="motion-stage">
+        <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="/blogs/posts/240805_gs/assets/splats-pinhole-en-dark.webp">
+            <img src="/blogs/posts/240805_gs/assets/splats-pinhole-en-light.webp" width="1280" height="720" loading="lazy" decoding="async" data-reading-surface="original" alt="One coordinate of the pinhole projection">
+        </picture>
+        
+    </div>
+    
+    <figcaption><span class="post-figure-index">FIG. 04</span><span class="post-figure-caption">Pinhole camera model · Fusion of Imaging and Inertial Sensors for Navigation <span class="motion-originals"><a href="/blogs/posts/240805_gs/assets/pinhole.jpg" target="_blank" rel="noopener">Original</a></span></span></figcaption>
+</figure>
+
+</li>
     <li>
         <p class="lang eng"> 
             and the covariance matrix in image space is of 2x2 (so the 3rd row of the projected covariance remains unused),
@@ -501,8 +531,21 @@ float3 conic = { cov.z * det_inv, -cov.y * det_inv, cov.x * det_inv };
         <p class="lang eng">
             Also note that the inverse of cov is called conic, presumably because the definition of <a href="https://en.wikipedia.org/wiki/Conic_section">conic section</a>. 
         </p>
-        <img src="/blogs/posts/240805_gs/assets/conic.jpg" width="60%" alt="A Comprehensive Analysis of Gaussian Splatting Rasterization — 2.2. Density of the Projected Gaussian" loading="lazy" decoding="async" data-reading-surface="paper">
-    </li>
+
+<figure class="motion-figure post-media post-media--editorial" id="figure-splats-conic" data-mode="still" data-motion-figure="en"
+      aria-label="Why the inverse covariance is called a conic">
+    <div class="motion-stage">
+        <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="/blogs/posts/240805_gs/assets/splats-conic-en-dark.webp">
+            <img src="/blogs/posts/240805_gs/assets/splats-conic-en-light.webp" width="1280" height="720" loading="lazy" decoding="async" data-reading-surface="original" alt="Why the inverse covariance is called a conic">
+        </picture>
+        
+    </div>
+    
+    
+</figure>
+
+</li>
 </ul>
 <br/>
 
@@ -556,9 +599,17 @@ float my_radius = ceil(3.f * sqrt(max(lambda1, lambda2)));
     </p>
 </div>
 
-<figure class="post-media post-media--editorial">
-    <img src="/blogs/posts/240805_gs/assets/rasterization.jpg" width="100%" alt="A Comprehensive Analysis of Gaussian Splatting Rasterization — 3. Parallel Rasterization" loading="lazy" decoding="async" data-reading-surface="paper">
-    <figcaption><span class="post-figure-index">FIG. 05</span><span class="post-figure-caption">An illustration of the forward process of 3D GS, <br/> source: <span style="text-decoration: underline;"><a href="https://arxiv.org/abs/2401.03890"><em>A Survey on 3D Gaussian Splatting </em></a></span></span></figcaption>
+<figure class="motion-figure post-media post-media--editorial" id="figure-splats-raster" data-mode="still" data-motion-figure="en"
+      aria-label="From footprints to tile lists">
+    <div class="motion-stage">
+        <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="/blogs/posts/240805_gs/assets/splats-raster-en-dark.webp">
+            <img src="/blogs/posts/240805_gs/assets/splats-raster-en-light.webp" width="1280" height="720" loading="lazy" decoding="async" data-reading-surface="original" alt="From footprints to tile lists">
+        </picture>
+        
+    </div>
+    
+    <figcaption><span class="post-figure-index">FIG. 05</span><span class="post-figure-caption">Forward pass of 3D GS · <a href="https://arxiv.org/abs/2401.03890">A Survey on 3D Gaussian Splatting</a> <span class="motion-originals"><a href="/blogs/posts/240805_gs/assets/rasterization.jpg" target="_blank" rel="noopener">Original</a></span></span></figcaption>
 </figure>
 
 <ol>
@@ -575,8 +626,21 @@ float my_radius = ceil(3.f * sqrt(max(lambda1, lambda2)));
             Once the screen is divided into tiles, the algorithm performs frustum culling. 
             This step involves discarding Gaussians that fall outside the camera's view frustum, ensuring that only relevant Gaussians are processed. 
         </p>
-        <img src="/blogs/posts/240805_gs/assets/culling.jpg" width="50%" height="40%" alt="Frustum Culling" loading="lazy" decoding="async">
-    </li>
+
+<figure class="motion-figure post-media post-media--editorial" id="figure-splats-culling" data-mode="still" data-motion-figure="en"
+      aria-label="Culling against a view frustum">
+    <div class="motion-stage">
+        <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="/blogs/posts/240805_gs/assets/splats-culling-en-dark.webp">
+            <img src="/blogs/posts/240805_gs/assets/splats-culling-en-light.webp" width="1280" height="720" loading="lazy" decoding="async" data-reading-surface="original" alt="Culling against a view frustum">
+        </picture>
+        
+    </div>
+    
+    
+</figure>
+
+</li>
     <br/>
     <li>
         <p class="lang eng">
@@ -601,11 +665,21 @@ float my_radius = ceil(3.f * sqrt(max(lambda1, lambda2)));
             To minimize memory bottlenecks, thread blocks store necessary information, such as Gaussian properties, in shared memory. 
             The final color value for each pixel is calculated by accumulating opacity and color along the sorted Gaussians.
         </p>
-        <figure class="post-media post-media--editorial post-media--narrow" style="--post-figure-media-width: 70%;">
-            <img class="post-media" src="/blogs/posts/240805_gs/assets/presort.jpg" width="70%" height="60%" alt="Gaussian Accumulation" loading="lazy" decoding="async" data-reading-surface="paper">
-            <figcaption><span class="post-figure-index">FIG. 06</span><span class="post-figure-caption">An illustration of the tile based parallel rendering, <br/> source: <span style="text-decoration: underline;"><a href="https://arxiv.org/abs/2401.03890"><em>A Survey on 3D Gaussian Splatting </em></a></span></span></figcaption>
-        </figure>
-    </li>
+
+<figure class="motion-figure post-media post-media--editorial" id="figure-splats-presort" data-mode="still" data-motion-figure="en"
+      aria-label="Three pixels read one sorted list">
+    <div class="motion-stage">
+        <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="/blogs/posts/240805_gs/assets/splats-presort-en-dark.webp">
+            <img src="/blogs/posts/240805_gs/assets/splats-presort-en-light.webp" width="1280" height="720" loading="lazy" decoding="async" data-reading-surface="original" alt="Three pixels read one sorted list">
+        </picture>
+        
+    </div>
+    
+    <figcaption><span class="post-figure-index">FIG. 06</span><span class="post-figure-caption">Tile-based parallel rendering · <a href="https://arxiv.org/abs/2401.03890">A Survey on 3D Gaussian Splatting</a> <span class="motion-originals"><a href="/blogs/posts/240805_gs/assets/presort.jpg" target="_blank" rel="noopener">Original</a></span></span></figcaption>
+</figure>
+
+</li>
 </ol>
 
 <p class="lang eng">
@@ -622,6 +696,33 @@ __shared__ float4 collected_conic_opacity[BLOCK_SIZE];</code></pre>
     C(\mathbf{x}) = \sum_{i \in N} T_i \, g_i^{2D}(x) \, \alpha_i \, \mathbf{c}_i , \quad \text{where } T_i = \prod_{j=1}^{i-1} \left(1 - g_j^{2D}(x) \, \alpha_j\right) 
     $$
 </div>
+
+<p class="lang eng">
+    Suppose three Gaussians overlap at pixel $x$, and $g_i^{2D}(x)\alpha_i = 0.5$ for all three.
+    Do they contribute equally to the color of this pixel? Let’s follow $T_i$ from front to back, assuming a black background.
+</p>
+
+<figure class="motion-figure post-media post-media--editorial" id="figure-splats" data-mode="interactive" data-motion-figure="en"
+    data-image-lightbox="off" data-captions="[&quot;Three splats overlap at the outlined pixel. Each has an effective opacity of 0.5 there.&quot;,&quot;The closest splat is on the left. The gray bar starts at 100% transmittance.&quot;,&quot;The first splat takes half the weight. Half remains for everything behind it.&quot;,&quot;The second splat takes half of the remaining 50%, so its weight is 25%.&quot;,&quot;The third splat gets 12.5%. The last 12.5% reaches the black background.&quot;,&quot;At the same pixel, the nearest splat contributes four times the weight of the farthest.&quot;]" aria-label="Blending three Gaussians at one pixel">
+    <div class="motion-stage">
+        <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="/blogs/posts/240805_gs/assets/splats-en-dark.webp">
+            <img src="/blogs/posts/240805_gs/assets/splats-en-light.webp" width="1280" height="720" loading="lazy" decoding="async" data-reading-surface="original" alt="Blending three Gaussians at one pixel">
+        </picture>
+        <button type="button" class="motion-surface" aria-label="Next step" tabindex="-1" hidden></button>
+    </div>
+    <div class="motion-bar" role="group" aria-label="Blending three Gaussians at one pixel">
+        <button type="button" class="motion-play" hidden><svg class="site-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/site-icons.svg#icon-caret-right-fill"></use></svg><span>Play</span></button>
+        <input type="range" min="0" max="5000" value="0" step="1" hidden aria-label="Animation timeline">
+        <button type="button" class="motion-prev" hidden aria-label="Previous step" disabled><svg class="site-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/site-icons.svg#icon-arrow-left"></use></svg></button>
+        <span class="motion-count" hidden>1 / 6</span>
+        <button type="button" class="motion-next" hidden aria-label="Next step"><svg class="site-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/site-icons.svg#icon-arrow-right"></use></svg></button>
+        <a class="motion-open" target="_blank" rel="noopener" href="/blogs/posts/240805_gs/assets/splats.html?lang=en" aria-label="Open in a new tab" title="Open in a new tab"><svg class="site-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/site-icons.svg#icon-box-arrow-up-right"></use></svg></a>
+    </div>
+    <span class="motion-status visually-hidden" aria-live="polite"></span>
+    
+</figure>
+
 <p class="lang eng">
     This formula highlights a key difference from NeRF-based methods:
 </p>
@@ -637,10 +738,20 @@ __shared__ float4 collected_conic_opacity[BLOCK_SIZE];</code></pre>
         </p>
     </li>
 </ul>
-<figure class="post-media post-media--editorial post-media--narrow" style="--post-figure-media-width: 70%;">
-    <img class="post-media" src="/blogs/posts/240805_gs/assets/nerf_vs_gs.jpg" width="70%" alt="A Comprehensive Analysis of Gaussian Splatting Rasterization — 3. Parallel Rasterization, figure 2" loading="lazy" decoding="async" data-reading-surface="paper">
-    <figcaption><span class="post-figure-index">FIG. 07</span><span class="post-figure-caption">NeRF vs 3D GS, source: <span style="text-decoration: underline;"><a href="https://arxiv.org/abs/2401.03890"><em>A Survey on 3D Gaussian Splatting </em></a></span></span></figcaption>
+
+<figure class="motion-figure post-media post-media--editorial" id="figure-splats-rays" data-mode="still" data-motion-figure="en"
+      aria-label="What changes between queries?">
+    <div class="motion-stage">
+        <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="/blogs/posts/240805_gs/assets/splats-rays-en-dark.webp">
+            <img src="/blogs/posts/240805_gs/assets/splats-rays-en-light.webp" width="1280" height="720" loading="lazy" decoding="async" data-reading-surface="original" alt="What changes between queries?">
+        </picture>
+        
+    </div>
+    
+    <figcaption><span class="post-figure-index">FIG. 07</span><span class="post-figure-caption">NeRF vs. 3D GS · <a href="https://arxiv.org/abs/2401.03890">A Survey on 3D Gaussian Splatting</a> <span class="motion-originals"><a href="/blogs/posts/240805_gs/assets/nerf_vs_gs.jpg" target="_blank" rel="noopener">Original</a></span></span></figcaption>
 </figure>
+
 <p class="lang eng">
     In other words, since NeRF samples rays, it queries the MLP for each different point sampled by $r(t)$ (3D), whereas 3D GS queries the MLP for the same point $x$ (2D).
 </p>
@@ -668,16 +779,19 @@ glm::mat3 J = glm::mat3(
     This approximation enables the rasterization of 360-degree images with 3D Gaussian Splatting's Rasterization, 
     as shown in the following:
 </p>
-<table>
-    <tr>
-        <th> 360 Image </th>
-        <th> Rasterization </th>
-    </tr>
-    <tr>
-        <td><img src="/blogs/posts/240805_gs/assets/360img.jpg" alt="360 image" width="100%" loading="lazy" decoding="async"></td>
-        <td><img src="/blogs/posts/240805_gs/assets/360ptc.jpg" alt="360 ptc" width="100%" loading="lazy" decoding="async"></td>
-    </tr>
-</table>
+
+<figure class="motion-figure post-media post-media--editorial" id="figure-splats-panorama" data-mode="still" data-motion-figure="en"
+      aria-label="One panorama, two representations">
+    <div class="motion-stage">
+        <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="/blogs/posts/240805_gs/assets/splats-panorama-en-dark.webp">
+            <img src="/blogs/posts/240805_gs/assets/splats-panorama-en-light.webp" width="1280" height="720" loading="lazy" decoding="async" data-reading-surface="original" alt="One panorama, two representations">
+        </picture>
+        
+    </div>
+    
+    
+</figure>
 <div class="lang eng">
     <p>
         However, it is important to note that the approximation error in this case is significantly larger 
@@ -704,13 +818,13 @@ glm::mat3 J = glm::mat3(
 </div>
 
 <table>
-    <tr>
+    <tr id="figure-splats-bicycle">
         <th>Scene #1</th>
-        <td><img class="post-media" src="/blogs/posts/240805_gs/assets/bicycle.gif" alt="Scene 1" loading="lazy" decoding="async"></td>
+        <td><img class="post-media" src="/blogs/posts/240805_gs/assets/bicycle.gif" width="800" height="399" alt="Bicycle" data-reading-surface="original" loading="lazy" decoding="async"></td>
     </tr>
-    <tr>
+    <tr id="figure-splats-garden">
         <th>Scene #2</th>
-        <td><img class="post-media" src="/blogs/posts/240805_gs/assets/garden.gif" alt="Scene 2" loading="lazy" decoding="async"></td>
+        <td><img class="post-media" src="/blogs/posts/240805_gs/assets/garden.gif" width="800" height="399" alt="Garden" data-reading-surface="original" loading="lazy" decoding="async"></td>
     </tr>
 </table>
 
@@ -731,7 +845,10 @@ glm::mat3 J = glm::mat3(
         but the actual implementation also includes the calculation of RGB colors from Spherical Harmonics, allocation of CUDA thread blocks, and backward through the rasterization process. 
         The backward is almost the inverse of the forward computation described above, computing the gradient while traversing back-to-front as opposed to front-to-back in the forward step.
     </p>
-</div>
+</div><details class="motion-sources">
+    <summary>Original figures</summary>
+    <ul><li>Why the inverse covariance is called a conic <span class="motion-originals"><a href="/blogs/posts/240805_gs/assets/conic.jpg" target="_blank" rel="noopener">Original</a></span></li><li>Culling against a view frustum <span class="motion-originals"><a href="/blogs/posts/240805_gs/assets/culling.jpg" target="_blank" rel="noopener">Original</a></span></li><li>One panorama, two representations <span class="motion-originals"><a href="/blogs/posts/240805_gs/assets/360img.jpg" target="_blank" rel="noopener">Original 1</a> · <a href="/blogs/posts/240805_gs/assets/360ptc.jpg" target="_blank" rel="noopener">Original 2</a></span></li></ul>
+</details>
                     </div>
                     <div class="post-reading-column post-end-matter">
                         <section class="post-author-note" aria-labelledby="post-author-name">
@@ -838,6 +955,7 @@ glm::mat3 J = glm::mat3(
     "three": false,
     "tween": false,
     "simpleModelViewer": false,
+    "motionFigure": true,
     "gaussianSplats": false
   }
 }</script>

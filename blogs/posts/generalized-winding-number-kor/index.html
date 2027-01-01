@@ -43,6 +43,8 @@
     <link rel="stylesheet" href="/vendor/katex/katex.min.css?v=00e0b09417">
     <script defer src="/vendor/katex/katex.min.js?v=fa140498b8"></script>
     <script defer src="/vendor/katex/contrib/auto-render.min.js?v=e5372d199b"></script>
+    <link href="/blogs/css/motion-figure.css?v=e4256bf33a" rel="stylesheet">
+    <script defer src="/blogs/js/motion-figure.js?v=a152da7ce7"></script>
 
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-RF7ETSKPK9"></script>
     <script>
@@ -53,8 +55,8 @@
     </script>
         <script src="/js/site-theme.js?v=10c02144ac"></script>
     <link href="/assets/css/site-theme.css?v=bf7029de49" rel="stylesheet">
-    <link href="/blogs/css/site-reading.css?v=b943328cab" rel="stylesheet">
-    <meta name="site-deploy-version" content="97e1a253485e2048">
+    <link href="/blogs/css/site-reading.css?v=14163fd840" rel="stylesheet">
+    <meta name="site-deploy-version" content="a134fd1e23a59929">
     <script defer src="/assets/js/deploy-refresh.js?v=ee9c6c8f26"></script>
 </head>
 <body class="blog-post-page site-reading">
@@ -178,9 +180,17 @@
 <h2 id="toc-heading-1">Introduction</h2>
 <p>Graphics 에서 Signed Distance Field (SDF) 를 계산하는 것은 애니메이션, 충돌 처리, 물리학적 시뮬레이션 등을 위해 필수적이다. 
 SDF 는 그 이름과 같이, &#39;부호를 가진 거리 함수&#39; 인데, <em>어떤 점으로부터 물체까지의 가장 가까운 거리</em> 에, 물체의 외부라면 positive, 내부이면 negative 의 값을 내뱉는 함수이다. </p>
-<figure id="figure-2"  class="post-media post-media--editorial post-media--narrow" style="--post-figure-media-width: 70%;">
-  <img src='/blogs/posts/250809_gwn/assets/image-3.png' alt="Generalized Winding Number — Introduction" width='70%' loading="lazy" decoding="async">
-  <figcaption><span class="post-figure-index">FIG. 01</span><span class="post-figure-caption">Signed Distance Field</span></figcaption>
+<figure class="motion-figure post-media post-media--editorial" id="figure-gwn-sdf" data-mode="still" data-motion-figure="ko"
+      aria-label="경계를 지날 때의 signed distance">
+    <div class="motion-stage">
+        <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="/blogs/posts/250809_gwn/assets/gwn-sdf-ko-dark.webp">
+            <img src="/blogs/posts/250809_gwn/assets/gwn-sdf-ko-light.webp" width="1280" height="720" loading="lazy" decoding="async" data-reading-surface="original" alt="경계를 지날 때의 signed distance">
+        </picture>
+        
+    </div>
+    
+    <figcaption><span class="post-figure-index">FIG. 01</span><span class="post-figure-caption">Signed Distance Field <span class="motion-originals"><a href="/blogs/posts/250809_gwn/assets/image-3.png" target="_blank" rel="noopener">원본</a></span></span></figcaption>
 </figure>
 
 <p>이는 &#39;Eikonal Equation&#39; 이라는 non-trival PDE problem 을 풀어야 정확히 구할 수 있지만, 모든 공간에 대해서 해당 방정식의 해를 정확하게 구하는 것은 계산적으로 매우 어려운 일이기 때문에, 보통은 구하기 쉬운 &#39;거리&#39; 를 먼저 계산한 뒤 &#39;내부 vs. 외부&#39; 만을 판별하여 부호를 붙인다. </p>
@@ -188,9 +198,17 @@ SDF 는 그 이름과 같이, &#39;부호를 가진 거리 함수&#39; 인데, <
 <code>flood fill</code> 알고리즘을 이용하여 내외부를 결정짓는 방법도 있지만, 이는 mesh 에 있는 hole 이나 self intersction 등을 고치지는 못한다. </p>
 <p>이 글에서는 SDF 를 우아하게 정의하고, broken mesh 의 hole 이나 self intersction 등의 문제를 repair 하는 능력을 갖춘 <em><strong>Generalized Winding Number</strong></em> 를 알아볼 것이다.  </p>
 <h2 id="toc-heading-2">What is Winding Number?</h2>
-<figure id="figure-1"  class="post-media post-media--editorial post-media--narrow" style="--post-figure-media-width: 70%;">
-  <img src='/blogs/posts/250809_gwn/assets/image.png' alt="Generalized Winding Number — What is Winding Number?" width='70%' loading="lazy" decoding="async" data-reading-surface="paper">
-  <figcaption><span class="post-figure-index">FIG. 02</span><span class="post-figure-caption">Winding Number</span></figcaption>
+<figure class="motion-figure post-media post-media--editorial" id="figure-gwn-turns" data-mode="still" data-motion-figure="ko"
+      aria-label="방향에 따라 달라지는 winding number">
+    <div class="motion-stage">
+        <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="/blogs/posts/250809_gwn/assets/gwn-turns-ko-dark.webp">
+            <img src="/blogs/posts/250809_gwn/assets/gwn-turns-ko-light.webp" width="1280" height="720" loading="lazy" decoding="async" data-reading-surface="original" alt="방향에 따라 달라지는 winding number">
+        </picture>
+        
+    </div>
+    
+    <figcaption><span class="post-figure-index">FIG. 02</span><span class="post-figure-caption">Winding Number <span class="motion-originals"><a href="/blogs/posts/250809_gwn/assets/image.png" target="_blank" rel="noopener">원본</a></span></span></figcaption>
 </figure>
 
 <p>Winding Number 는 특정 점을 기준으로 <em><strong>닫힌 곡선이 얼마나 많이 감겨 있는지</strong></em> 를 나타내는 정수 값이다. 이 개념은 복소해석학, 대수적 위상수학 등 다양한 수학 분야 뿐 아니라 컴퓨터 그래픽스에서도 중요하게 다루어진다. </p>
@@ -219,8 +237,20 @@ $$</p>
 $$
 \log(w) = \ln|w| + i \arg(w)
 $$
- 여기서 $ \arg(w) $는 복소수 $w$의 편각 (<a href="https://en.wikipedia.org/wiki/Argument_(complex_analysis)">argument</a>), 즉 원점으로부터의 각도를 의미한다. 
- <img src="/blogs/posts/250809_gwn/assets/image-2.png" alt="Generalized Winding Number — 왜 코시 적분으로 와인딩 넘버를 정의할 수 있을까?" loading="lazy" decoding="async"></p>
+ 여기서 $ \arg(w) $는 복소수 $w$의 편각 (<a href="https://en.wikipedia.org/wiki/Argument_(complex_analysis)">argument</a>), 즉 원점으로부터의 각도를 의미한다. </p>
+ <figure class="motion-figure post-media post-media--editorial" id="figure-gwn-argument" data-mode="auto" data-motion-figure="ko"
+    data-image-lightbox="off" data-deck="/blogs/posts/250809_gwn/assets/gwn-argument.html?lang=ko" data-steps="4" aria-label="Unit circle 을 따라 변하는 argument">
+    <div class="motion-stage">
+        <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="/blogs/posts/250809_gwn/assets/gwn-argument-ko-dark.webp">
+            <img src="/blogs/posts/250809_gwn/assets/gwn-argument-ko-light.webp" width="1280" height="720" loading="lazy" decoding="async" data-reading-surface="original" alt="Unit circle 을 따라 변하는 argument">
+        </picture>
+        
+    </div>
+    
+    <button class="motion-once motion-play" type="button" aria-label="재생" hidden><svg class="site-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/site-icons.svg#icon-caret-right-fill"></use></svg></button>
+</figure>
+
 <p> 따라서 식 $$ \oint_\gamma \frac{1}{z-a} dz $$ 는, 경로 $\gamma$ 를 따라 $ \log(z-a) $ 의 변화량을 구하는 것과 같다. 경로가 닫혀 있으므로 $ \ln|z-a| $ 부분의 시작점과 끝점의 값은 같아져 적분 값에 영향을 주지 않는다 (<a href="https://en.wikipedia.org/wiki/Cauchy%27s_integral_theorem">Cauchy’s Integral Theorem</a>). 
  결국 이 적분은 경로 $\gamma$ 를 따라 점 $a$를 기준으로 한 각도, 즉 $ \arg(z-a) $ 의 총 변화량을 나타낸다.</p>
 </li>
@@ -249,7 +279,18 @@ $$</p>
 <h3 id="toc-heading-7">2. Winding Number in 3D: Solid Angle</h3>
 <p>Winding Number 는 3차원으로 즉시 일반화될 수 있다. 이때 2D space 에서의 <strong>각도(angle)</strong> 는 3D의 <strong>입체각 (solid angle, $\Omega$)</strong> 으로 대체된다. 
 입체각은 한 점에서 표면을 바라볼 때 그 표면이 얼마나 큰 공간을 차지하는지를 나타내는 척도이다.</p>
-<img src='/blogs/posts/250809_gwn/assets/remote-74dfc1934801.png' width=40% alt="Generalized Winding Number — 2. Winding Number in 3D: Solid Angle" loading="lazy" decoding="async">
+<figure class="motion-figure post-media post-media--editorial" id="figure-gwn-solid-angle" data-mode="still" data-motion-figure="ko"
+      aria-label="Cone 의 solid angle">
+    <div class="motion-stage">
+        <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="/blogs/posts/250809_gwn/assets/gwn-solid-angle-ko-dark.webp">
+            <img src="/blogs/posts/250809_gwn/assets/gwn-solid-angle-ko-light.webp" width="1280" height="720" loading="lazy" decoding="async" data-reading-surface="original" alt="Cone 의 solid angle">
+        </picture>
+        
+    </div>
+    
+    
+</figure>
 
 <p>점 $p$ 에 대한 닫힌 서피스 $S$ 의 winding number 는 $p$ 에서 $S$ 가 만드는 총 solid angle 을 구 전체의 solid angle 인 $4\pi$로 나눈 값으로 정의된다.</p>
 <p>$$
@@ -299,6 +340,28 @@ $$</p>
 w(p) = \sum_{f=1}^m \frac{1}{4\pi} \Omega_f(p)
 $$</p>
 <p>여기서 $\Omega(p, T)$는 점 $p$에서 삼각형 $T$가 이루는 입체각을 의미한다.</p>
+<p>그렇다면 정육면체의 윗면에 구멍을 뚫고, 중심에 있던 점 $p$ 를 구멍 밖으로 옮겨 보면 어떨까? 아래 그림에서 unit sphere 에 색칠된 부분은 각 face 를 projection 한 뒤 부호까지 고려해 더했을 때 남는 영역이다.</p>
+<figure class="motion-figure post-media post-media--editorial" id="figure-gwn" data-mode="interactive" data-motion-figure="ko"
+    data-image-lightbox="off" data-captions="[&quot;정육면체의 중심에서 보면 여섯 면이 구의 표면을 각각 1/6씩 덮는다.&quot;,&quot;윗면의 1/4을 도려내도 구의 표면에서 비는 부분은 약 6.4%에 불과하다.&quot;,&quot;윗면을 모두 떼어내도 나머지 다섯 면이 구의 표면을 5/6만큼 덮는다.&quot;,&quot;구멍의 중심에 이르면 다섯 면이 정확히 아래쪽 반구만 덮는다.&quot;,&quot;구멍에서 모서리 길이의 절반만큼 더 올라가면 구멍을 통해 보이는 1/6만 남는다.&quot;]" aria-label="정육면체의 구멍을 지날 때의 winding number">
+    <div class="motion-stage">
+        <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="/blogs/posts/250809_gwn/assets/gwn-ko-dark.webp">
+            <img src="/blogs/posts/250809_gwn/assets/gwn-ko-light.webp" width="1280" height="720" loading="lazy" decoding="async" data-reading-surface="original" alt="정육면체의 구멍을 지날 때의 winding number">
+        </picture>
+        <button type="button" class="motion-surface" aria-label="다음 단계" tabindex="-1" hidden></button>
+    </div>
+    <div class="motion-bar" role="group" aria-label="정육면체의 구멍을 지날 때의 winding number">
+        <button type="button" class="motion-play" hidden><svg class="site-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/site-icons.svg#icon-caret-right-fill"></use></svg><span>재생</span></button>
+        <input type="range" min="0" max="4000" value="0" step="1" hidden aria-label="애니메이션 탐색">
+        <button type="button" class="motion-prev" hidden aria-label="이전 단계" disabled><svg class="site-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/site-icons.svg#icon-arrow-left"></use></svg></button>
+        <span class="motion-count" hidden>1 / 5</span>
+        <button type="button" class="motion-next" hidden aria-label="다음 단계"><svg class="site-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/site-icons.svg#icon-arrow-right"></use></svg></button>
+        <a class="motion-open" target="_blank" rel="noopener" href="/blogs/posts/250809_gwn/assets/gwn.html?lang=ko" aria-label="새 탭에서 크게 보기" title="새 탭에서 크게 보기"><svg class="site-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/site-icons.svg#icon-box-arrow-up-right"></use></svg></a>
+    </div>
+    <span class="motion-status visually-hidden" aria-live="polite"></span>
+    
+</figure>
+
 <aside>
 💡 <strong id="strong-2" > Summary </strong> : 코시 적분 공식으로 어렵게 정의되어 있지만, 점 $p$ 를 중심으로하는 단위원에 mesh 의 모든 face 를 사영하여 나오는 겉넓이가 전체에서 어느 비율을 차지하는지를 계산한다고 생각하면 된다. 이 때 2D 에서의 winding number 가 <em id="em-1" >반시계방향</em> 으로 감긴 값을 positive 로 계산했듯이, GWN 에서는 표면의 겉면(Normal 방향)이 보이면 양수, 뒷면이 보이면 음수로 계산되어 합산되는 원리이다. 즉 mesh surface 위라면 이 값은 0.5 에, mesh 내부라면 1에 가깝게, mesh 외부라면 0 에 가까운 값을 갖게될 것이다. 
 </aside>
@@ -307,9 +370,17 @@ $$</p>
 <h2 id="toc-heading-8">GWN Field for SDF</h2>
 <h3 id="toc-heading-9">SDF from GWN</h3>
 <p>GWN의 가장 큰 장점은 <strong>Robustness</strong> 이다. 전통적인 방법들은 메시가 &quot;깔끔할 것&quot;(e.g., no holes, no Self-intersections, normal-consistent, watertight manifold) 을 요구하지만, GWN 은 이러한 가정이 깨진 <strong>Broken Mesh</strong> 에서도 의미 있는 값을 계산할 수 있다.</p>
-<figure id="figure-2"  class="post-media post-media--editorial post-media--narrow" style="--post-figure-media-width: 70%;">
-  <img src='/blogs/posts/250809_gwn/assets/image-5.png' alt="Generalized Winding Number — SDF from GWN" width='70%' loading="lazy" decoding="async" data-reading-surface="paper">
-  <figcaption><span class="post-figure-index">FIG. 03</span><span class="post-figure-caption">GWN + UDF from Polygonal Mesh</span></figcaption>
+<figure class="motion-figure post-media post-media--editorial" id="figure-gwn-voxels" data-mode="still" data-motion-figure="ko"
+      aria-label="Polygon mesh 에서 voxel grid 로">
+    <div class="motion-stage">
+        <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="/blogs/posts/250809_gwn/assets/gwn-voxels-ko-dark.webp">
+            <img src="/blogs/posts/250809_gwn/assets/gwn-voxels-ko-light.webp" width="1280" height="720" loading="lazy" decoding="async" data-reading-surface="original" alt="Polygon mesh 에서 voxel grid 로">
+        </picture>
+        
+    </div>
+    
+    <figcaption><span class="post-figure-index">FIG. 03</span><span class="post-figure-caption">GWN + UDF from Polygonal Mesh <span class="motion-originals"><a href="/blogs/posts/250809_gwn/assets/image-5.png" target="_blank" rel="noopener">원본</a></span></span></figcaption>
 </figure>
 
 <p>앞서 살펴봤듯이 GWN $w(p)$ 는 mesh surface 에서 0.5 가 되므로, 
@@ -349,12 +420,18 @@ $$</p>
 </ul>
 </li>
 </ul>
-<figure id="figure-2"  class="post-media post-media--editorial post-media--narrow" style="--post-figure-media-width: 70%;">
-  <img src='/blogs/posts/250809_gwn/assets/image-4.png' alt="Generalized Winding Number — Why GWN?" width='70%' loading="lazy" decoding="async" data-reading-surface="paper">
-  <figcaption><span class="post-figure-index">FIG. 04</span><span class="post-figure-caption">Mesh Repair with GWN</span></figcaption>
+<figure class="motion-figure post-media post-media--editorial" id="figure-gwn-repair" data-mode="still" data-motion-figure="ko"
+      aria-label="구멍이 난 mesh 의 내부와 외부">
+    <div class="motion-stage">
+        <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="/blogs/posts/250809_gwn/assets/gwn-repair-ko-dark.webp">
+            <img src="/blogs/posts/250809_gwn/assets/gwn-repair-ko-light.webp" width="1280" height="720" loading="lazy" decoding="async" data-reading-surface="original" alt="구멍이 난 mesh 의 내부와 외부">
+        </picture>
+        
+    </div>
+    
+    <figcaption><span class="post-figure-index">FIG. 04</span><span class="post-figure-caption">Mesh Repair with GWN <span class="motion-originals"><a href="/blogs/posts/250809_gwn/assets/image-4.png" target="_blank" rel="noopener">원본</a></span></span></figcaption>
 </figure>
-    
-    
 <p>이러한 특징들 때문에 GWN 은 불완전한 mesh 의 내부/외부를 판별하고, 이를 기반으로 <strong>Graphcut</strong>과 같은 energy minimization 을 사용하여 메시를 복구하는 데 매우 효과적으로 사용된다. </p>
 <hr>
 <h2 id="toc-heading-11">Conclusion</h2>
@@ -365,7 +442,10 @@ $$</p>
 <li><strong>Reference</strong>: <a href="https://dl.acm.org/doi/10.1145/2461912.2461916">Robust Inside-Outside Segmentation using Generalized Winding Numbers&quot; (Jacobson et al., 2013)</a></li>
 </ul>
 <p><em><strong>Stay Tuned!</strong></em></p>
-
+<details class="motion-sources">
+    <summary>원본 그림</summary>
+    <ul><li>Unit circle 을 따라 변하는 argument <span class="motion-originals"><a href="/blogs/posts/250809_gwn/assets/image-2.png" target="_blank" rel="noopener">원본</a></span></li><li>Cone 의 solid angle <span class="motion-originals"><a href="/blogs/posts/250809_gwn/assets/remote-74dfc1934801.png" target="_blank" rel="noopener">원본</a></span></li></ul>
+</details>
                     </div>
                     <div class="post-reading-column post-end-matter">
                         <section class="post-author-note" aria-labelledby="post-author-name">
@@ -463,6 +543,7 @@ $$</p>
     "three": false,
     "tween": false,
     "simpleModelViewer": false,
+    "motionFigure": true,
     "gaussianSplats": false
   }
 }</script>

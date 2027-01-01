@@ -922,6 +922,23 @@
   ],
   "talks": [
     {
+      "title": "Faster Inference, Fewer Bytes",
+      "venueHtml": "NC AI Dev Conference · <strong>First Prize</strong>",
+      "date": "Oct 2026",
+      "links": [
+        {
+          "label": "HTML slides",
+          "url": "https://hwanhuh.github.io/HTManimL/showcase/faster-inference-fewer-bytes.html",
+          "icon": "layout-text-window-reverse"
+        },
+        {
+          "label": "HTManimL",
+          "url": "https://hwanhuh.github.io/HTManimL/",
+          "icon": "box-arrow-up-right"
+        }
+      ]
+    },
+    {
       "title": "Introduction to 3D Generative AI",
       "venueHtml": "Generative AI Seminar (CS.93000B) - KAIST",
       "date": "Mar 2026",

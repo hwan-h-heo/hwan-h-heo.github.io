@@ -5,10 +5,11 @@ author: Hwan Heo
 
 ## <span id="intro"></span>Introduction
 
-<figure>
-    <img src="./240805_gs/assets/teaser.gif" alt="Gaussian Splatting Teaser by Luma AI" width="100%">
-    <figcaption style="text-align: center; font-size: 15px;"><strong>Figure 1.</strong> 3D GS by Luma AI</figcaption>
+<figure id="figure-splats-teaser">
+    <img src="./240805_gs/assets/teaser.gif" alt="Gaussian Splatting Teaser by Luma AI" width="800" height="537" data-reading-surface="original">
+    <figcaption>3D GS by Luma AI</figcaption>
 </figure>
+
 <p class="lang eng">
     One of the most significant advantages of 3D Gaussian Splatting lies in its exceptional rendering speed, exceeding 100 frames per second (fps). 
     This performance, faster than any other NeRF-based method, is achieved through a well-designed tile-based rasterization process. 
@@ -17,10 +18,8 @@ author: Hwan Heo
 
 ## <span id="sec1"></span>1. 3D Gaussian as Primitive Kernel
 
-<figure>
-    <img src="./240805_gs/assets/gs.jpg" alt="3D Gaussian as Primitive Kernel" width="100%">
-    <figcaption style="text-align: center; font-size: 15px;"><strong>Figure 2.</strong> NeRF vs 3D GS, source: <span style="text-decoration: underline;"><a href="https://towardsdatascience.com/a-comprehensive-overview-of-gaussian-splatting-e7d570081362">Kate's medium</a></span></figcaption>
-</figure>
+<!-- htmaniml:splats-kernels gs.jpg -->
+
 <p class="lang eng">
     The basic idea of 3D Gaussian Splatting is to represent a scene with explicit, learnable primitives, contrasting with the implicit approach utilized in NeRF (Neural Radiance Fields). 
     The explicit representation offers several advantages, as discussed in a previous review of 2D Gaussian Splatting 
@@ -145,10 +144,7 @@ cov3D[5] = Sigma[2][2];
 
 ### <span id="sec2.1"></span>2.1. Projection
 
-<figure>
-    <img src="./240805_gs/assets/splatting.jpg" alt="Splatting of primitives" style="width:55%">
-    <figcaption style="text-align: center; font-size: 15px;"><strong>Figure 3.</strong> Projection of 3D Gaussian, <br/> source: <span style="text-decoration: underline;"><a href="https://dl.acm.org/doi/10.1145/3355089.3356513"><em>Differentiable Surface Splatting for Point-based Geometry Processing </em></a></span> </figcaption>
-</figure> 
+<!-- htmaniml:splats-projection splatting.jpg -->
 
 
 <p class="lang eng">
@@ -200,12 +196,11 @@ cov3D[5] = Sigma[2][2];
     <li>
         <p> 
             the image space pixel $(u,v)$ in a pinhole camera model,
-            <figure>
-                <img src="./240805_gs/assets/pinhole.jpg" width="60%" height="50%">
-                <figcaption style="text-align: center; font-size: 15px;"><strong>Figure 4.</strong> Pinhole camera model, by Fusion of Imaging and Inertial Sensors for Navigation</figcaption>
-            </figure>
         </p>
-    </li>
+
+<!-- htmaniml:splats-pinhole pinhole.jpg -->
+
+</li>
     <li>
         <p class="lang eng"> 
             and the covariance matrix in image space is of 2x2 (so the 3rd row of the projected covariance remains unused),
@@ -342,8 +337,10 @@ float3 conic = { cov.z * det_inv, -cov.y * det_inv, cov.x * det_inv };
         <p class="lang eng">
             Also note that the inverse of cov is called conic, presumably because the definition of <a href="https://en.wikipedia.org/wiki/Conic_section">conic section</a>. 
         </p>
-        <img src="./240805_gs/assets/conic.jpg" width="60%">
-    </li>
+
+<!-- htmaniml:splats-conic conic.jpg -->
+
+</li>
 </ul>
 <br/>
 
@@ -400,10 +397,7 @@ float my_radius = ceil(3.f * sqrt(max(lambda1, lambda2)));
     </p>
 </div>
 
-<figure>
-    <img src="./240805_gs/assets/rasterization.jpg" width="100%">
-    <figcaption style="text-align: center; font-size: 15px;"><strong>Figure 5.</strong> An illustration of the forward process of 3D GS, <br/> source: <span style="text-decoration: underline;"><a href="https://arxiv.org/abs/2401.03890"><em>A Survey on 3D Gaussian Splatting </em></a></span> </figcaption>
-</figure>
+<!-- htmaniml:splats-raster rasterization.jpg -->
 
 <ol>
     <li>
@@ -419,8 +413,10 @@ float my_radius = ceil(3.f * sqrt(max(lambda1, lambda2)));
             Once the screen is divided into tiles, the algorithm performs frustum culling. 
             This step involves discarding Gaussians that fall outside the camera's view frustum, ensuring that only relevant Gaussians are processed. 
         </p>
-        <img src="./240805_gs/assets/culling.jpg" width="50%" height="40%" alt="Frustum Culling">
-    </li>
+
+<!-- htmaniml:splats-culling culling.jpg -->
+
+</li>
     <br/>
     <li>
         <p class="lang eng">
@@ -445,11 +441,10 @@ float my_radius = ceil(3.f * sqrt(max(lambda1, lambda2)));
             To minimize memory bottlenecks, thread blocks store necessary information, such as Gaussian properties, in shared memory. 
             The final color value for each pixel is calculated by accumulating opacity and color along the sorted Gaussians.
         </p>
-        <figure>
-            <img class="post-media" src="./240805_gs/assets/presort.jpg" width="70%" height="60%" alt="Gaussian Accumulation">
-            <figcaption style="text-align: center; font-size: 15px;"><strong>Figure 6.</strong>  An illustration of the tile based parallel rendering, <br/> source: <span style="text-decoration: underline;"><a href="https://arxiv.org/abs/2401.03890"><em>A Survey on 3D Gaussian Splatting </em></a></span> </figcaption>
-        </figure>
-    </li>
+
+<!-- htmaniml:splats-presort presort.jpg -->
+
+</li>
 </ol>
 
 <p class="lang eng">
@@ -466,6 +461,14 @@ __shared__ float4 collected_conic_opacity[BLOCK_SIZE];</code></pre>
     C(\mathbf{x}) = \sum_{i \in N} T_i \, g_i^{2D}(x) \, \alpha_i \, \mathbf{c}_i , \quad \text{where } T_i = \prod_{j=1}^{i-1} \left(1 - g_j^{2D}(x) \, \alpha_j\right) 
     $$
 </div>
+
+<p class="lang eng">
+    Suppose three Gaussians overlap at pixel $x$, and $g_i^{2D}(x)\alpha_i = 0.5$ for all three.
+    Do they contribute equally to the color of this pixel? Let’s follow $T_i$ from front to back, assuming a black background.
+</p>
+
+<!-- htmaniml:splats -->
+
 <p class="lang eng">
     This formula highlights a key difference from NeRF-based methods:
 </p>
@@ -481,10 +484,9 @@ __shared__ float4 collected_conic_opacity[BLOCK_SIZE];</code></pre>
         </p>
     </li>
 </ul>
-<figure>
-    <img class="post-media" src="./240805_gs/assets/nerf_vs_gs.jpg" width="70%">
-    <figcaption style="text-align: center; font-size: 15px;"><strong>Figure 7.</strong> NeRF vs 3D GS, source: <span style="text-decoration: underline;"><a href="https://arxiv.org/abs/2401.03890"><em>A Survey on 3D Gaussian Splatting </em></a></span> </figcaption>
-</figure>
+
+<!-- htmaniml:splats-rays nerf_vs_gs.jpg -->
+
 <p class="lang eng">
     In other words, since NeRF samples rays, it queries the MLP for each different point sampled by $r(t)$ (3D), whereas 3D GS queries the MLP for the same point $x$ (2D).
 </p>
@@ -514,16 +516,8 @@ glm::mat3 J = glm::mat3(
     This approximation enables the rasterization of 360-degree images with 3D Gaussian Splatting's Rasterization, 
     as shown in the following:
 </p>
-<table>
-    <tr>
-        <th> 360 Image </th>
-        <th> Rasterization </th>
-    </tr>
-    <tr>
-        <td><img src="./240805_gs/assets/360img.jpg" alt="360 image" width="100%"></td>
-        <td><img src="./240805_gs/assets/360ptc.jpg" alt="360 ptc" width="100%"></td>
-    </tr>
-</table>
+
+<!-- htmaniml:splats-panorama 360img.jpg 360ptc.jpg -->
 <div class="lang eng">
     <p>
         However, it is important to note that the approximation error in this case is significantly larger 
@@ -551,13 +545,13 @@ glm::mat3 J = glm::mat3(
 </div>
 
 <table>
-    <tr>
+    <tr id="figure-splats-bicycle">
         <th>Scene #1</th>
-        <td><img class="post-media" src="./240805_gs/assets/bicycle.gif" alt="Scene 1"></td>
+        <td><img class="post-media" src="./240805_gs/assets/bicycle.gif" width="800" height="399" alt="Bicycle" data-reading-surface="original"></td>
     </tr>
-    <tr>
+    <tr id="figure-splats-garden">
         <th>Scene #2</th>
-        <td><img class="post-media" src="./240805_gs/assets/garden.gif" alt="Scene 2"></td>
+        <td><img class="post-media" src="./240805_gs/assets/garden.gif" width="800" height="399" alt="Garden" data-reading-surface="original"></td>
     </tr>
 </table>
 

@@ -12,10 +12,7 @@ Winding Number 의 정의와, 이를 3D 로 확장한 Generalized Winding Number
 Graphics 에서 Signed Distance Field (SDF) 를 계산하는 것은 애니메이션, 충돌 처리, 물리학적 시뮬레이션 등을 위해 필수적이다. 
 SDF 는 그 이름과 같이, '부호를 가진 거리 함수' 인데, *어떤 점으로부터 물체까지의 가장 가까운 거리* 에, 물체의 외부라면 positive, 내부이면 negative 의 값을 내뱉는 함수이다. 
 
-<figure id="figure-2" >
-  <img src='./250809_gwn/assets/image-3.png' alt='img alt' width='70%'>
-  <figcaption style='text-align: center; font-size: 15px;'><strong>Figure: </strong> Signed Distance Field</figcaption>
-</figure>
+<!-- htmaniml:gwn-sdf image-3.png -->
 
 이는 'Eikonal Equation' 이라는 non-trival PDE problem 을 풀어야 정확히 구할 수 있지만, 모든 공간에 대해서 해당 방정식의 해를 정확하게 구하는 것은 계산적으로 매우 어려운 일이기 때문에, 보통은 구하기 쉬운 '거리' 를 먼저 계산한 뒤 '내부 vs. 외부' 만을 판별하여 부호를 붙인다. 
 
@@ -26,10 +23,7 @@ SDF 는 그 이름과 같이, '부호를 가진 거리 함수' 인데, *어떤 �
 
 ## What is Winding Number?
 
-<figure id="figure-1" >
-  <img src='./250809_gwn/assets/image.png' alt='img alt' width='70%'>
-  <figcaption style='text-align: center; font-size: 15px;'><strong>Figure: </strong> Winding Number</figcaption>
-</figure>
+<!-- htmaniml:gwn-turns image.png -->
 
 Winding Number 는 특정 점을 기준으로 ***닫힌 곡선이 얼마나 많이 감겨 있는지*** 를 나타내는 정수 값이다. 이 개념은 복소해석학, 대수적 위상수학 등 다양한 수학 분야 뿐 아니라 컴퓨터 그래픽스에서도 중요하게 다루어진다. 
 
@@ -68,7 +62,8 @@ $$
 \log(w) = \ln|w| + i \arg(w)
 $$
     여기서 $ \arg(w) $는 복소수 $w$의 편각 ([argument](https://en.wikipedia.org/wiki/Argument_(complex_analysis))), 즉 원점으로부터의 각도를 의미한다. 
-    ![image.png](./250809_gwn/assets/image-2.png)
+
+    <!-- htmaniml:gwn-argument image-2.png -->
 
     따라서 식 $$ \oint_\gamma \frac{1}{z-a} dz $$ 는, 경로 $\gamma$ 를 따라 $ \log(z-a) $ 의 변화량을 구하는 것과 같다. 경로가 닫혀 있으므로 $ \ln|z-a| $ 부분의 시작점과 끝점의 값은 같아져 적분 값에 영향을 주지 않는다 ([Cauchy’s Integral Theorem](https://en.wikipedia.org/wiki/Cauchy%27s_integral_theorem)). 
     결국 이 적분은 경로 $\gamma$ 를 따라 점 $a$를 기준으로 한 각도, 즉 $ \arg(z-a) $ 의 총 변화량을 나타낸다.
@@ -110,7 +105,7 @@ $$
 Winding Number 는 3차원으로 즉시 일반화될 수 있다. 이때 2D space 에서의 **각도(angle)** 는 3D의 **입체각 (solid angle, $\Omega$)** 으로 대체된다. 
 입체각은 한 점에서 표면을 바라볼 때 그 표면이 얼마나 큰 공간을 차지하는지를 나타내는 척도이다.
 
-<img src='./assets/remote-74dfc1934801.png' width=40%>
+<!-- htmaniml:gwn-solid-angle remote-74dfc1934801.png -->
 
 점 $p$ 에 대한 닫힌 서피스 $S$ 의 winding number 는 $p$ 에서 $S$ 가 만드는 총 solid angle 을 구 전체의 solid angle 인 $4\pi$로 나눈 값으로 정의된다.
 
@@ -169,6 +164,10 @@ $$
 
 여기서 $\Omega(p, T)$는 점 $p$에서 삼각형 $T$가 이루는 입체각을 의미한다.
 
+그렇다면 정육면체의 윗면에 구멍을 뚫고, 중심에 있던 점 $p$ 를 구멍 밖으로 옮겨 보면 어떨까? 아래 그림에서 unit sphere 에 색칠된 부분은 각 face 를 projection 한 뒤 부호까지 고려해 더했을 때 남는 영역이다.
+
+<!-- htmaniml:gwn -->
+
 <aside>
 💡 <strong id="strong-2" > Summary </strong> : 코시 적분 공식으로 어렵게 정의되어 있지만, 점 $p$ 를 중심으로하는 단위원에 mesh 의 모든 face 를 사영하여 나오는 겉넓이가 전체에서 어느 비율을 차지하는지를 계산한다고 생각하면 된다. 이 때 2D 에서의 winding number 가 <em id="em-1" >반시계방향</em> 으로 감긴 값을 positive 로 계산했듯이, GWN 에서는 표면의 겉면(Normal 방향)이 보이면 양수, 뒷면이 보이면 음수로 계산되어 합산되는 원리이다. 즉 mesh surface 위라면 이 값은 0.5 에, mesh 내부라면 1에 가깝게, mesh 외부라면 0 에 가까운 값을 갖게될 것이다. 
 </aside>
@@ -181,10 +180,7 @@ $$
 
 GWN의 가장 큰 장점은 **Robustness** 이다. 전통적인 방법들은 메시가 "깔끔할 것"(e.g., no holes, no Self-intersections, normal-consistent, watertight manifold) 을 요구하지만, GWN 은 이러한 가정이 깨진 **Broken Mesh** 에서도 의미 있는 값을 계산할 수 있다.
 
-<figure id="figure-2" >
-  <img src='./250809_gwn/assets/image-5.png' alt='img alt' width='70%'>
-  <figcaption style='text-align: center; font-size: 15px;'><strong>Figure: </strong> GWN + UDF from Polygonal Mesh </figcaption>
-</figure>
+<!-- htmaniml:gwn-voxels image-5.png -->
 
 앞서 살펴봤듯이 GWN $w(p)$ 는 mesh surface 에서 0.5 가 되므로, 
 $$ f(p) = \omega(p) - 0.5$$ 
@@ -220,10 +216,7 @@ GWN의 가장 큰 힘은 **Robustness** 에 있다. 입력 메시가 **열려 �
     - **왜 중요한가?**: 이 성질 덕분에 GWN은 점이 내부에 있는지 외부에 있는지에 대한 매우 확실한 "confidence measure" 역할을 한다.
 
 
-<figure id="figure-2" >
-  <img src='./250809_gwn/assets/image-4.png' alt='img alt' width='70%'>
-  <figcaption style='text-align: center; font-size: 15px;'><strong>Figure: </strong> Mesh Repair with GWN</figcaption>
-</figure>
+<!-- htmaniml:gwn-repair image-4.png -->
     
     
 이러한 특징들 때문에 GWN 은 불완전한 mesh 의 내부/외부를 판별하고, 이를 기반으로 **Graphcut**과 같은 energy minimization 을 사용하여 메시를 복구하는 데 매우 효과적으로 사용된다. 

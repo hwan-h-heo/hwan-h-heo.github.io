@@ -45,6 +45,8 @@
     <link rel="stylesheet" href="/vendor/katex/katex.min.css?v=00e0b09417">
     <script defer src="/vendor/katex/katex.min.js?v=fa140498b8"></script>
     <script defer src="/vendor/katex/contrib/auto-render.min.js?v=e5372d199b"></script>
+    <link href="/blogs/css/motion-figure.css?v=e4256bf33a" rel="stylesheet">
+    <script defer src="/blogs/js/motion-figure.js?v=a152da7ce7"></script>
 
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-RF7ETSKPK9"></script>
     <script>
@@ -55,8 +57,8 @@
     </script>
         <script src="/js/site-theme.js?v=10c02144ac"></script>
     <link href="/assets/css/site-theme.css?v=bf7029de49" rel="stylesheet">
-    <link href="/blogs/css/site-reading.css?v=b943328cab" rel="stylesheet">
-    <meta name="site-deploy-version" content="97e1a253485e2048">
+    <link href="/blogs/css/site-reading.css?v=14163fd840" rel="stylesheet">
+    <meta name="site-deploy-version" content="a134fd1e23a59929">
     <script defer src="/assets/js/deploy-refresh.js?v=ee9c6c8f26"></script>
 </head>
 <body class="blog-post-page site-reading">
@@ -146,7 +148,7 @@
                                     </li>
                                     <li data-post-detail="reading">
                                         <strong>Reading</strong>
-                                        <span class="post-detail-reading">약 12분</span>
+                                        <span class="post-detail-reading">약 13분</span>
                                     </li>
                                 </ul>
                             </aside>
@@ -176,10 +178,11 @@
 </div>
 
 <h2 id="toc-heading-0"><span id="intro"></span>Introduction</h2>
-<figure class="post-media post-media--editorial">
-    <img src="/blogs/posts/240805_gs/assets/teaser.gif" alt="Gaussian Splatting Teaser by Luma AI" width="100%" loading="lazy" decoding="async">
+<figure id="figure-splats-teaser" class="post-media post-media--editorial">
+    <img src="/blogs/posts/240805_gs/assets/teaser.gif" alt="Gaussian Splatting Teaser by Luma AI" width="800" height="537" data-reading-surface="original" loading="lazy" decoding="async">
     <figcaption><span class="post-figure-index">FIG. 01</span><span class="post-figure-caption">3D GS by Luma AI</span></figcaption>
 </figure>
+
 <p class="lang kor" >
     3D Gaussian Splatting 의 최대 장점은 그 무엇보다도 100fps 이상의 렌더링 '속도' 이다.
     그 어떤 NeRF-based method 보다도 빠른 이 속도는 잘 설계된 tile-based rasterization 덕분인데, 
@@ -187,10 +190,19 @@
 </p>
 
 <h2 id="toc-heading-1"><span id="sec1"></span>1. 3D Gaussian as Primitive Kernel</h2>
-<figure class="post-media post-media--editorial">
-    <img src="/blogs/posts/240805_gs/assets/gs.jpg" alt="3D Gaussian as Primitive Kernel" width="100%" loading="lazy" decoding="async" data-reading-surface="paper">
-    <figcaption><span class="post-figure-index">FIG. 02</span><span class="post-figure-caption">NeRF vs 3D GS, source: <span style="text-decoration: underline;"><a href="https://towardsdatascience.com/a-comprehensive-overview-of-gaussian-splatting-e7d570081362">Kate's medium</a></span></span></figcaption>
+<figure class="motion-figure post-media post-media--editorial" id="figure-splats-kernels" data-mode="still" data-motion-figure="ko"
+      aria-label="Ray 샘플과 Gaussian primitive">
+    <div class="motion-stage">
+        <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="/blogs/posts/240805_gs/assets/splats-kernels-ko-dark.webp">
+            <img src="/blogs/posts/240805_gs/assets/splats-kernels-ko-light.webp" width="1280" height="720" loading="lazy" decoding="async" data-reading-surface="original" alt="Ray 샘플과 Gaussian primitive">
+        </picture>
+        
+    </div>
+    
+    <figcaption><span class="post-figure-index">FIG. 02</span><span class="post-figure-caption">NeRF vs. 3D GS · <a href="https://towardsdatascience.com/a-comprehensive-overview-of-gaussian-splatting-e7d570081362">Kate’s Medium article</a> <span class="motion-originals"><a href="/blogs/posts/240805_gs/assets/gs.jpg" target="_blank" rel="noopener">원본</a></span></span></figcaption>
 </figure>
+
 <p class="lang kor" >
     3D Gaussian Splatting 의 기본 idea 는, implicit 한 NeRF 와 다르게 explicit 하고 학습 가능한 primitives 
     로 scene 을 표현하자는 것이다. (explicit 한 표현으로 갖는 여러가지 장점이 있는데, 
@@ -320,10 +332,18 @@ cov3D[5] = Sigma[2][2];
 
 <h2 id="toc-heading-2"><span id="sec2"></span>2. Splatting (Projection of Primitives)</h2>
 <h3 id="toc-heading-3"><span id="sec2.1"></span>2.1. Projection</h3>
-<figure class="post-media post-media--editorial post-media--narrow" style="--post-figure-media-width: 55%;">
-    <img src="/blogs/posts/240805_gs/assets/splatting.jpg" alt="Splatting of primitives" style="width:55%" loading="lazy" decoding="async">
-    <figcaption><span class="post-figure-index">FIG. 03</span><span class="post-figure-caption">Projection of 3D Gaussian, <br/> source: <span style="text-decoration: underline;"><a href="https://dl.acm.org/doi/10.1145/3355089.3356513"><em>Differentiable Surface Splatting for Point-based Geometry Processing </em></a></span></span></figcaption>
-</figure> 
+<figure class="motion-figure post-media post-media--editorial" id="figure-splats-projection" data-mode="auto" data-motion-figure="ko"
+    data-image-lightbox="off" data-deck="/blogs/posts/240805_gs/assets/splats-projection.html?lang=ko" data-steps="3" aria-label="Gaussian 의 투영">
+    <div class="motion-stage">
+        <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="/blogs/posts/240805_gs/assets/splats-projection-ko-dark.webp">
+            <img src="/blogs/posts/240805_gs/assets/splats-projection-ko-light.webp" width="1280" height="720" loading="lazy" decoding="async" data-reading-surface="original" alt="Gaussian 의 투영">
+        </picture>
+        
+    </div>
+    
+    <figcaption><span class="post-figure-index">FIG. 03</span><span class="post-figure-caption">Projection of a 3D Gaussian · <a href="https://dl.acm.org/doi/10.1145/3355089.3356513">Differentiable Surface Splatting for Point-based Geometry Processing</a> <span class="motion-originals"><a href="/blogs/posts/240805_gs/assets/splatting.jpg" target="_blank" rel="noopener">원본</a></span></span><button class="motion-once motion-play" type="button" aria-label="재생" hidden><svg class="site-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/site-icons.svg#icon-caret-right-fill"></use></svg></button></figcaption>
+</figure>
 
 
 <p class="lang kor" >
@@ -376,12 +396,22 @@ cov3D[5] = Sigma[2][2];
     <li>
         <p> 
             the image space pixel $(u,v)$ in a pinhole camera model,
-            <figure class="post-media post-media--editorial post-media--narrow" style="--post-figure-media-width: 60%;">
-                <img src="/blogs/posts/240805_gs/assets/pinhole.jpg" width="60%" height="50%" alt="Gaussian Splatting Rasterization 완벽 분석 — 2.1. Projection" loading="lazy" decoding="async" data-reading-surface="paper">
-                <figcaption><span class="post-figure-index">FIG. 04</span><span class="post-figure-caption">Pinhole camera model, by Fusion of Imaging and Inertial Sensors for Navigation</span></figcaption>
-            </figure>
         </p>
-    </li>
+
+<figure class="motion-figure post-media post-media--editorial" id="figure-splats-pinhole" data-mode="still" data-motion-figure="ko"
+      aria-label="Pinhole camera 의 한 좌표">
+    <div class="motion-stage">
+        <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="/blogs/posts/240805_gs/assets/splats-pinhole-ko-dark.webp">
+            <img src="/blogs/posts/240805_gs/assets/splats-pinhole-ko-light.webp" width="1280" height="720" loading="lazy" decoding="async" data-reading-surface="original" alt="Pinhole camera 의 한 좌표">
+        </picture>
+        
+    </div>
+    
+    <figcaption><span class="post-figure-index">FIG. 04</span><span class="post-figure-caption">Pinhole camera model · Fusion of Imaging and Inertial Sensors for Navigation <span class="motion-originals"><a href="/blogs/posts/240805_gs/assets/pinhole.jpg" target="_blank" rel="noopener">원본</a></span></span></figcaption>
+</figure>
+
+</li>
     <li>
         <p class="lang kor" >
             image space 에서 필요한 covariance matrix 는 2x2 형태이기 때문에 projection 된 covariance 의 3rd row (z-axis) 는 실제로 사용되지 않으므로
@@ -510,8 +540,21 @@ float3 conic = { cov.z * det_inv, -cov.y * det_inv, cov.x * det_inv };
         <p class="lang kor" >
             또한 cov 의 inverse 를 conic 이라고 명명하고 있는데, 이는 아마 ellipsoid 등이 <a href="https://en.wikipedia.org/wiki/Conic_section">conic section</a> 으로 정의되기 때문인 것 같다.
         </p>
-        <img src="/blogs/posts/240805_gs/assets/conic.jpg" width="60%" alt="Gaussian Splatting Rasterization 완벽 분석 — 2.2. Density of the Projected Gaussian" loading="lazy" decoding="async" data-reading-surface="paper">
-    </li>
+
+<figure class="motion-figure post-media post-media--editorial" id="figure-splats-conic" data-mode="still" data-motion-figure="ko"
+      aria-label="Inverse covariance 와 conic">
+    <div class="motion-stage">
+        <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="/blogs/posts/240805_gs/assets/splats-conic-ko-dark.webp">
+            <img src="/blogs/posts/240805_gs/assets/splats-conic-ko-light.webp" width="1280" height="720" loading="lazy" decoding="async" data-reading-surface="original" alt="Inverse covariance 와 conic">
+        </picture>
+        
+    </div>
+    
+    
+</figure>
+
+</li>
 </ul>
 <br/>
 
@@ -565,9 +608,17 @@ float my_radius = ceil(3.f * sqrt(max(lambda1, lambda2)));
     </p>
 </div>
 
-<figure class="post-media post-media--editorial">
-    <img src="/blogs/posts/240805_gs/assets/rasterization.jpg" width="100%" alt="Gaussian Splatting Rasterization 완벽 분석 — 3. Parallel Rasterization" loading="lazy" decoding="async" data-reading-surface="paper">
-    <figcaption><span class="post-figure-index">FIG. 05</span><span class="post-figure-caption">An illustration of the forward process of 3D GS, <br/> source: <span style="text-decoration: underline;"><a href="https://arxiv.org/abs/2401.03890"><em>A Survey on 3D Gaussian Splatting </em></a></span></span></figcaption>
+<figure class="motion-figure post-media post-media--editorial" id="figure-splats-raster" data-mode="still" data-motion-figure="ko"
+      aria-label="투영된 Gaussian 에서 tile 목록까지">
+    <div class="motion-stage">
+        <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="/blogs/posts/240805_gs/assets/splats-raster-ko-dark.webp">
+            <img src="/blogs/posts/240805_gs/assets/splats-raster-ko-light.webp" width="1280" height="720" loading="lazy" decoding="async" data-reading-surface="original" alt="투영된 Gaussian 에서 tile 목록까지">
+        </picture>
+        
+    </div>
+    
+    <figcaption><span class="post-figure-index">FIG. 05</span><span class="post-figure-caption">Forward pass of 3D GS · <a href="https://arxiv.org/abs/2401.03890">A Survey on 3D Gaussian Splatting</a> <span class="motion-originals"><a href="/blogs/posts/240805_gs/assets/rasterization.jpg" target="_blank" rel="noopener">원본</a></span></span></figcaption>
 </figure>
 
 <ol>
@@ -581,8 +632,21 @@ float my_radius = ceil(3.f * sqrt(max(lambda1, lambda2)));
         <p class="lang kor" >
             Frustum culling 으로 valid gaussian 만 남긴다. (See fig.)
         </p>
-        <img src="/blogs/posts/240805_gs/assets/culling.jpg" width="50%" height="40%" alt="Frustum Culling" loading="lazy" decoding="async">
-    </li>
+
+<figure class="motion-figure post-media post-media--editorial" id="figure-splats-culling" data-mode="still" data-motion-figure="ko"
+      aria-label="시야 범위 밖의 Gaussian 제거">
+    <div class="motion-stage">
+        <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="/blogs/posts/240805_gs/assets/splats-culling-ko-dark.webp">
+            <img src="/blogs/posts/240805_gs/assets/splats-culling-ko-light.webp" width="1280" height="720" loading="lazy" decoding="async" data-reading-surface="original" alt="시야 범위 밖의 Gaussian 제거">
+        </picture>
+        
+    </div>
+    
+    
+</figure>
+
+</li>
     <br/>
     <li>
         <p class="lang kor" >
@@ -615,11 +679,21 @@ float my_radius = ceil(3.f * sqrt(max(lambda1, lambda2)));
                 정렬된 Gaussian 을 따라서 opacity, color 를 accumulate 하여 최종 color 값을 계산한다.
             </li>
         </ul>
-        <figure class="post-media post-media--editorial post-media--narrow" style="--post-figure-media-width: 70%;">
-            <img class="post-media" src="/blogs/posts/240805_gs/assets/presort.jpg" width="70%" height="60%" alt="Gaussian Accumulation" loading="lazy" decoding="async" data-reading-surface="paper">
-            <figcaption><span class="post-figure-index">FIG. 06</span><span class="post-figure-caption">An illustration of the tile based parallel rendering, <br/> source: <span style="text-decoration: underline;"><a href="https://arxiv.org/abs/2401.03890"><em>A Survey on 3D Gaussian Splatting </em></a></span></span></figcaption>
-        </figure>
-    </li>
+
+<figure class="motion-figure post-media post-media--editorial" id="figure-splats-presort" data-mode="still" data-motion-figure="ko"
+      aria-label="같은 sorted list 를 읽는 세 pixel">
+    <div class="motion-stage">
+        <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="/blogs/posts/240805_gs/assets/splats-presort-ko-dark.webp">
+            <img src="/blogs/posts/240805_gs/assets/splats-presort-ko-light.webp" width="1280" height="720" loading="lazy" decoding="async" data-reading-surface="original" alt="같은 sorted list 를 읽는 세 pixel">
+        </picture>
+        
+    </div>
+    
+    <figcaption><span class="post-figure-index">FIG. 06</span><span class="post-figure-caption">Tile-based parallel rendering · <a href="https://arxiv.org/abs/2401.03890">A Survey on 3D Gaussian Splatting</a> <span class="motion-originals"><a href="/blogs/posts/240805_gs/assets/presort.jpg" target="_blank" rel="noopener">원본</a></span></span></figcaption>
+</figure>
+
+</li>
 </ol>
 
 <p class="lang kor" > 
@@ -644,6 +718,32 @@ __shared__ float4 collected_conic_opacity[BLOCK_SIZE];</code></pre>
 </div>
 
 <p class="lang kor" >
+    하나의 pixel $x$ 에 세 개의 Gaussian 이 겹쳐 있고, 셋 다 $g_i^{2D}(x)\alpha_i = 0.5$ 라고 하자.
+    그렇다면 이 pixel 의 color 에 기여하는 정도도 같을까? 배경을 검은색으로 두고 앞에서부터 $T_i$ 가 어떻게 변하는지 살펴보자.
+</p>
+
+<figure class="motion-figure post-media post-media--editorial" id="figure-splats" data-mode="interactive" data-motion-figure="ko"
+    data-image-lightbox="off" data-captions="[&quot;흰 테두리로 표시한 pixel 에서 세 Gaussian 의 density 와 opacity 를 곱한 값은 모두 0.5이다.&quot;,&quot;왼쪽이 camera 에 가장 가까운 Gaussian 이다. 회색 막대로 표시한 transmittance 는 처음에는 100%이다.&quot;,&quot;첫 번째 Gaussian 의 weight 는 0.5이다. 그 뒤로는 절반만 투과된다.&quot;,&quot;두 번째 Gaussian 의 weight 는 남은 50%의 절반인 25%이다.&quot;,&quot;세 번째 Gaussian 의 weight 는 12.5%이다. 남은 12.5%는 검은 배경의 몫이다.&quot;,&quot;같은 pixel 에서 가장 가까운 Gaussian 의 weight 는 가장 먼 Gaussian 의 네 배이다.&quot;]" aria-label="한 pixel 에서 세 Gaussian 을 합성하는 과정">
+    <div class="motion-stage">
+        <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="/blogs/posts/240805_gs/assets/splats-ko-dark.webp">
+            <img src="/blogs/posts/240805_gs/assets/splats-ko-light.webp" width="1280" height="720" loading="lazy" decoding="async" data-reading-surface="original" alt="한 pixel 에서 세 Gaussian 을 합성하는 과정">
+        </picture>
+        <button type="button" class="motion-surface" aria-label="다음 단계" tabindex="-1" hidden></button>
+    </div>
+    <div class="motion-bar" role="group" aria-label="한 pixel 에서 세 Gaussian 을 합성하는 과정">
+        <button type="button" class="motion-play" hidden><svg class="site-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/site-icons.svg#icon-caret-right-fill"></use></svg><span>재생</span></button>
+        <input type="range" min="0" max="5000" value="0" step="1" hidden aria-label="애니메이션 탐색">
+        <button type="button" class="motion-prev" hidden aria-label="이전 단계" disabled><svg class="site-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/site-icons.svg#icon-arrow-left"></use></svg></button>
+        <span class="motion-count" hidden>1 / 6</span>
+        <button type="button" class="motion-next" hidden aria-label="다음 단계"><svg class="site-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/site-icons.svg#icon-arrow-right"></use></svg></button>
+        <a class="motion-open" target="_blank" rel="noopener" href="/blogs/posts/240805_gs/assets/splats.html?lang=ko" aria-label="새 탭에서 크게 보기" title="새 탭에서 크게 보기"><svg class="site-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/site-icons.svg#icon-box-arrow-up-right"></use></svg></a>
+    </div>
+    <span class="motion-status visually-hidden" aria-live="polite"></span>
+    
+</figure>
+
+<p class="lang kor" >
     여기서도 NeRF 와의 차이점을 볼 수 있다.
 </p>
 
@@ -659,9 +759,18 @@ __shared__ float4 collected_conic_opacity[BLOCK_SIZE];</code></pre>
         </p>
     </li>
 </ul>
-<figure class="post-media post-media--editorial post-media--narrow" style="--post-figure-media-width: 70%;">
-    <img class="post-media" src="/blogs/posts/240805_gs/assets/nerf_vs_gs.jpg" width="70%" alt="Gaussian Splatting Rasterization 완벽 분석 — 3. Parallel Rasterization, figure 2" loading="lazy" decoding="async" data-reading-surface="paper">
-    <figcaption><span class="post-figure-index">FIG. 07</span><span class="post-figure-caption">NeRF vs 3D GS, source: <span style="text-decoration: underline;"><a href="https://arxiv.org/abs/2401.03890"><em>A Survey on 3D Gaussian Splatting </em></a></span></span></figcaption>
+
+<figure class="motion-figure post-media post-media--editorial" id="figure-splats-rays" data-mode="still" data-motion-figure="ko"
+      aria-label="각 단계에서 달라지는 좌표">
+    <div class="motion-stage">
+        <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="/blogs/posts/240805_gs/assets/splats-rays-ko-dark.webp">
+            <img src="/blogs/posts/240805_gs/assets/splats-rays-ko-light.webp" width="1280" height="720" loading="lazy" decoding="async" data-reading-surface="original" alt="각 단계에서 달라지는 좌표">
+        </picture>
+        
+    </div>
+    
+    <figcaption><span class="post-figure-index">FIG. 07</span><span class="post-figure-caption">NeRF vs. 3D GS · <a href="https://arxiv.org/abs/2401.03890">A Survey on 3D Gaussian Splatting</a> <span class="motion-originals"><a href="/blogs/posts/240805_gs/assets/nerf_vs_gs.jpg" target="_blank" rel="noopener">원본</a></span></span></figcaption>
 </figure>
 
 <p class="lang kor" >
@@ -689,16 +798,19 @@ glm::mat3 J = glm::mat3(
 <p class="lang kor" >
     이를 통해 다음의 360 image 를 3D GS 를 통해 training / rendering 이 가능하다.
 </p>
-<table>
-    <tr>
-        <th> 360 Image </th>
-        <th> Rasterization </th>
-    </tr>
-    <tr>
-        <td><img src="/blogs/posts/240805_gs/assets/360img.jpg" alt="360 image" width="100%" loading="lazy" decoding="async"></td>
-        <td><img src="/blogs/posts/240805_gs/assets/360ptc.jpg" alt="360 ptc" width="100%" loading="lazy" decoding="async"></td>
-    </tr>
-</table>
+
+<figure class="motion-figure post-media post-media--editorial" id="figure-splats-panorama" data-mode="still" data-motion-figure="ko"
+      aria-label="같은 시점의 파노라마와 Gaussian 렌더링">
+    <div class="motion-stage">
+        <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="/blogs/posts/240805_gs/assets/splats-panorama-ko-dark.webp">
+            <img src="/blogs/posts/240805_gs/assets/splats-panorama-ko-light.webp" width="1280" height="720" loading="lazy" decoding="async" data-reading-surface="original" alt="같은 시점의 파노라마와 Gaussian 렌더링">
+        </picture>
+        
+    </div>
+    
+    
+</figure>
 
 <div class="lang kor" >
     <p>
@@ -722,13 +834,13 @@ glm::mat3 J = glm::mat3(
 </div>
 
 <table>
-    <tr>
+    <tr id="figure-splats-bicycle">
         <th>Scene #1</th>
-        <td><img class="post-media" src="/blogs/posts/240805_gs/assets/bicycle.gif" alt="Scene 1" loading="lazy" decoding="async"></td>
+        <td><img class="post-media" src="/blogs/posts/240805_gs/assets/bicycle.gif" width="800" height="399" alt="Bicycle" data-reading-surface="original" loading="lazy" decoding="async"></td>
     </tr>
-    <tr>
+    <tr id="figure-splats-garden">
         <th>Scene #2</th>
-        <td><img class="post-media" src="/blogs/posts/240805_gs/assets/garden.gif" alt="Scene 2" loading="lazy" decoding="async"></td>
+        <td><img class="post-media" src="/blogs/posts/240805_gs/assets/garden.gif" width="800" height="399" alt="Garden" data-reading-surface="original" loading="lazy" decoding="async"></td>
     </tr>
 </table>
 
@@ -745,7 +857,10 @@ glm::mat3 J = glm::mat3(
         forward 계산의 역과정에 가까우며, forward step 에서 front-to-back 으로 탐색하는 것과 반대로 back-to-front 로 탐색하면서 
         gradient 를 계산한다.
     </p>
-</div>
+</div><details class="motion-sources">
+    <summary>원본 그림</summary>
+    <ul><li>Inverse covariance 와 conic <span class="motion-originals"><a href="/blogs/posts/240805_gs/assets/conic.jpg" target="_blank" rel="noopener">원본</a></span></li><li>시야 범위 밖의 Gaussian 제거 <span class="motion-originals"><a href="/blogs/posts/240805_gs/assets/culling.jpg" target="_blank" rel="noopener">원본</a></span></li><li>같은 시점의 파노라마와 Gaussian 렌더링 <span class="motion-originals"><a href="/blogs/posts/240805_gs/assets/360img.jpg" target="_blank" rel="noopener">원본 1</a> · <a href="/blogs/posts/240805_gs/assets/360ptc.jpg" target="_blank" rel="noopener">원본 2</a></span></li></ul>
+</details>
                     </div>
                     <div class="post-reading-column post-end-matter">
                         <section class="post-author-note" aria-labelledby="post-author-name">
@@ -852,6 +967,7 @@ glm::mat3 J = glm::mat3(
     "three": false,
     "tween": false,
     "simpleModelViewer": false,
+    "motionFigure": true,
     "gaussianSplats": false
   }
 }</script>
