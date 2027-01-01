@@ -1042,12 +1042,38 @@ header.masthead.post-masthead .post-heading h1 {
     opacity: 1;
 }
 
+.blog-post-page .post-intro-resources {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.45rem 1.3rem;
+}
+
+.blog-post-page .post-intro-resources .post-slide-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.22rem;
+    color: var(--blog-color-accent-strong);
+    font: 600 0.82rem/1.5 var(--blog-sans);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.blog-post-page .post-intro-resources .post-slide-link:is(:hover, :focus-visible) span {
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+}
+
+.blog-post-page .post-intro-resources,
+.blog-post-page .post-intro-copy > .post-intro-topics {
+    margin-top: 0.72rem;
+}
+
 .blog-post-page .post-intro-topics {
     display: flex;
     flex-wrap: wrap;
     gap: 0 0.42rem;
     align-items: baseline;
-    margin-top: 0.72rem;
     font-family: var(--blog-mono);
     font-size: 0.66rem;
     font-weight: 500;

@@ -31,6 +31,7 @@ const POST_ALLOWED_KEYS = new Set([
     'previewImage',
     'coverVideo',
     'animatedPreview',
+    'htmanimlSlides',
     'socialImage',
     'translationKey',
     'dependencies',
@@ -130,6 +131,11 @@ function validatePostShape(post, seriesMap, errors) {
 
     if (post.slug && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(post.slug)) {
         errors.push(`Invalid slug "${post.slug}" in post "${post.id}".`);
+    }
+
+    if (post.htmanimlSlides !== undefined &&
+        (typeof post.htmanimlSlides !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(post.htmanimlSlides))) {
+        errors.push(`Invalid HTManimL example name in post "${post.id}".`);
     }
 
     if (post.animatedPreview !== undefined && typeof post.animatedPreview !== 'boolean') {

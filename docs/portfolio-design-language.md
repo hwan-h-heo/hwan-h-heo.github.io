@@ -339,6 +339,10 @@ And Motion and implemented in `assets/css/hero-sculpture.css`.
   restrained underline on hover and keyboard focus only. Render middle-dot
   separators outside the links and never underline them; do not repeat the
   directional arrow on individual topics.
+  When a post has a companion slide deck, place a single quiet
+  `Interactive slides ↗` link beside Topics. Let it wrap as one item.
+  Link examples covering only one section within that section, with a
+  descriptive title. Open slides in the article's language and current theme.
   Opening body paragraphs use the regular body treatment without a lead
   paragraph, drop cap, decorative initial, or separate container. Korean post
   titles use a Manrope-to-Noto Sans KR mixed

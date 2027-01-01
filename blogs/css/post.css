@@ -440,6 +440,22 @@ margin-bottom: 20px;
     color: #159c78;
 }
 
+.blog-post-page .main-content .post-slide-note {
+    font: 500 0.92rem/1.65 var(--blog-sans);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.15rem 0.85rem;
+    text-align: left;
+    text-wrap: pretty;
+}
+
+.blog-post-page .post-slide-note > span {
+    color: var(--blog-color-subtle);
+    font: 500 0.7rem/1.5 var(--blog-mono);
+    text-transform: uppercase;
+}
+
 .post-tags {
     display: flex;
     flex-wrap: wrap;

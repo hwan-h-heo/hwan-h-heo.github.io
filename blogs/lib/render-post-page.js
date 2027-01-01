@@ -173,9 +173,6 @@ function renderPostPage({ post, lang, contentHtml, metaDescription, readingTime,
     ]);
     const heroSummary = post[`subtitle_${lang}`] || post.subtitle_eng || metaDescription;
     const displayTitleHtml = renderPostDisplayTitle(title);
-    const tagHtml = (post.tags || []).length
-        ? `<div class="post-tags">${renderTags(post, siteData, lang)}</div>`
-        : '';
     const authorCopy = lang === 'kor'
         ? {
             description: '대규모 3D 생성 모델부터 CUDA 추론 최적화와 그래픽스 파이프라인까지, 실제 제품으로 이어지는 3D AI 시스템을 만듭니다.'
@@ -192,6 +189,24 @@ function renderPostPage({ post, lang, contentHtml, metaDescription, readingTime,
     const detailAriaLabels = lang === 'kor'
         ? { details: '글 정보', topics: '주제' }
         : { details: 'Article details', topics: 'Topics' };
+
+    const topics = post.tags?.length
+        ? `<div class="post-intro-topics" aria-label="${detailAriaLabels.topics}">
+            <span class="post-intro-topics-label">${detailLabels.topics}</span>
+            <span class="post-intro-topics-separator" aria-hidden="true">/</span>
+            <div class="post-tags">${renderTags(post, siteData, lang)}</div>
+        </div>`
+        : '';
+    const slidesTitle = lang === 'kor' ? 'HTManimL 인터랙티브 슬라이드 열기 (새 탭)' : 'Open interactive slides in HTManimL (new tab)';
+    const resources = post.htmanimlSlides
+        ? `<div class="post-intro-resources">
+            ${topics}
+            <a class="post-slide-link" href="https://hwanhuh.github.io/HTManimL/${escapeHtml(post.htmanimlSlides)}.html?lang=${lang === 'kor' ? 'ko' : 'en'}"
+                target="_blank" rel="noopener" title="${slidesTitle}">
+                <span lang="en">Interactive slides</span>${renderSiteIcon('arrow-up-right')}
+            </a>
+        </div>`
+        : topics;
 
     const structuredData = {
         '@context': 'https://schema.org',
@@ -323,11 +338,7 @@ ${renderConditionalHeadAssets(activeRuntimeFeatures)}
                         <div class="post-intro-layout">
                             <div class="post-intro-copy">
                                 <p class="post-intro-deck">${escapeHtml(heroSummary)}</p>
-                                ${tagHtml ? `<div class="post-intro-topics" aria-label="${detailAriaLabels.topics}">
-                                    <span class="post-intro-topics-label">${detailLabels.topics}</span>
-                                    <span class="post-intro-topics-separator" aria-hidden="true">/</span>
-                                    ${tagHtml}
-                                </div>` : ''}
+                                ${resources}
                             </div>
                             <aside class="post-article-info" aria-label="${detailAriaLabels.details}">
                                 <ul>

@@ -60,6 +60,7 @@
     },
     {
       "id": "260818_quad_remesh",
+      "htmanimlSlides": "quad-remesh",
       "title_eng": "Comprehensive Analysis of Quad Remeshing",
       "date": "2026-10-06",
       "category": "post",
@@ -248,6 +249,7 @@
     },
     {
       "id": "250810_flow",
+      "htmanimlSlides": "flow-matching",
       "title_eng": "From Flow Matching to Optimal Transport: A Physics-based View of Generative Models",
       "title_kor": "From Flow Matching to Optimal Transport: A Physics-based View of Generative Models",
       "subtitle_eng": "Why a Straight Line? Unpacking the Physics and Geometry of Rectified Flow",
@@ -273,6 +275,7 @@
     },
     {
       "id": "250809_gwn",
+      "htmanimlSlides": "gwn",
       "title_eng": "Generalized Winding Number",
       "title_kor": "Generalized Winding Number",
       "subtitle_eng": "How Generalized Winding Numbers turn imperfect meshes into robust inside–outside tests for signed distance field construction",
@@ -458,6 +461,7 @@
     },
     {
       "id": "240805_gs",
+      "htmanimlSlides": "gaussian-splatting",
       "title_eng": "A Comprehensive Analysis of Gaussian Splatting Rasterization",
       "title_kor": "Gaussian Splatting Rasterization 완벽 분석",
       "subtitle_eng": "A ground-up guide to Gaussian Splatting and differentiable rasterization, tracing the mathematics through its CUDA implementation—from projection and covariance to sorting and alpha blending.",
