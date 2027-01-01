@@ -399,7 +399,9 @@ And Motion and implemented in `assets/css/hero-sculpture.css`.
   takes priority over this control. Below 360px, use the shared list icon with a
   localized accessible name. From 768px to 1599px, retain the disclosure before
   the body. At 1600px and above, retain the
-  persistent right-margin TOC after entering the body. Do not add a reading
+  persistent right-margin TOC after entering the body. Keep section links in
+  both forms of the TOC free of underlines, including on hover and focus.
+  Retain the focus outline and current-section marker. Do not add a reading
   progress edge or another navigation bar. Public Labs keep their existing
   72px icon rail; the publication does not load that rail's CSS or controller.
   The post search icon expands an inline field before navigating to results;

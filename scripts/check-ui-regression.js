@@ -134,7 +134,7 @@ function createCases(siteData) {
             coreSelectors: ['#mainNav', '.masthead', '.main-content'],
             tocParent: '2. Background',
             tocTarget: '2.1. Kernel Trick',
-            widths: [1440]
+            widths: [390, 1440, 1920]
         },
         {
             id: 'nested-toc-nerf-game',
@@ -1480,6 +1480,10 @@ async function assertPostInteractions(page, testCase, width, options) {
 }
 
 async function assertNestedToc(page, testCase) {
+    const contentsLinks = page.locator('.post-contents a, .toc a');
+    assert(await contentsLinks.evaluateAll(links => links.length > 0 && links.every(link =>
+        getComputedStyle(link).textDecorationLine === 'none'
+    )), `${testCase.id} Contents links should have no underline.`);
     const initialState = await page.evaluate(({ parentText, targetText }) => {
         const links = Array.from(document.querySelectorAll('.toc a'));
         const childLink = links.find((link) => link.textContent.trim() === targetText);

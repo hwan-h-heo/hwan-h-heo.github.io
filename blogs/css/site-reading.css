@@ -143,6 +143,7 @@ html body.site-reading.blog-post-page .toc {
     color:var(--blog-color-muted);
 }
 html body.site-reading .toc :is(a,.toc-link,.toc-title) { color:var(--blog-color-muted); }
+.site-reading :is(.toc,.post-contents) .toc-link { text-decoration:none; }
 html body.site-reading .toc :is(a:hover,.toc-item.is-current>.toc-link,.toc-item.is-parent>.toc-link) { color:var(--blog-color-accent-strong); }
 html body.site-reading .toc :is(.toc-sublist,ul ul) { border-color:var(--blog-color-line-soft); }
 html body.site-reading .toc::before { background:var(--blog-color-line-soft); }
