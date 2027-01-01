@@ -120,6 +120,7 @@ function listBlogPages(siteData) {
 function buildPublicRoutes(siteData, repoRoot = DEFAULT_REPO_ROOT) {
     const routes = [
         { path: '/', type: 'portfolio' },
+        { path: '/cv/', type: 'cv' },
         ...listBlogPages(siteData).map(({ path, type, language, archive }) => ({
             path, type, language, id: archive?.seriesId || archive?.tag
         })),
@@ -154,6 +155,7 @@ function archiveLastModified(posts) {
 function buildSitemapEntries(siteData, repoRoot = DEFAULT_REPO_ROOT) {
     const entries = [
         { path: '/', changefreq: 'weekly', priority: '1.0' },
+        { path: '/cv/', changefreq: 'monthly', priority: '0.7' },
         ...listBlogPages(siteData).map(({ path, paths, archive }) => ({
             path, paths,
             lastmod: archive ? archiveLastModified(archive.posts) : undefined,

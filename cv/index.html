@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<!-- cv-metadata -->
+<link rel="icon" href="/assets/favicon.ico">
+<script src="/js/site-theme.js"></script>
+<link rel="stylesheet" href="/assets/css/site-theme.css">
+<link rel="stylesheet" href="/assets/css/cv.css">
+<script defer src="/js/cv.js"></script>
+</head>
+<body>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden"><defs>
+<symbol id="ext" viewBox="0 0 16 16"><path d="M3 13 13 3M4.5 3H13v8.5"/></symbol>
+<symbol id="back" viewBox="0 0 16 16"><path d="M14 8H2m5.5-5.5L2 8l5.5 5.5"/></symbol>
+<symbol id="down" viewBox="0 0 16 16"><path d="M8 1v9m-4-4 4 4 4-4M2 10.5V14h12v-3.5"/></symbol>
+<symbol id="mode" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 2A6 6 0 0 0 8 14Z" fill="currentColor" stroke="none"/></symbol>
+</defs></svg>
+<a class="skip screen" href="#profile">Skip to CV</a>
+<header class="toolbar screen">
+  <div class="wrap">
+    <div class="crumb"><a href="/#about"><svg class="icon" aria-hidden="true"><use href="#back"/></svg>Portfolio</a><span>Curriculum vitae</span></div>
+    <div class="actions">
+      <button type="button" hidden id="theme" data-theme-toggle aria-label="Switch color theme"><svg class="icon" aria-hidden="true"><use href="#mode"/></svg><span class="edition-tone-label">Dark</span></button>
+      <a class="download" aria-label="Download CV as PDF" download="Hwan_Heo_CV.pdf" href="/assets/Hwan_Heo_s_Curriculum_Vitae.pdf"><svg class="icon" aria-hidden="true"><use href="#down"/></svg><span>Download <span class="wide">PDF</span></span></a>
+    </div>
+  </div>
+</header>
+<main id="profile" class="wrap">
+<article class="sheet first" aria-label="Experience and technical expertise">
+  <header class="identity">
+    <div>
+      <h1>Hwan Heo</h1>
+      <p class="title">Lead 3D AI Research Engineer</p>
+      <p class="location">NC AI <span>·</span> Seoul, Korea</p>
+    </div>
+    <address aria-label="Contact">
+      <a class="email" href="mailto:hwan.heo.ai@gmail.com">hwan.heo.ai@gmail.com</a>
+      <div class="contact-links">
+        <a href="/#about">Portfolio</a>
+        <a href="https://github.com/hwanhuh">GitHub</a>
+        <a href="https://www.linkedin.com/in/hwan-heo-0905korea">LinkedIn</a>
+        <a href="https://scholar.google.com/citations?user=RulvYTkAAAAJ">Scholar</a>
+      </div>
+    </address>
+  </header>
+  <p class="summary">I lead research and engineering for <a class="service" href="https://3d.varco.ai/">VARCO 3D</a>, where <strong>50K+ users</strong> have generated <strong>1M+ assets</strong>. I build 3D foundation models from scratch. My work spans 3D representations, sparse diffusion transformers and CUDA kernels for production mesh processing.</p>
+
+  <section id="experience">
+    <h2><span class="index" aria-hidden="true">01</span>Experience</h2>
+    <div class="job primary">
+      <header class="cv-row">
+        <h3>NC AI <span class="role">Lead 3D AI Research Engineer</span></h3>
+        <time>Feb 2025 – Present</time>
+      </header>
+      <ul class="contributions">
+        <li><span class="topic">3D generation</span><p>Led development of the <a class="model" href="/projects/varco3d/">VARCO 3D 3.0 Preview</a> foundation model. Trained the variational autoencoder (VAE) and sparse diffusion transformer (DiT) from scratch, with <strong>3B parameters combined</strong>, and implemented sparse 3D attention.</p></li>
+        <li><span class="topic">Representation</span><p>Designed a 3D representation that preserves creases, ridges and fine relief while keeping topology stable on <strong>2048³ grids and larger</strong>.</p></li>
+        <li><span class="topic">Geometry</span><p>Built a <a href="/blogs/posts/quad-remesh/">quad remesher</a> using mixed-integer programming (MIP) and a CUDA lattice quadratic solver. It ran <strong>at least 5× as fast</strong> as Exoside’s Quad Remesher on our test meshes at comparable visual quality and replaced it in production.</p></li>
+        <li><span class="topic">Inference</span><p>Optimized VARCO 3D 2.0 with null-context caching and <a href="/blogs/posts/optimizing-sparse-3d-generation-inference/">CUDA kernel fusion</a>. Cut 15-step denoising latency by <strong>25.66%</strong> versus eager execution on 10 production assets (A100, BF16, no quantization).</p></li>
+      </ul>
+    </div>
+    <div class="job">
+      <header class="cv-row">
+        <h3>NCSOFT AI Lab <span class="role">AI Researcher</span></h3>
+        <time>Mar 2023 – Feb 2025</time>
+      </header>
+      <p>Led geometry and texture research for <a href="/projects/capa/">CaPa</a>, a single-image 3D generation pipeline. Wrote a <a href="/projects/nerf_in_game/">CUDA rasterizer</a> to train 3D Gaussian Splatting models directly on fisheye images. Pruned a park reconstruction to fewer than 2M Gaussians for real-time rendering in Unreal Engine.</p>
+    </div>
+    <div class="job">
+      <header class="cv-row">
+        <h3>NAVER AI Lab <span class="role">AI Research Intern</span></h3>
+        <time>Jul 2022 – Dec 2022</time>
+      </header>
+      <p>Stabilized <a href="/projects/instant_pose/">camera pose refinement</a> in hash-grid NeRFs by smoothing gradients during backpropagation. Published at <strong>ICML 2023</strong>. Mentored by Jin-Hwa Kim.</p>
+    </div>
+  </section>
+  <section id="expertise">
+    <h2><span class="index" aria-hidden="true">02</span>Technical expertise</h2>
+    <dl class="skills">
+      <div><dt>Modeling</dt><dd>Latent diffusion, flow matching, sparse transformers, VAEs, texture synthesis</dd></div>
+      <div><dt>GPU systems</dt><dd>PyTorch, CUDA, cuBLASLt, distributed training, inference profiling and kernel fusion</dd></div>
+      <div><dt>Compute</dt><dd>Training and inference on 64+ NVIDIA A100/H100 GPUs and 32 NVIDIA B300 GPUs</dd></div>
+      <div><dt>Graphics</dt><dd>Mesh processing, SDFs, QEM, sparse voxels, 3D Gaussian Splatting, NeRFs, Blender, Three.js</dd></div>
+    </dl>
+  </section>
+  <footer class="folio"><a href="/">hwan-h-heo.github.io</a><span>01 / 02</span></footer>
+</article>
+<article class="sheet second" aria-label="Projects, research and talks">
+  <section id="projects">
+    <h2><span class="index" aria-hidden="true">03</span>Selected projects</h2>
+    <div class="project-list">
+      <article class="project varco">
+        <a href="/projects/varco3d/" class="preview" tabindex="-1" aria-hidden="true">
+          <img src="/assets/thumbnails/varco3d-red-dragon-head-texture.webp" width="720" height="420" alt="">
+          <img src="/assets/thumbnails/varco3d-red-dragon-head-geometry.webp" width="720" height="420" alt="" class="alt">
+        </a>
+        <div class="details">
+          <header class="cv-row">
+            <h3><a href="/projects/varco3d/">VARCO 3D<svg class="icon" aria-hidden="true"><use href="#ext"/></svg></a></h3>
+            <div class="links"><a href="https://3d.varco.ai/">Service</a><a href="/projects/varco3d/#mesh-comparison">Mesh comparison</a></div>
+          </header>
+          <p>Built a pipeline that reduces <strong>3M faces to 10K in about 5 seconds</strong> through cleanup, remeshing and QEM decimation. Developed a tile-based UV unwrapper for meshes of up to 3M faces.</p>
+        </div>
+      </article>
+      <article class="project">
+        <a href="/projects/capa/" class="preview" tabindex="-1" aria-hidden="true"><img src="/assets/thumbnails/capa-janus.webp" width="720" height="420" alt=""></a>
+        <div class="details">
+          <header class="cv-row">
+            <h3><a href="/projects/capa/">CaPa<svg class="icon" aria-hidden="true"><use href="#ext"/></svg></a></h3>
+            <div class="links"><a href="https://ncsoft.github.io/CaPa/">Project</a><a href="https://github.com/ncsoft/CaPa">Code</a></div>
+          </header>
+          <p>Generated a mesh with a <strong>4K texture in under 30 seconds</strong> from one image. Used spatially decoupled attention to suppress Janus artifacts, such as a second face on the back of a head.</p>
+        </div>
+      </article>
+      <article class="project">
+        <a href="https://hwanhuh.github.io/HTManimL/" class="preview jelly" tabindex="-1" aria-hidden="true"><img src="/assets/thumbnails/htmaniml.png" width="1152" height="412" alt=""></a>
+        <div class="details">
+          <header class="cv-row">
+            <h3><a href="https://hwanhuh.github.io/HTManimL/">HTManimL<svg class="icon" aria-hidden="true"><use href="#ext"/></svg></a></h3>
+            <div class="links"><a href="https://hwanhuh.github.io/HTManimL/#examples">Examples</a><a href="https://github.com/hwanhuh/HTManimL">GitHub</a></div>
+          </header>
+          <p>Built an open-source HTML animation engine and agent skill for technical talks. HTManimL grew out of <a href="https://hwanhuh.github.io/HTManimL/showcase/faster-inference-fewer-bytes.html">Faster Inference, Fewer Bytes</a>, my first-prize talk at the NC AI Dev Conference.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="publications">
+    <h2><span class="index" aria-hidden="true">04</span>Selected publications &amp; reports</h2>
+    <ol class="papers">
+      <li>
+        <h3><a href="https://arxiv.org/abs/2501.09433">CaPa: Carve-n-Paint Synthesis for Efficient 4K Textured Mesh Generation<svg class="icon" aria-hidden="true"><use href="#ext"/></svg></a></h3>
+        <p><strong>H. Heo</strong>, J. Kim, S. Lee, J. Wi, J. Choi, S. Ahn</p>
+        <span class="venue">arXiv 2025</span>
+      </li>
+      <li>
+        <h3><a href="https://arxiv.org/abs/2302.01571">Robust Camera Pose Refinement for Multi-Resolution Hash Encoding<svg class="icon" aria-hidden="true"><use href="#ext"/></svg></a></h3>
+        <p><strong>H. Heo</strong>, T. Kim, J. Lee, J. Lee, S. Kim, H. J. Kim, J.-H. Kim</p>
+        <span class="venue">ICML 2023</span>
+      </li>
+      <li>
+        <h3><a href="https://arxiv.org/abs/2303.03966">Semantic-aware Occlusion Filtering Neural Radiance Fields in the Wild<svg class="icon" aria-hidden="true"><use href="#ext"/></svg></a></h3>
+        <p>J. Lee, I. Kim, <strong>H. Heo</strong>, H. J. Kim</p>
+        <span class="venue">arXiv 2023</span>
+      </li>
+      <li>
+        <h3><a href="https://arxiv.org/abs/2204.04836">Consistency Learning via Decoding Path Augmentation for Transformers in Human Object Interaction Detection<svg class="icon" aria-hidden="true"><use href="#ext"/></svg></a></h3>
+        <p>J. Park, S. Lee, <strong>H. Heo</strong>, H. Choi, H. J. Kim</p>
+        <span class="venue">CVPR 2022</span>
+      </li>
+      <li>
+        <h3><a href="https://ieeexplore.ieee.org/document/9592758">Temporally Sparse Adversarial Perturbations on Videos<svg class="icon" aria-hidden="true"><use href="#ext"/></svg></a></h3>
+        <p><strong>H. Heo</strong>, D. Ko, J. Lee, Y. Hong, H. J. Kim</p>
+        <span class="venue">IEEE Access 2021</span>
+      </li>
+    </ol>
+  </section>
+
+  <section id="education">
+    <h2><span class="index" aria-hidden="true">05</span>Education</h2>
+    <div class="degree">
+      <header class="cv-row"><h3>Korea University <span class="role">M.S. in Computer Science &amp; Engineering</span></h3><time>Sep 2020 – Feb 2023</time></header>
+      <p>Advised by Prof. Hyunwoo J. Kim, MLV Lab <span class="separator">·</span> GPA 4.3/4.5</p>
+    </div>
+    <div class="degree">
+      <header class="cv-row"><h3>Korea University <span class="role">B.S. in Computer Science &amp; Engineering</span></h3><time>Mar 2015 – Aug 2020</time></header>
+    </div>
+  </section>
+  <section id="talks">
+    <h2><span class="index" aria-hidden="true">06</span>Talks &amp; awards</h2>
+    <ul class="talks">
+      <li class="winning"><div><h3><a href="https://hwanhuh.github.io/HTManimL/showcase/faster-inference-fewer-bytes.html">Faster Inference, Fewer Bytes<svg class="icon" aria-hidden="true"><use href="#ext"/></svg></a></h3><p>NC AI Dev Conference <span class="separator">·</span> <strong>First Prize</strong></p></div><time>Oct 2026</time></li>
+      <li><div><h3><a href="https://drive.google.com/file/d/1dvAoIkgMRq4Ks1K7zFhLgAf88B2ArJ4r/view?usp=sharing">An Introduction to 3D Generative AI<svg class="icon" aria-hidden="true"><use href="#ext"/></svg></a></h3><p>KAIST</p></div><time>Mar 2026</time></li>
+      <li><div><h3>Spatial 3D AI Technology and Its Applications</h3><p>Ministry of Land, Infrastructure and Transport, Korea</p></div><time>Sep 2025</time></li>
+      <li><div><h3>Radiance Fields and Spatial 3D AI for Digital Twins</h3><p>National Geographic Information Institute, Korea</p></div><time>Aug 2025</time></li>
+      <li><div><h3>Rasterization vs. Ray Tracing with 3D Gaussian Primitives</h3><p>NCSOFT Developer Seminar</p></div><time>Sep 2024</time></li>
+      <li><div><h3>Joint Optimization of Camera Pose and Accelerated Radiance Fields</h3><p>NAVER Cloud</p></div><time>Mar 2023</time></li>
+    </ul>
+  </section>
+  <footer class="folio"><span>Hwan Heo &nbsp; / &nbsp; Curriculum vitae</span><span>02 / 02</span></footer>
+</article>
+<aside class="rail screen" aria-label="CV navigation">
+  <nav aria-label="Sections">
+    <h2>Contents</h2>
+    <a href="#experience"><span>01</span>Experience</a>
+    <a href="#expertise"><span>02</span>Technical expertise</a>
+    <a href="#projects"><span>03</span>Selected projects</a>
+    <a href="#publications"><span>04</span>Publications &amp; reports</a>
+    <a href="#education"><span>05</span>Education</a>
+    <a href="#talks"><span>06</span>Talks &amp; awards</a>
+  </nav>
+  <div class="related">
+    <h2>Technical writing</h2>
+    <a href="/blogs/posts/quad-remesh/">Quad remeshing</a>
+    <a href="/blogs/posts/optimizing-sparse-3d-generation-inference/">Sparse 3D inference</a>
+    <a href="/blogs/posts/from-pcg-to-muon/">From PCG to Muon</a>
+  </div>
+</aside>
+</main>
+<footer class="closing wrap screen"><a href="#profile">Back to top ↑</a><a href="/#about">Hwan Heo &nbsp; / &nbsp; Portfolio</a></footer>
+</body>
+</html>

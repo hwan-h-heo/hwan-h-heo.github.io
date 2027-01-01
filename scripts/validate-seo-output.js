@@ -107,6 +107,7 @@ function getExpectedPostRoutes(siteData) {
 function getIndexablePages(siteData) {
     return [
         { label: '/', route: '/', relativePath: 'index.html', expectedCanonical: `${SITE_URL}/`, type: 'portfolio' },
+        { label: '/cv/', route: '/cv/', relativePath: 'cv/index.html', expectedCanonical: `${SITE_URL}/cv/`, type: 'cv' },
         ...getExpectedPostRoutes(siteData).map(({ post, language, route, absolute }) => ({
             label: route,
             route,
@@ -376,7 +377,7 @@ function checkSitemap(siteData, errors) {
     if (!locSet.has(`${SITE_URL}/blogs/`)) {
         errors.push('Sitemap is missing the blog index URL.');
     }
-    ['/', ...listProjectEntries().map((entry) => entry.route)].forEach((route) => {
+    ['/', '/cv/', ...listProjectEntries().map((entry) => entry.route)].forEach((route) => {
         if (!locSet.has(`${SITE_URL}${route}`)) errors.push(`Sitemap is missing portfolio route: ${route}`);
     });
 
@@ -586,7 +587,7 @@ function checkSocialMetadata(siteData, errors) {
         });
 
         let expectedImage;
-        if (page.type === 'portfolio') expectedImage = getSocialImage(portfolioProfile.socialImage);
+        if (page.type === 'portfolio' || page.type === 'cv') expectedImage = getSocialImage(portfolioProfile.socialImage);
         else if (page.type === 'post') expectedImage = getPostSocialImage(page.post);
         else if (page.type === 'project') expectedImage = getProjectSocialImage(page.projectEntry, siteData, portfolioProfile.socialImage);
         else if (page.type === 'archive') expectedImage = getPostSocialImage(page.archive.posts[0]);
@@ -669,6 +670,13 @@ function checkStructuredData(siteData, errors) {
             }
         });
 
+        if (page.type === 'cv') {
+            const cv = parsedBlocks.find(block => block['@type'] === 'ProfilePage');
+            if (cv?.url !== page.expectedCanonical || cv?.mainEntity?.['@id'] !== portfolioProfile.personId) {
+                errors.push('CV must identify its canonical page and the portfolio author.');
+            }
+            return;
+        }
         if (page.type === 'portfolio') {
             const graph = parsedBlocks.flatMap((block) => block['@graph'] || [block]);
             const person = graph.find((block) => block['@type'] === 'Person' && block['@id'] === portfolioProfile.personId);

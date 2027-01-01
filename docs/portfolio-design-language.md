@@ -752,9 +752,13 @@ than introducing a titled Resume subsection or cards:
   with two full-width index rows: Document / Curriculum Vitae first, then
   Career / Experience & Education. Do not split Experience and Education into
   separate disclosures.
-- Keep the Document row informational rather than clickable as a whole. Only
-  its compact Download text action and icon link to the CV file; do not repeat
-  the file format as separate metadata.
+- Keep the Document row informational. Place two compact links together,
+  `View CV` to `/cv/` and `Download PDF` to the existing PDF. On phones put
+  both actions on a line below the document title.
+- The CV uses the portfolio theme and returns to About. Keep the reading
+  column and a quiet section index on desktop, collapsing to one column on
+  smaller screens. The two-page print layout uses white paper and shows the
+  geometry render of the VARCO 3D dragon.
 - Use one opening hairline above Document and one inter-row hairline above
   Career. Leave the final Career disclosure open without a closing rule.
 - Match the expanded career index's top inset to the Projects publication rows:

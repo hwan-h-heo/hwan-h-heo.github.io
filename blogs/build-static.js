@@ -21,6 +21,7 @@ const { renderArchivePage } = require('./lib/render-archive-page');
 const { generateSearchIndex } = require('./lib/search-index');
 const {
     buildPortfolioStructuredData,
+    getPortfolioAuthor,
     getPortfolioProfile,
     loadPortfolioContent,
     renderPortfolioHeadMetadata
@@ -264,6 +265,37 @@ function generatePortfolioIndex() {
         );
 
     fs.writeFileSync(path.join(distDir, 'index.html'), optimizePortfolioAssets(html, {repoRoot, distDir}));
+}
+
+function generateCvPage() {
+    const profile = {
+        ...portfolioProfile,
+        title: `${portfolioProfile.name} | Curriculum Vitae`,
+        description: 'Hwan Heo’s CV, including work on VARCO 3D at NC AI, 3D foundation models, GPU systems and geometry processing, selected publications and talks.',
+        canonical: `${SITE_URL}/cv/`
+    };
+    const data = {
+        '@context': 'https://schema.org',
+        '@type': 'ProfilePage',
+        url: profile.canonical,
+        name: profile.title,
+        description: profile.description,
+        inLanguage: 'en',
+        isPartOf: { '@id': profile.websiteId },
+        mainEntity: {
+            ...getPortfolioAuthor(portfolioProfile),
+            alternateName: profile.alternateName,
+            jobTitle: profile.jobTitle,
+            worksFor: { '@type': 'Organization', name: profile.organizationName }
+        }
+    };
+    const template = fs.readFileSync(path.join(repoRoot, 'cv', 'index.html'), 'utf8');
+    const html = template.replace('<!-- cv-metadata -->', () => [
+        renderPortfolioHeadMetadata(profile),
+        `<script type="application/ld+json">${serializeStructuredData(data)}</script>`
+    ].join('\n'));
+    ensureDirSync(path.join(distDir, 'cv'));
+    fs.writeFileSync(path.join(distDir, 'cv', 'index.html'), html);
 }
 
 function copyRuntimeDependencies() {
@@ -1175,6 +1207,7 @@ async function buildSite() {
     generateProjectPages();
     await generateBlogCoverPreviews({ siteData, repoRoot, distDir });
     generatePortfolioIndex();
+    generateCvPage();
     validateContentFiles();
     validateLegacyRedirects(siteData, legacyRedirects);
     generateBlogListings();
@@ -1225,6 +1258,7 @@ async function buildIncremental(options = {}) {
     });
     await generateBlogCoverPreviews({ siteData, repoRoot, distDir });
     generatePortfolioIndex();
+    generateCvPage();
     const generatedRoutes = await generatePostPages(impact.postTargets);
     generateBlogListings();
     generateLegacyRedirectPages();

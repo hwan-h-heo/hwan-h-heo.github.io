@@ -186,8 +186,12 @@
                         <strong>Curriculum Vitae</strong>
                     </span>
                     <span class="portfolio-disclosure-meta resume-document-meta">
-                        <a class="resume-document-download" href="${escapeHtml(block.cvUrl)}" download aria-label="Download curriculum vitae PDF">
-                            <span>Download</span>
+                        <a class="resume-document-link" href="${escapeHtml(block.cvPage)}">
+                            <span>View CV</span>
+                            ${icons.render('arrow-up-right')}
+                        </a>
+                        <a class="resume-document-link" href="${escapeHtml(block.cvUrl)}" download="Hwan_Heo_CV.pdf">
+                            <span>Download PDF</span>
                             ${icons.render('download')}
                         </a>
                     </span>
