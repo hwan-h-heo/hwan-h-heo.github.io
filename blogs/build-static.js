@@ -52,6 +52,7 @@ const { render: renderSiteIcon } = require('../assets/js/site-icons');
 const {
     renderProject: renderPortfolioProject,
     renderPublication,
+    talkCount,
     renderTalk
 } = require('../js/portfolio-content');
 
@@ -242,6 +243,7 @@ function generatePortfolioIndex() {
     });
 
     html = html
+        .replace(/<span data-talk-count>[^<]*<\/span>/g, `<span data-talk-count>${talkCount(siteData.talks || [])}</span>`)
         .replace('<!-- portfolio-metadata -->', () => renderPortfolioHeadMetadata(portfolioProfile))
         .replace('<!-- portfolio-blog-posts-static -->', () => renderPortfolioBlogPreview(siteData))
         .replace(

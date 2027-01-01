@@ -156,6 +156,10 @@
         `;
     }
 
+    function talkCount(talks) {
+        return talks.length + (talks.length === 1 ? ' talk' : ' talks');
+    }
+
     function renderTalk(talk) {
         const titleHtml = talk.titleHtml || escapeHtml(talk.title);
         const linksHtml = (talk.links || []).length
@@ -230,6 +234,7 @@
     const api = {
         renderProject,
         renderPublication,
+        talkCount,
         renderTalk
     };
 
@@ -275,6 +280,9 @@
             if (!publicationsContainer.querySelector('.portfolio-publication')) {
                 publicationsContainer.innerHTML = (siteData.publications || []).map(renderPublication).join('');
             }
+            document.querySelectorAll('[data-talk-count]').forEach(node => {
+                node.textContent = talkCount(siteData.talks || []);
+            });
             if (!talksContainer.querySelector('.portfolio-talk')) {
                 talksContainer.innerHTML = (siteData.talks || []).map(renderTalk).join('');
             }
