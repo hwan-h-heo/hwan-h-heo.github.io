@@ -1,6 +1,7 @@
 # Article figures
 
-Each module describes a bilingual HTManimL 1.2.1 scene. Put a marker such as
+Each module describes a bilingual HTManimL scene. Use 1.2.2 for new exports.
+Put a marker such as
 `<!-- htmaniml:gwn -->` on its own line in both translations. The module name
 starts with a post prefix registered in `build.mjs`. To preserve a reference,
 add its file name, as in `<!-- htmaniml:gwn-sdf image-3.png -->`. A marker

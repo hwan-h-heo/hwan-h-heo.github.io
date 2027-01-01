@@ -40,6 +40,11 @@ module.exports = {
     'flow-potential': still(2, 'Scalar potential (left) and corresponding vector field (right)'),
     'flow-action': still(2),
 
+    'gemm-pipeline': interactive,
+    'tomo-radiance': auto(),
+    'tomo-transmission': interactive,
+    'surfel-projection': auto(),
+    'quad-foldover': auto(),
     'pcg-descent': auto(),
     'pcg-condition': auto(),
     'pcg-polar': auto(),

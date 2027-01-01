@@ -712,7 +712,7 @@ $$
 
 로 구분한다.
 
-![두 삼각형의 정상적인 펼침과 fold-over 비교](./assets/armadillo_foldover_geometry.png)
+<!-- htmaniml:quad-foldover armadillo_foldover_geometry.png -->
 
 *가운데는 정상적인 펼침, 오른쪽은 한 face를 뒤집은 비교용 배치다. 붉은 영역이 겹친 부분이다.*
 

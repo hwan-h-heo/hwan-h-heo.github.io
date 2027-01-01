@@ -712,7 +712,7 @@ $$
 
 gives the same classification.
 
-![Valid unfolding and a fold-over for two triangles](./assets/armadillo_foldover_geometry.png)
+<!-- htmaniml:quad-foldover armadillo_foldover_geometry.png -->
 
 *The center shows a valid unfolding; the right shows a comparison with one face flipped. The red region is the overlap.*
 

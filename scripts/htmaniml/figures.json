@@ -306,6 +306,85 @@
     "mode": "still",
     "pose": 2
   },
+  "quad-foldover": {
+    "title": {
+      "en": "Signed area across a fold-over",
+      "ko": "Fold-over와 signed area"
+    },
+    "mode": "auto",
+    "pose": 1,
+    "steps": 4
+  },
+  "gemm-pipeline": {
+    "title": {
+      "en": "Double buffering in GEMM",
+      "ko": "GEMM의 double buffering"
+    },
+    "mode": "interactive",
+    "pose": 1,
+    "captions": [
+      {
+        "en": "One shared buffer holds tile 0. In this serial schedule, tile 1 has to wait.",
+        "ko": "하나뿐인 shared buffer에 Tile 0이 들어 있다. 이 순차 실행에서는 Tile 1이 기다린다."
+      },
+      {
+        "en": "While tile 0 feeds the MMA instructions, tile 1 loads into the other shared buffer.",
+        "ko": "Buffer 0의 Tile 0으로 MMA를 실행하는 동안 Buffer 1에 Tile 1을 미리 읽어 둔다."
+      },
+      {
+        "en": "MMA uses fragment 1 while fragment 2 enters registers. The arrows show the dependency for each fragment.",
+        "ko": "MMA가 fragment 1을 쓰는 동안 fragment 2를 register로 가져온다. 화살표는 같은 fragment의 이동을 보여 준다."
+      },
+      {
+        "en": "After tile 1 is ready and reads of tile 0 finish, the buffers trade roles. Tile 2 can now fill buffer 0.",
+        "ko": "Tile 1이 준비되고 Tile 0을 다 읽으면 두 buffer가 역할을 바꾼다. 이제 Buffer 0에 Tile 2가 들어간다."
+      }
+    ]
+  },
+  "surfel-projection": {
+    "title": {
+      "en": "How a tilted surfel projects onto the image plane",
+      "ko": "Surfel의 기울기에 따라 달라지는 perspective projection"
+    },
+    "mode": "auto",
+    "pose": 1,
+    "steps": 3
+  },
+  "tomo-radiance": {
+    "title": {
+      "en": "How much of each layer reaches the camera?",
+      "ko": "각 layer의 색은 얼마나 보일까?"
+    },
+    "mode": "auto",
+    "pose": 1,
+    "steps": 3
+  },
+  "tomo-transmission": {
+    "title": {
+      "en": "What reaches the X-ray detector?",
+      "ko": "Detector에 도달하는 X-ray의 세기"
+    },
+    "mode": "interactive",
+    "pose": 1,
+    "captions": [
+      {
+        "en": "Each slab transmits half of the incident intensity. What fraction will reach the detector?",
+        "ko": "두 slab은 각각 입사한 X-ray의 절반을 통과시킨다. Detector에는 얼마가 도달할까?"
+      },
+      {
+        "en": "The intensity decays exponentially through the first slab, down to 50% of the original.",
+        "ko": "첫 slab을 통과하는 동안 intensity가 지수적으로 감소해 처음의 50%가 된다."
+      },
+      {
+        "en": "The vacuum gap leaves the intensity unchanged. The second slab transmits half of the remaining 50%.",
+        "ko": "진공에서는 intensity가 그대로 유지된다. 두 번째 slab을 통과하면 남은 50%의 절반인 25%가 된다."
+      },
+      {
+        "en": "Slide the slabs together. The curve changes, but the detector still reads 25%. The total optical depth is unchanged.",
+        "ko": "두 slab을 붙이면 그래프는 바뀌지만 detector에는 여전히 25%가 도달한다. 전체 optical depth가 같기 때문이다."
+      }
+    ]
+  },
   "pcg-condition": {
     "title": {
       "en": "Preconditioning the same quadratic. Stretching the first coordinate by 1, 5 and 10 changes the condition number from 100 to 4 to 1.",

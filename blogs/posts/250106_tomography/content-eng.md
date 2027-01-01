@@ -15,7 +15,7 @@ This article explores how radiance field techniques such as NeRF and Gaussian Sp
 
 ## <span id="tomography-vs-photography"></span>1. Tomography vs. Photography
 
-<img class="post-media" src="./250106_tomography/assets/image1.png" width="100%" alt="Tomography vs Photography" />
+<img class="post-media" src="./250106_tomography/assets/image1.png" width="1202" height="554" alt="Tomography vs Photography" />
 
 ### <span id="photography"></span>1.1. Photography
 
@@ -35,15 +35,27 @@ $$ \text{where }T(t) = \text{exp} \bigg( - \int_{t_n}^{t}\sigma ({\rm \textbf{r}
     <li>$c({\rm \textbf{r}}(t), {\rm \textbf{d}})$: The color of the light reflected by the object at that point. (d is used to reflect view-dependent color.)</li>
     <li>$T(t)$: The accumulated transmittance, indicating whether previously encountered objects blocked (opaque) or allowed passage (transparent) of the ray.</li>
 </ul>
-<img class="post-media" src="./250106_tomography/assets/image2.png" alt="NeRF Rendering Equation" />
+
+<div id="figure-tomo-nerf">
+<img class="post-media" src="./250106_tomography/assets/image2.png" width="480" height="272" alt="A camera ray passing through several voxels" />
+
+<!-- htmaniml:tomo-radiance -->
+</div>
+
 <p class="lang eng">Thus, NeRF's rendering equation mathematically formalizes the process of visual object perception. By integrating all elements of the physical light-object interaction (absorption, reflection, transparency, etc.), NeRF calculates the cumulative contribution of light along the ray path to ultimately generate an image.</p>
-<img class="post-media" src="./250106_tomography/assets/image3.png" alt="NeRF Image Generation" />
+<img class="post-media" src="./250106_tomography/assets/image3.png" width="256" height="256" alt="NeRF Image Generation" />
 
 ### <span id="tomography"></span>1.2. Tomography
 
 <p class="lang eng">So, what considerations are necessary for applying Neural Rendering to domains outside the visible light spectrum?</p>
 <p class="lang eng">A quintessential example in this domain is Tomography, including X-ray and CT scans. Tomography utilizes X-rays, which have shorter wavelengths (and higher energy) than visible light. Instead of reflection, the process is based on the <strong><em>penetration</em></strong> of X-rays through an object and the <strong><em>attenuation</em></strong> of the light's intensity by the object's internal density. This contrasts with the reflection-based nature of visible light, and the internal structure of the object is reconstructed by analyzing the intensity of the light that passes through and reaches the detector.</p>
-<img class="post-media" src="./250106_tomography/assets/image5.png" alt="Tomography Process" />
+
+<div id="figure-tomo-xray">
+<img class="post-media" src="./250106_tomography/assets/image5.png" width="480" height="241" alt="An X-ray passing through the bones of a foot to a detector pixel" />
+
+<!-- htmaniml:tomo-transmission -->
+</div>
+
 <p class="lang eng">In Tomography, this penetration and attenuation process is modeled by the <a href="https://en.wikipedia.org/wiki/Beer%E2%80%93Lambert_law">Beer-Lambert Law</a>, which is specifically expressed as:</p>
 <p class="lang eng">$$ I_\text{gt}(\mathbf{r}) = I_o \cdot \exp \left ( - \int_{t_n}^{t_f} \rho(\mathbf{r}(t)) dt \right ) $$</p>
 <ul class="lang eng">

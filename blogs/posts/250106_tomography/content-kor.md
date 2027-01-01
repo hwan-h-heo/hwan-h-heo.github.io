@@ -15,7 +15,7 @@ Photography 가 아닌 domain 에서 Neural Rendering 을 적용하려면 어떤
 
 ## <span id="tomography-vs-photography"></span>1. Tomography vs. Photography
 
-<img class="post-media" src="./250106_tomography/assets/image1.png" width="100%" alt="Tomography vs Photography" />
+<img class="post-media" src="./250106_tomography/assets/image1.png" width="1202" height="554" alt="Tomography vs Photography" />
 
 ### <span id="photography"></span>1.1. Photography
 
@@ -36,15 +36,27 @@ $$ \text{where }T(t) = \text{exp} \bigg( - \int_{t_n}^{t}\sigma ({\rm \textbf{r}
     <li>$c({\rm \textbf{r}}(t), {\rm \textbf{d}})$: 해당 지점에서 물체가 반사하는 빛의 색 (color). (d 는 방향성을 반영하기 위해 사용하는 view-dependent color.</li>
     <li>$T(t)$: 누적 투명도, 이전에 만난 물체가 광선을 차단했는지 (불투명) 또는 통과했는지 (투명).</li>
 </ul>
-<img class="post-media" src="./250106_tomography/assets/image2.png" alt="NeRF Rendering Equation" />
+
+<div id="figure-tomo-nerf">
+<img class="post-media" src="./250106_tomography/assets/image2.png" width="480" height="272" alt="카메라에서 출발한 ray가 여러 voxel을 통과하는 모습" />
+
+<!-- htmaniml:tomo-radiance -->
+</div>
+
 <p class="lang kor" >이와 같이 NeRF 의 rendering equation 은 우리가 물체를 '본다'는 행위를 수식적으로 표현한 결과물이다. 물리적 빛-물체 상호작용 (흡수, 반사, 투명도 등) 의 모든 요소를 통합하여, NeRF는 광선 경로를 따라 누적된 빛의 기여를 계산해 최종적으로 이미지를 생성한다.</p>
-<img class="post-media" src="./250106_tomography/assets/image3.png" alt="NeRF Image Generation" />
+<img class="post-media" src="./250106_tomography/assets/image3.png" width="256" height="256" alt="NeRF Image Generation" />
 
 ### <span id="tomography"></span>1.2. Tomography
 
 <p class="lang kor" >그렇다면 Neural Rendering 을 가시광 영역이 아닌 domain 에 적용하려면 어떻게 해야할까?</p>
 <p class="lang kor" >해당 domain 의 대표적이면서 대중적인 예시가 X-ray, CT 등으로 익숙한 Tomography 일 것이다. Tomgraphy 는 가시광선보다 파장이 짧은 (에너지가 큰) X-ray 를 사용하여 빛이 반사되기보다는, 물체를 <strong><em>투과 (penetration)</em></strong>하고, 빛의 세기가 물체 내부의 밀도에 의해 <strong><em>감쇠 (attenuation) </em></strong> 되는 과정을 기반으로 한다. 이 과정은 가시광선 기반의 Reflection과 대비되며, 빛이 물체의 뒤쪽에 맺히는 상 (intensity)을 분석하여 물체의 내부 구조를 재구성한다.</p>
-<img class="post-media" src="./250106_tomography/assets/image5.png" alt="Tomography Process" />
+
+<div id="figure-tomo-xray">
+<img class="post-media" src="./250106_tomography/assets/image5.png" width="480" height="241" alt="발뼈를 통과한 X-ray가 detector의 한 픽셀에 도달하는 모습" />
+
+<!-- htmaniml:tomo-transmission -->
+</div>
+
 <p class="lang kor" >Tomography 에서 이러한 penetration, attenuation 과정을 modeling 하는 식은 <a href="https://en.wikipedia.org/wiki/Beer%E2%80%93Lambert_law">Beer-Lambert Law</a> 로 표현되는데, 구체적으로는 다음과 같다.</p>
 <p class="lang kor" >
 $$ I_\text{gt}(\mathbf{r}) = I_o \cdot \exp \left ( - \int_{t_n}^{t_f} \rho(\mathbf{r}(t)) dt \right ) 
