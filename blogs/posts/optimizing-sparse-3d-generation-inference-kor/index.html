@@ -35,9 +35,9 @@
     <title>컴파일러가 놓치는 Sparse 3D Generation Inference 최적화 | Hwan Heo</title>
     <link rel="icon" type="image/x-icon" href="/assets/favicon.ico" />
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Manrope:wght@500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link href="/blogs/css/blog.css?v=8a51aa5497" rel="stylesheet" />
+    <link href="/blogs/css/blog.css?v=1cb82bc1ed" rel="stylesheet" />
     <link href="/blogs/css/typography.css?v=72d7cbd204" rel="stylesheet" />
-    <link href="/blogs/css/post.css?v=7e10012eb6" rel="stylesheet" />
+    <link href="/blogs/css/post.css?v=aad1172ed4" rel="stylesheet" />
     <link href="/assets/css/site-icons.css?v=32957b8b04" rel="stylesheet" />
     <script src="/assets/js/site-icons.js?v=76c23064c5"></script>
     <link href="/vendor/prismjs/themes/prism.min.css?v=928e23e6b9" rel="stylesheet" />
@@ -56,7 +56,7 @@
         <script src="/js/site-theme.js?v=10c02144ac"></script>
     <link href="/assets/css/site-theme.css?v=bf7029de49" rel="stylesheet">
     <link href="/blogs/css/site-reading.css?v=14163fd840" rel="stylesheet">
-    <meta name="site-deploy-version" content="a134fd1e23a59929">
+    <meta name="site-deploy-version" content="1d97ea0d6e32e733">
     <script defer src="/assets/js/deploy-refresh.js?v=ee9c6c8f26"></script>
 </head>
 <body class="blog-post-page site-reading">
@@ -129,10 +129,10 @@
                             <div class="post-intro-copy">
                                 <p class="post-intro-deck">torch.compile과 TensorRT가 실패하는 Sparse 3D Generation model에서 Null-Context Attention 제거와 custom CUDA Fusion으로 forward latency 줄이는 방법</p>
                                 <div class="post-intro-topics" aria-label="주제">
-                                    <span class="post-intro-topics-label">Topics</span>
-                                    <span class="post-intro-topics-separator" aria-hidden="true">/</span>
-                                    <div class="post-tags"><a class="post-tag" href="/blogs/tags/3d-generation-kor/">3D Generation</a><span class="post-tag-separator" aria-hidden="true">·</span><a class="post-tag" href="/blogs/tags/generative-ai-kor/">Generative AI</a><span class="post-tag-separator" aria-hidden="true">·</span><a class="post-tag" href="/blogs/tags/cuda-kor/">CUDA</a></div>
-                                </div>
+            <span class="post-intro-topics-label">Topics</span>
+            <span class="post-intro-topics-separator" aria-hidden="true">/</span>
+            <div class="post-tags"><a class="post-tag" href="/blogs/tags/3d-generation-kor/">3D Generation</a><span class="post-tag-separator" aria-hidden="true">·</span><a class="post-tag" href="/blogs/tags/generative-ai-kor/">Generative AI</a><span class="post-tag-separator" aria-hidden="true">·</span><a class="post-tag" href="/blogs/tags/cuda-kor/">CUDA</a></div>
+        </div>
                             </div>
                             <aside class="post-article-info" aria-label="글 정보">
                                 <ul>
@@ -258,6 +258,8 @@ $$</p>
 <li>Allocator가 reserve하는 memory 크기</li>
 </ul>
 <p>즉 dynamic shape는 한 tensor의 크기만 바꾸지 않는다. Attention, GEMM, memory와 control flow가 함께 달라진다.</p>
+<p class="post-slide-note" id="slides-spatial"><span lang="en">Interactive slides</span> <a class="post-slide-link" href="https://hwanhuh.github.io/HTManimL/spatial.html?lang=ko" target="_blank" rel="noopener">Sparse token 수와 attention 연산량 ↗</a></p>
+
 <h3 id="toc-heading-4">1.2. 범용 최적화 공식이 놓치는 지점</h3>
 <p>2D diffusion model은 한 sampling trajectory에서 latent shape가 대체로 고정된다. LLM도 sequence length는 dynamic하지만 KV cache, paged attention과 continuous batching을 중심으로 execution model이 정리돼 있다.</p>
 <p>Sparse 3D에는 아직 비슷한 표준 runtime이 없다. 그렇다고 막연히 어렵다고 판단한 것은 아니다. 대표 block과 실제 profiler를 기준으로 각 경로를 검토했다.</p>
@@ -558,6 +560,8 @@ out = z * gate
 <li>RoPE rotation을 계산</li>
 <li>결과를 원래 QKV 위치에 기록</li>
 </ol>
+<p class="post-slide-note" id="slides-fusion-story"><span lang="en">Interactive slides</span> <a class="post-slide-link" href="https://hwanhuh.github.io/HTManimL/fusion-story.html?lang=ko#scene=6&amp;step=1" target="_blank" rel="noopener">Q/K RMSNorm과 RoPE를 한 kernel로 합치기 ↗</a></p>
+
 <p>한 denoise step의 representative profile에서 이 path는 다음 eager operation을 대체했다.</p>
 <ul>
 <li>Multi-head RMSNorm 8회</li>
@@ -1093,6 +1097,6 @@ $$</p>
     <script src="/blogs/js/code-copy.js?v=e6b60656e4"></script>
     <script src="/blogs/js/theme-toggle.js?v=02f1278dd5"></script>
     <script src="/blogs/js/blog-shell.js?v=4c34e07d7c"></script>
-    <script src="/blogs/js/post-page.js?v=efe0660432"></script>
+    <script src="/blogs/js/post-page.js?v=04b402280d"></script>
 </body>
 </html>

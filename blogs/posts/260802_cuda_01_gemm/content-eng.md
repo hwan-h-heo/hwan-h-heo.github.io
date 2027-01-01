@@ -315,9 +315,9 @@ For that reason, a single “per-thread register fragment” model does not cove
 
 ### Load–Compute Overlap
 
-![CUTLASS double-buffered software pipeline](./assets/cutlass-software-pipeline.webp)
+<!-- htmaniml:gemm-pipeline cutlass-software-pipeline.webp -->
 
-*This legacy CUTLASS double-buffering schematic shows overlap among global-to-shared loads, shared-to-register loads, and math. It is not an exact representation of a Hopper WGMMA/TMA or Blackwell pipeline. Source: [NVIDIA CUTLASS — Efficient GEMM in CUDA, Software Pipelining](https://docs.nvidia.com/cutlass/latest/media/docs/cpp/efficient_gemm.html#pipelining)*
+*Adapted from the legacy CUTLASS example to show how global-to-shared loads, shared-to-register loads, and math overlap. It is not an exact representation of a Hopper WGMMA/TMA or Blackwell pipeline. Source: [NVIDIA CUTLASS — Efficient GEMM in CUDA, Software Pipelining](https://docs.nvidia.com/cutlass/latest/media/docs/cpp/efficient_gemm.html#pipelining)*
 
 Tiling reduces the number of transferred bytes. Software pipelining hides the latency of the transfers that remain.
 

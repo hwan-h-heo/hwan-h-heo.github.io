@@ -317,9 +317,9 @@ Operand path는 architecture마다 다르다.
 
 ### Load–Compute Overlap
 
-![CUTLASS double-buffered software pipeline](./assets/cutlass-software-pipeline.webp)
+<!-- htmaniml:gemm-pipeline cutlass-software-pipeline.webp -->
 
-*Global-to-shared load, shared-to-register load, math의 overlap을 보여 주는 legacy CUTLASS double-buffering schematic이다. Hopper WGMMA/TMA나 Blackwell pipeline을 정확히 묘사한 그림은 아니다. Source: [NVIDIA CUTLASS — Efficient GEMM in CUDA, Software Pipelining](https://docs.nvidia.com/cutlass/latest/media/docs/cpp/efficient_gemm.html#pipelining)*
+*Global-to-shared load, shared-to-register load, math가 어떻게 겹치는지 보여 주기 위해 legacy CUTLASS의 double-buffering 예시를 다시 그렸다. Hopper WGMMA/TMA나 Blackwell pipeline을 정확히 묘사한 그림은 아니다. Source: [NVIDIA CUTLASS — Efficient GEMM in CUDA, Software Pipelining](https://docs.nvidia.com/cutlass/latest/media/docs/cpp/efficient_gemm.html#pipelining)*
 
 Tiling이 transfer byte를 줄이는 방법이라면, software pipelining은 아직 남은 transfer latency를 compute 뒤에 숨기는 방법이다.
 

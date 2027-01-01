@@ -35,14 +35,16 @@
     <title>From PCG to Muon: The Geometry of Preconditioners and Optimizers | Hwan Heo</title>
     <link rel="icon" type="image/x-icon" href="/assets/favicon.ico" />
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Manrope:wght@500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link href="/blogs/css/blog.css?v=8a51aa5497" rel="stylesheet" />
+    <link href="/blogs/css/blog.css?v=1cb82bc1ed" rel="stylesheet" />
     <link href="/blogs/css/typography.css?v=72d7cbd204" rel="stylesheet" />
-    <link href="/blogs/css/post.css?v=7e10012eb6" rel="stylesheet" />
+    <link href="/blogs/css/post.css?v=aad1172ed4" rel="stylesheet" />
     <link href="/assets/css/site-icons.css?v=32957b8b04" rel="stylesheet" />
     <script src="/assets/js/site-icons.js?v=76c23064c5"></script>
     <link rel="stylesheet" href="/vendor/katex/katex.min.css?v=00e0b09417">
     <script defer src="/vendor/katex/katex.min.js?v=fa140498b8"></script>
     <script defer src="/vendor/katex/contrib/auto-render.min.js?v=e5372d199b"></script>
+    <link href="/blogs/css/motion-figure.css?v=e4256bf33a" rel="stylesheet">
+    <script defer src="/blogs/js/motion-figure.js?v=a152da7ce7"></script>
 
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-RF7ETSKPK9"></script>
     <script>
@@ -54,7 +56,7 @@
         <script src="/js/site-theme.js?v=10c02144ac"></script>
     <link href="/assets/css/site-theme.css?v=bf7029de49" rel="stylesheet">
     <link href="/blogs/css/site-reading.css?v=14163fd840" rel="stylesheet">
-    <meta name="site-deploy-version" content="a134fd1e23a59929">
+    <meta name="site-deploy-version" content="1d97ea0d6e32e733">
     <script defer src="/assets/js/deploy-refresh.js?v=ee9c6c8f26"></script>
 </head>
 <body class="blog-post-page site-reading">
@@ -127,10 +129,10 @@
                             <div class="post-intro-copy">
                                 <p class="post-intro-deck">From sparse quadratic solvers in quad remeshing to deep learning optimizers</p>
                                 <div class="post-intro-topics" aria-label="Topics">
-                                    <span class="post-intro-topics-label">Topics</span>
-                                    <span class="post-intro-topics-separator" aria-hidden="true">/</span>
-                                    <div class="post-tags"><span class="post-tag">Optimization</span><span class="post-tag-separator" aria-hidden="true">·</span><span class="post-tag">Linear Algebra</span><span class="post-tag-separator" aria-hidden="true">·</span><a class="post-tag" href="/blogs/tags/cuda/">CUDA</a><span class="post-tag-separator" aria-hidden="true">·</span><a class="post-tag" href="/blogs/tags/graphics/">Graphics</a></div>
-                                </div>
+            <span class="post-intro-topics-label">Topics</span>
+            <span class="post-intro-topics-separator" aria-hidden="true">/</span>
+            <div class="post-tags"><span class="post-tag">Optimization</span><span class="post-tag-separator" aria-hidden="true">·</span><span class="post-tag">Linear Algebra</span><span class="post-tag-separator" aria-hidden="true">·</span><a class="post-tag" href="/blogs/tags/cuda/">CUDA</a><span class="post-tag-separator" aria-hidden="true">·</span><a class="post-tag" href="/blogs/tags/graphics/">Graphics</a></div>
+        </div>
                             </div>
                             <aside class="post-article-info" aria-label="Article details">
                                 <ul>
@@ -144,7 +146,7 @@
                                     </li>
                                     <li data-post-detail="reading">
                                         <strong>Reading</strong>
-                                        <span class="post-detail-reading">17 min read</span>
+                                        <span class="post-detail-reading">18 min read</span>
                                     </li>
                                 </ul>
                             </aside>
@@ -241,6 +243,19 @@ p_{k+1}&amp;=r_{k+1}+\beta_kp_k,
 \end{aligned}
 $$</p>
 <p>For a fixed SPD quadratic in exact arithmetic, CG reaches the exact solution in at most as many iterations as there are variables. In floating-point arithmetic, rounding errors gradually erode orthogonality and conjugacy, so this theoretical finite-step convergence cannot be taken literally.</p>
+<figure class="motion-figure post-media post-media--editorial" id="figure-pcg-descent" data-mode="auto" data-motion-figure="en"
+    data-image-lightbox="off" data-deck="/blogs/posts/261022_pcg_muon/assets/pcg-descent.html?lang=en" data-steps="3" aria-label="Exact line search on a 100:1 quadratic from (−0.01, −1). GD has 36.8% of the original distance left after 50 steps. CG reaches the minimum in two.">
+    <div class="motion-stage">
+        <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="/blogs/posts/261022_pcg_muon/assets/pcg-descent-en-dark.webp">
+            <img src="/blogs/posts/261022_pcg_muon/assets/pcg-descent-en-light.webp" width="1280" height="720" loading="lazy" decoding="async" data-reading-surface="original" alt="Exact line search on a 100:1 quadratic from (−0.01, −1). GD has 36.8% of the original distance left after 50 steps. CG reaches the minimum in two.">
+        </picture>
+        
+    </div>
+    
+    <button class="motion-once motion-play" type="button" aria-label="Play" hidden><svg class="site-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/site-icons.svg#icon-caret-right-fill"></use></svg></button>
+</figure>
+
 <p>From an implementation perspective, CG&#39;s appeal is that it uses curvature information through a single sparse matrix-vector multiplication (SpMV), $Hp_k$, per iteration, without ever forming the inverse Hessian. This SpMV was also the main operation I was optimizing in CUDA.</p>
 <p>Mixing the previous direction $p_k$ into the current direction may look like momentum in deep learning. The distinction is that ordinary momentum accumulates past gradients with a fixed coefficient, whereas CG recomputes $\beta_k$ at every step specifically to preserve conjugacy with the previous direction.</p>
 <hr>
@@ -255,6 +270,19 @@ $$</p>
 \widetilde H=M^{-1/2}HM^{-1/2}
 $$</p>
 <p>Ideally, if $M=H$, then $\widetilde H=I$, giving equal curvature in every direction. The elongated elliptical geometry that hinders convergence becomes a spherical geometry that is much easier to optimize.</p>
+<figure class="motion-figure post-media post-media--editorial" id="figure-pcg-condition" data-mode="auto" data-motion-figure="en"
+    data-image-lightbox="off" data-deck="/blogs/posts/261022_pcg_muon/assets/pcg-condition.html?lang=en" data-steps="3" aria-label="Preconditioning the same quadratic. Stretching the first coordinate by 1, 5 and 10 changes the condition number from 100 to 4 to 1.">
+    <div class="motion-stage">
+        <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="/blogs/posts/261022_pcg_muon/assets/pcg-condition-en-dark.webp">
+            <img src="/blogs/posts/261022_pcg_muon/assets/pcg-condition-en-light.webp" width="1280" height="720" loading="lazy" decoding="async" data-reading-surface="original" alt="Preconditioning the same quadratic. Stretching the first coordinate by 1, 5 and 10 changes the condition number from 100 to 4 to 1.">
+        </picture>
+        
+    </div>
+    
+    <button class="motion-once motion-play" type="button" aria-label="Play" hidden><svg class="site-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/site-icons.svg#icon-caret-right-fill"></use></svg></button>
+</figure>
+
 <p>Computing $H^{-1}$ is too expensive in practice. The goal is therefore to find an $M$ that is inexpensive to apply while sufficiently reducing the curvature imbalance in $\widetilde H$. PCG applies CG to this transformed problem.</p>
 <p>Another way to view preconditioning is as a change in the metric used to measure update size, from the Euclidean norm to the $M$-norm:</p>
 <p>$$
@@ -321,6 +349,19 @@ B_t=U_r\Sigma_rV_r^\top
 \quad\Longrightarrow\quad
 Q_t=U_rV_r^\top
 $$</p>
+<figure class="motion-figure post-media post-media--editorial" id="figure-pcg-polar" data-mode="auto" data-motion-figure="en"
+    data-image-lightbox="off" data-deck="/blogs/posts/261022_pcg_muon/assets/pcg-polar.html?lang=en" data-steps="4" aria-label="Muon keeps the rotation and sets both singular values to one">
+    <div class="motion-stage">
+        <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="/blogs/posts/261022_pcg_muon/assets/pcg-polar-en-dark.webp">
+            <img src="/blogs/posts/261022_pcg_muon/assets/pcg-polar-en-light.webp" width="1280" height="720" loading="lazy" decoding="async" data-reading-surface="original" alt="Muon keeps the rotation and sets both singular values to one">
+        </picture>
+        
+    </div>
+    
+    <button class="motion-once motion-play" type="button" aria-label="Play" hidden><svg class="site-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/site-icons.svg#icon-caret-right-fill"></use></svg></button>
+</figure>
+
 <p>Instead of performing an expensive SVD at every step, practical implementations approximate this transformation with a polynomial using Newton–Schulz iterations. They use only a few iterations and do not guarantee that the result matches the exact polar factor.</p>
 <p>The geometry of this operation can also be understood as a change of norm. Setting momentum aside for a moment, let $G$ be the current gradient matrix. Consider minimizing the linearized loss subject to a bound on the spectral norm $\|\cdot\|_2$, the largest singular value of a matrix:</p>
 <p>$$
@@ -466,7 +507,7 @@ $$</p>
 </blockquote>
 <p>The remeshing variables come from a two-dimensional coordinate map, $(u_i,v_i)$, at each vertex. By tracing the data indices, I recovered roughly 93–99% of the active variables as actual $(u_i,v_i)$ pairs belonging to the same vertex, arranged them in an $N\times 2$ matrix, and ran Muon again.</p>
 <p>This physically meaningful UV pairing still performed no better than the original arbitrary width-2 arrangement.</p>
-<p>While inspecting the Hessian entries to understand why, I found something interesting. In every $2\times 2$ diagonal Hessian block corresponding to a recovered physical $(u_i,v_i)$ pair, the cross terms were zero:</p>
+<p>For each recovered $(u_i,v_i)$ pair, the corresponding $2\times 2$ diagonal block of the Hessian had zero cross terms.</p>
 <p>$$
 H[\{u_i,v_i\},\{u_i,v_i\}]
 =
@@ -492,15 +533,35 @@ G^\top G
 \sum_i g_{u_i}g_{v_i} &amp; \sum_i g_{v_i}^2
 \end{pmatrix}
 $$</p>
+<figure class="motion-figure post-media post-media--editorial" id="figure-pcg-pairing" data-mode="interactive" data-motion-figure="en"
+    data-image-lightbox="off" data-captions="[&quot;At vertex 1 the Hessian cross term is zero. The same vertex contributes 2 × 1 to the Gram cross term.&quot;,&quot;Select the strongest Hessian coupling. The two u coordinates share a cross term of −3. The gradient rows stay fixed.&quot;,&quot;Add the second row’s contribution. The dot product of the gradient columns is 4, while the local Hessian entry remains −3.&quot;]" aria-label="A local Hessian block and a Gram matrix over all vertices">
+    <div class="motion-stage">
+        <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="/blogs/posts/261022_pcg_muon/assets/pcg-pairing-en-dark.webp">
+            <img src="/blogs/posts/261022_pcg_muon/assets/pcg-pairing-en-light.webp" width="1280" height="720" loading="lazy" decoding="async" data-reading-surface="original" alt="A local Hessian block and a Gram matrix over all vertices">
+        </picture>
+        <button type="button" class="motion-surface" aria-label="Next step" tabindex="-1" hidden></button>
+    </div>
+    <div class="motion-bar" role="group" aria-label="A local Hessian block and a Gram matrix over all vertices">
+        <button type="button" class="motion-play" hidden><svg class="site-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/site-icons.svg#icon-caret-right-fill"></use></svg><span>Play</span></button>
+        <input type="range" min="0" max="2000" value="0" step="1" hidden aria-label="Animation timeline">
+        <button type="button" class="motion-prev" hidden aria-label="Previous step" disabled><svg class="site-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/site-icons.svg#icon-arrow-left"></use></svg></button>
+        <span class="motion-count" hidden>1 / 3</span>
+        <button type="button" class="motion-next" hidden aria-label="Next step"><svg class="site-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/site-icons.svg#icon-arrow-right"></use></svg></button>
+        <a class="motion-open" target="_blank" rel="noopener" href="/blogs/posts/261022_pcg_muon/assets/pcg-pairing.html?lang=en" aria-label="Open in a new tab" title="Open in a new tab"><svg class="site-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/site-icons.svg#icon-box-arrow-up-right"></use></svg></a>
+    </div>
+    <span class="motion-status visually-hidden" aria-live="polite"></span>
+    
+</figure>
+
 <p>Block-Jacobi individually inverts the local curvature $H[B_i,B_i]$ for each pair of variables. Muon normalizes global correlations between axes, aggregating gradients over all vertices. Both may involve $2\times 2$ matrix operations, but what they correct is different.</p>
 <hr>
 <h2 id="toc-heading-17">Closing Thoughts</h2>
-<p>When I see a mathematically elegant algorithm, I want to try it. I had high hopes for IC(0) because it captures more of the coupling between variables. With the integer assignments fixed, switching from 2×2 block-Jacobi to IC(0) brought the average iteration count down from 142 to 49. On the GPU, the solve took 24 times as long.</p>
-<p>While trying to decide how to group the variables for Muon, I got curious. Which variables had my block-Jacobi solver been pairing all along?</p>
-<p>The solver looked for pairs with large off-diagonal entries in the Hessian. To me, the obvious pair was $u$ and $v$ at the same vertex. When I printed the entries for every such pair I’d recovered, the cross terms were all zero.</p>
-<p>I set out to see whether I could use Muon for quad remeshing and ended up understanding the solver I use every day a little better.</p>
+<p>I am naturally drawn to algorithms that are mathematically elegant and rigorous. IC seemed promising because it captures more coupling between variables than block-Jacobi does. It did substantially reduce the iteration count. Once I accounted for the cost of applying that correction on the GPU, though, the simple 2×2 block-Jacobi method was much faster. My expectation about convergence was right, but it did not translate into the speedup I needed.</p>
+<p>Muon followed a similar pattern. I initially thought of it as correcting a matrix imbalance in much the same way as block-Jacobi, then found that it was slow when I applied it. Had I stopped at the performance comparison, I would still not have understood why. Examining the different information carried by local Hessian blocks and the global Gram matrix, and the distinction between physical UV pairs and the strongly coupled pairs chosen by the solver, helped me understand how far the initial analogy could be trusted.</p>
+<p>Over the past few months of developing a quad remesher and training 3D generative models, I have repeatedly found that turning a theoretically attractive idea into a practical performance improvement is a separate problem. Even a good hypothesis needs to be tested on real data and hardware. Convergence rates matter, but so does the price paid to achieve them. IC(0) can converge in fewer iterations yet run much more slowly on a GPU, and Muon may deliver worse results than the AdamW I was already using (billion-scale image-to-3D runs showed no qualitative gains and slower updates).</p>
 <hr>
-<p><em>P.S.</em> Here’s a sample from the billion-scale image-to-3D model I’m training from scratch for a planned release at the end of the year. I tried Muon here too. Updates were slower than with AdamW, with no visible improvement in the results. In <a href="/blogs/posts/3d-generation-metrics/">qualitative comparisons</a> so far, our model has generated shapes more consistently than TRELLIS.2 and matched the input image much more closely.</p>
+<p><em>P.S.</em> Here’s a sample from the billion-scale image-to-3D model I’m training from scratch for a planned release at the end of the year. In <a href="/blogs/posts/3d-generation-metrics/">qualitative comparisons</a> so far, our model has generated shapes more consistently than TRELLIS.2 and matched the input image much more closely.</p>
 <figure class="post-media post-media--editorial" data-generation-comparison>
     <picture>
         <source media="(max-width: 600px)" srcset="/blogs/posts/261022_pcg_muon/assets/image-to-3d-comparison-mobile.webp" width="704" height="2220">
@@ -645,13 +706,13 @@ $$</p>
     "three": false,
     "tween": false,
     "simpleModelViewer": false,
-    "motionFigure": false,
+    "motionFigure": true,
     "gaussianSplats": false
   }
 }</script>
 
     <script src="/blogs/js/theme-toggle.js?v=02f1278dd5"></script>
     <script src="/blogs/js/blog-shell.js?v=4c34e07d7c"></script>
-    <script src="/blogs/js/post-page.js?v=efe0660432"></script>
+    <script src="/blogs/js/post-page.js?v=04b402280d"></script>
 </body>
 </html>

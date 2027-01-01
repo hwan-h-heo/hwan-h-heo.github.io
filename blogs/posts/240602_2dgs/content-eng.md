@@ -166,7 +166,7 @@ author: Hwan Heo
 
 ### <span id="2-1-2d-gaussian-modeling-gaussian-surfels-"></span>2.1. 2D Gaussian Modeling (Gaussian Surfels)
 
-<p><img src ='./240602_2dgs/assets/image-6.png' width=100%></p>
+<!-- htmaniml:surfel-projection image-6.png -->
 <div class="lang eng">
     <p>
         The approach of 2D Gaussian Splatting (2D GS) essentially reverses the intuition behind SuGaR: 

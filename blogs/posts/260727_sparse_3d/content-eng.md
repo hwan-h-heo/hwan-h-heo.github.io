@@ -94,6 +94,8 @@ When the token count changes, these values change along with it.
 
 In other words, dynamic shape does not merely change the size of a single tensor. Attention, GEMM, memory, and control flow all change together.
 
+<p class="post-slide-note" id="slides-spatial"><span lang="en">Interactive slides</span> <a class="post-slide-link" href="https://hwanhuh.github.io/HTManimL/spatial.html?lang=en" target="_blank" rel="noopener">How sparse token counts affect attention cost ↗</a></p>
+
 ### 1.2. The Blind Spot in General-Purpose Optimization
 
 In a 2D diffusion model, the latent shape is generally fixed over a sampling trajectory. LLMs also have dynamic sequence lengths, but their execution model has largely settled around KV cache, paged attention, and continuous batching.
@@ -417,6 +419,8 @@ The kernel operates directly on the packed QKV tensor and does the following.
 1. Applies RMSNorm to Q and K
 2. Computes the RoPE rotation
 3. Writes the result back to the original QKV locations
+
+<p class="post-slide-note" id="slides-fusion-story"><span lang="en">Interactive slides</span> <a class="post-slide-link" href="https://hwanhuh.github.io/HTManimL/fusion-story.html?lang=en#scene=6&amp;step=1" target="_blank" rel="noopener">Fusing Q/K RMSNorm and RoPE ↗</a></p>
 
 In a representative profile of one denoising step, this path replaced the following eager operations.
 

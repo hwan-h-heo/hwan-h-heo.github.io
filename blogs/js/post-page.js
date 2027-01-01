@@ -62,6 +62,21 @@
         document.fonts?.ready.then(() => regions.forEach(updateRegion));
     }
 
+    function setupSlideLinks() {
+        const links = document.querySelectorAll('a.post-slide-link');
+        if (!links.length) return;
+
+        function followTheme() {
+            for (const link of links) {
+                const url = new URL(link.href);
+                url.searchParams.set('theme', document.documentElement.dataset.theme || 'light');
+                link.href = url.href;
+            }
+        }
+        followTheme();
+        document.addEventListener('site:theme-change', followTheme);
+    }
+
     function setupShareButton() {
         const copyButton = document.getElementById('copyButton');
         const shareModal = document.getElementById('myshare_modal');
@@ -709,6 +724,7 @@
         syncLanguagePreference();
         initializeMathRendering();
         setupReadingOverflow();
+        setupSlideLinks();
         setupShareButton();
         setupImageLightboxes();
         setupPostNavPanel();

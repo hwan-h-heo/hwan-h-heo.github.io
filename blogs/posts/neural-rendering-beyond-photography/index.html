@@ -35,9 +35,9 @@
     <title>Neural Rendering Beyond Photography | Hwan Heo</title>
     <link rel="icon" type="image/x-icon" href="/assets/favicon.ico" />
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Manrope:wght@500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link href="/blogs/css/blog.css?v=8a51aa5497" rel="stylesheet" />
+    <link href="/blogs/css/blog.css?v=1cb82bc1ed" rel="stylesheet" />
     <link href="/blogs/css/typography.css?v=72d7cbd204" rel="stylesheet" />
-    <link href="/blogs/css/post.css?v=7e10012eb6" rel="stylesheet" />
+    <link href="/blogs/css/post.css?v=aad1172ed4" rel="stylesheet" />
     <link href="/assets/css/site-icons.css?v=32957b8b04" rel="stylesheet" />
     <script src="/assets/js/site-icons.js?v=76c23064c5"></script>
     <link href="/vendor/prismjs/themes/prism.min.css?v=928e23e6b9" rel="stylesheet" />
@@ -45,6 +45,8 @@
     <link rel="stylesheet" href="/vendor/katex/katex.min.css?v=00e0b09417">
     <script defer src="/vendor/katex/katex.min.js?v=fa140498b8"></script>
     <script defer src="/vendor/katex/contrib/auto-render.min.js?v=e5372d199b"></script>
+    <link href="/blogs/css/motion-figure.css?v=e4256bf33a" rel="stylesheet">
+    <script defer src="/blogs/js/motion-figure.js?v=a152da7ce7"></script>
 
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-RF7ETSKPK9"></script>
     <script>
@@ -56,7 +58,7 @@
         <script src="/js/site-theme.js?v=10c02144ac"></script>
     <link href="/assets/css/site-theme.css?v=bf7029de49" rel="stylesheet">
     <link href="/blogs/css/site-reading.css?v=14163fd840" rel="stylesheet">
-    <meta name="site-deploy-version" content="a134fd1e23a59929">
+    <meta name="site-deploy-version" content="1d97ea0d6e32e733">
     <script defer src="/assets/js/deploy-refresh.js?v=ee9c6c8f26"></script>
 </head>
 <body class="blog-post-page site-reading">
@@ -129,10 +131,10 @@
                             <div class="post-intro-copy">
                                 <p class="post-intro-deck">Applying NeRF and Gaussian Splatting beyond photography to X-ray tomography, plus a lightweight viewer workflow built with Viser.</p>
                                 <div class="post-intro-topics" aria-label="Topics">
-                                    <span class="post-intro-topics-label">Topics</span>
-                                    <span class="post-intro-topics-separator" aria-hidden="true">/</span>
-                                    <div class="post-tags"><a class="post-tag" href="/blogs/tags/neural-rendering/">Neural Rendering</a><span class="post-tag-separator" aria-hidden="true">·</span><a class="post-tag" href="/blogs/tags/gaussian-splatting/">Gaussian Splatting</a><span class="post-tag-separator" aria-hidden="true">·</span><a class="post-tag" href="/blogs/tags/web-3d/">Web 3D</a></div>
-                                </div>
+            <span class="post-intro-topics-label">Topics</span>
+            <span class="post-intro-topics-separator" aria-hidden="true">/</span>
+            <div class="post-tags"><a class="post-tag" href="/blogs/tags/neural-rendering/">Neural Rendering</a><span class="post-tag-separator" aria-hidden="true">·</span><a class="post-tag" href="/blogs/tags/gaussian-splatting/">Gaussian Splatting</a><span class="post-tag-separator" aria-hidden="true">·</span><a class="post-tag" href="/blogs/tags/web-3d/">Web 3D</a></div>
+        </div>
                             </div>
                             <aside class="post-article-info" aria-label="Article details">
                                 <ul>
@@ -183,7 +185,7 @@
 <p class="lang eng">In this post, I aim to elucidate the foundational intuitions behind Neural Rendering, NeRF, and GS through a personal review of SAX-NeRF. Additionally, I will offer insights into a technique for creating a simple web viewer using viser when an official viewer is unavailable.</p>
 
 <h2 id="toc-heading-2"><span id="tomography-vs-photography"></span>1. Tomography vs. Photography</h2>
-<img class="post-media" src="/blogs/posts/250106_tomography/assets/image1.png" width="100%" alt="Tomography vs Photography" loading="lazy" decoding="async" data-reading-surface="paper">
+<img class="post-media" src="/blogs/posts/250106_tomography/assets/image1.png" width="1202" height="554" alt="Tomography vs Photography" loading="lazy" decoding="async" data-reading-surface="paper">
 
 <h3 id="toc-heading-3"><span id="photography"></span>1.1. Photography</h3>
 <p class="lang eng">- What are the underlying physical principles of the act of <code>'seeing'</code>?</p>
@@ -200,14 +202,56 @@
     <li>$c({\rm \textbf{r}}(t), {\rm \textbf{d}})$: The color of the light reflected by the object at that point. (d is used to reflect view-dependent color.)</li>
     <li>$T(t)$: The accumulated transmittance, indicating whether previously encountered objects blocked (opaque) or allowed passage (transparent) of the ray.</li>
 </ul>
-<img class="post-media" src="/blogs/posts/250106_tomography/assets/image2.png" alt="NeRF Rendering Equation" loading="lazy" decoding="async">
+
+<div id="figure-tomo-nerf">
+<img class="post-media" src="/blogs/posts/250106_tomography/assets/image2.png" width="480" height="272" alt="A camera ray passing through several voxels" loading="lazy" decoding="async">
+
+<figure class="motion-figure post-media post-media--editorial" id="figure-tomo-radiance" data-mode="auto" data-motion-figure="en"
+    data-image-lightbox="off" data-deck="/blogs/posts/250106_tomography/assets/tomo-radiance.html?lang=en" data-steps="3" aria-label="How much of each layer reaches the camera?">
+    <div class="motion-stage">
+        <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="/blogs/posts/250106_tomography/assets/tomo-radiance-en-dark.webp">
+            <img src="/blogs/posts/250106_tomography/assets/tomo-radiance-en-light.webp" width="1280" height="720" loading="lazy" decoding="async" data-reading-surface="original" alt="How much of each layer reaches the camera?">
+        </picture>
+        
+    </div>
+    
+    <button class="motion-once motion-play" type="button" aria-label="Play" hidden><svg class="site-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/site-icons.svg#icon-caret-right-fill"></use></svg></button>
+</figure>
+</div>
+
 <p class="lang eng">Thus, NeRF's rendering equation mathematically formalizes the process of visual object perception. By integrating all elements of the physical light-object interaction (absorption, reflection, transparency, etc.), NeRF calculates the cumulative contribution of light along the ray path to ultimately generate an image.</p>
-<img class="post-media" src="/blogs/posts/250106_tomography/assets/image3.png" alt="NeRF Image Generation" loading="lazy" decoding="async">
+<img class="post-media" src="/blogs/posts/250106_tomography/assets/image3.png" width="256" height="256" alt="NeRF Image Generation" loading="lazy" decoding="async">
 
 <h3 id="toc-heading-4"><span id="tomography"></span>1.2. Tomography</h3>
 <p class="lang eng">So, what considerations are necessary for applying Neural Rendering to domains outside the visible light spectrum?</p>
 <p class="lang eng">A quintessential example in this domain is Tomography, including X-ray and CT scans. Tomography utilizes X-rays, which have shorter wavelengths (and higher energy) than visible light. Instead of reflection, the process is based on the <strong><em>penetration</em></strong> of X-rays through an object and the <strong><em>attenuation</em></strong> of the light's intensity by the object's internal density. This contrasts with the reflection-based nature of visible light, and the internal structure of the object is reconstructed by analyzing the intensity of the light that passes through and reaches the detector.</p>
-<img class="post-media" src="/blogs/posts/250106_tomography/assets/image5.png" alt="Tomography Process" loading="lazy" decoding="async">
+
+<div id="figure-tomo-xray">
+<img class="post-media" src="/blogs/posts/250106_tomography/assets/image5.png" width="480" height="241" alt="An X-ray passing through the bones of a foot to a detector pixel" loading="lazy" decoding="async">
+
+<figure class="motion-figure post-media post-media--editorial" id="figure-tomo-transmission" data-mode="interactive" data-motion-figure="en"
+    data-image-lightbox="off" data-captions="[&quot;Each slab transmits half of the incident intensity. What fraction will reach the detector?&quot;,&quot;The intensity decays exponentially through the first slab, down to 50% of the original.&quot;,&quot;The vacuum gap leaves the intensity unchanged. The second slab transmits half of the remaining 50%.&quot;,&quot;Slide the slabs together. The curve changes, but the detector still reads 25%. The total optical depth is unchanged.&quot;]" aria-label="What reaches the X-ray detector?">
+    <div class="motion-stage">
+        <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="/blogs/posts/250106_tomography/assets/tomo-transmission-en-dark.webp">
+            <img src="/blogs/posts/250106_tomography/assets/tomo-transmission-en-light.webp" width="1280" height="720" loading="lazy" decoding="async" data-reading-surface="original" alt="What reaches the X-ray detector?">
+        </picture>
+        <button type="button" class="motion-surface" aria-label="Next step" tabindex="-1" hidden></button>
+    </div>
+    <div class="motion-bar" role="group" aria-label="What reaches the X-ray detector?">
+        <button type="button" class="motion-play" hidden><svg class="site-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/site-icons.svg#icon-caret-right-fill"></use></svg><span>Play</span></button>
+        <input type="range" min="0" max="3000" value="0" step="1" hidden aria-label="Animation timeline">
+        <button type="button" class="motion-prev" hidden aria-label="Previous step" disabled><svg class="site-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/site-icons.svg#icon-arrow-left"></use></svg></button>
+        <span class="motion-count" hidden>1 / 4</span>
+        <button type="button" class="motion-next" hidden aria-label="Next step"><svg class="site-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/site-icons.svg#icon-arrow-right"></use></svg></button>
+        <a class="motion-open" target="_blank" rel="noopener" href="/blogs/posts/250106_tomography/assets/tomo-transmission.html?lang=en" aria-label="Open in a new tab" title="Open in a new tab"><svg class="site-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/site-icons.svg#icon-box-arrow-up-right"></use></svg></a>
+    </div>
+    <span class="motion-status visually-hidden" aria-live="polite"></span>
+    
+</figure>
+</div>
+
 <p class="lang eng">In Tomography, this penetration and attenuation process is modeled by the <a href="https://en.wikipedia.org/wiki/Beer%E2%80%93Lambert_law">Beer-Lambert Law</a>, which is specifically expressed as:</p>
 <p class="lang eng">$$ I_\text{gt}(\mathbf{r}) = I_o \cdot \exp \left ( - \int_{t_n}^{t_f} \rho(\mathbf{r}(t)) dt \right ) $$</p>
 <ul class="lang eng">
@@ -591,7 +635,7 @@ mesh.export(&quot;output.obj&quot;)
     "three": false,
     "tween": false,
     "simpleModelViewer": false,
-    "motionFigure": false,
+    "motionFigure": true,
     "gaussianSplats": false
   }
 }</script>
@@ -600,6 +644,6 @@ mesh.export(&quot;output.obj&quot;)
     <script src="/blogs/js/code-copy.js?v=e6b60656e4"></script>
     <script src="/blogs/js/theme-toggle.js?v=02f1278dd5"></script>
     <script src="/blogs/js/blog-shell.js?v=4c34e07d7c"></script>
-    <script src="/blogs/js/post-page.js?v=efe0660432"></script>
+    <script src="/blogs/js/post-page.js?v=04b402280d"></script>
 </body>
 </html>

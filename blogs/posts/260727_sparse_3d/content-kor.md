@@ -92,6 +92,8 @@ Token 수가 바뀌면 다음 값도 함께 변한다.
 
 즉 dynamic shape는 한 tensor의 크기만 바꾸지 않는다. Attention, GEMM, memory와 control flow가 함께 달라진다.
 
+<p class="post-slide-note" id="slides-spatial"><span lang="en">Interactive slides</span> <a class="post-slide-link" href="https://hwanhuh.github.io/HTManimL/spatial.html?lang=ko" target="_blank" rel="noopener">Sparse token 수와 attention 연산량 ↗</a></p>
+
 ### 1.2. 범용 최적화 공식이 놓치는 지점
 
 2D diffusion model은 한 sampling trajectory에서 latent shape가 대체로 고정된다. LLM도 sequence length는 dynamic하지만 KV cache, paged attention과 continuous batching을 중심으로 execution model이 정리돼 있다.
@@ -417,6 +419,8 @@ Kernel은 packed QKV tensor에서 직접 다음을 수행한다.
 1. Q와 K에 RMSNorm을 적용
 2. RoPE rotation을 계산
 3. 결과를 원래 QKV 위치에 기록
+
+<p class="post-slide-note" id="slides-fusion-story"><span lang="en">Interactive slides</span> <a class="post-slide-link" href="https://hwanhuh.github.io/HTManimL/fusion-story.html?lang=ko#scene=6&amp;step=1" target="_blank" rel="noopener">Q/K RMSNorm과 RoPE를 한 kernel로 합치기 ↗</a></p>
 
 한 denoise step의 representative profile에서 이 path는 다음 eager operation을 대체했다.
 

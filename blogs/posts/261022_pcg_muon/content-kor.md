@@ -99,6 +99,8 @@ $$
 고정된 SPD 이차함수와 오차 없는 산술 연산을 전제할 때, CG는 최대 변수 차원만큼의 iteration 안에 정확한 해에 도달한다. 
 물론 실제 부동소수점 연산에서는 반올림 오차로 인해 직교성과 conjugacy가 조금씩 손실되므로 이론적인 유한 단계 수렴을 그대로 기대할 수는 없다. 
 
+<!-- htmaniml:pcg-descent -->
+
 구현 관점에서 CG의 장점은 Hessian의 역행렬을 구할 필요 없이 매 스텝 $Hp_k$라는 Sparse Matrix-Vector Multiplication (SpMV) 한 번으로 곡률 정보를 활용한다는 점이다. 
 내가 CUDA에서 최적화하던 핵심 연산도 바로 이 SpMV였다.
 
@@ -121,6 +123,8 @@ $$
 
 이상적으로 $M=H$라면 $\widetilde H=I$가 되어 모든 방향의 곡률이 같아진다. 
 즉, 수렴에 불리한 길쭉한 타원형 objective geometry 에서, 수렴에 유리한 구형 objective geometry가 된 것이다. 
+
+<!-- htmaniml:pcg-condition -->
 
 실제로는 $H^{-1}$을 구하는 비용이 너무 크므로, 적용 비용이 저렴하면서도 $\widetilde H$의 곡률 불균형을 충분히 줄여주는 $M$을 찾는 것이 목표가 된다. 
 PCG는 이렇게 좌표 변환된 문제에 CG를 적용하는 알고리즘이다.
@@ -205,6 +209,8 @@ B_t=U_r\Sigma_rV_r^\top
 \quad\Longrightarrow\quad
 Q_t=U_rV_r^\top
 $$
+
+<!-- htmaniml:pcg-polar -->
 
 실제 구현에서는 무거운 SVD를 매번 돌리는 대신 Newton–Schulz 반복법을 통해 이 변환을 다항식으로 근사한다 (소수의 반복으로 update를 얻으며, 결과가 정확한 polar factor와 일치한다고 보장하지는 않는다). 
 
@@ -346,8 +352,7 @@ Remeshing 변수는 각 정점의 2차원 coordinate map인 $(u_i, v_i)$에서 �
 
 그러나 물리적 의미를 살린 UV pairing 역시 기존 임의의 width 2 구성보다 나은 성능을 보이지 못했다. 
 
-원인을 파악하기 위해 Hessian 행렬의 내부 값들을 직접 찍어보다가 흥미로운 사실을 발견했다. 
-복원한 실제 $(u_i, v_i)$ 쌍에 대응하는 Hessian의 $2\times 2$ diagonal 블록을 추출해 보니 교차항이 전부 0이었다.
+복원한 각 $(u_i, v_i)$ 쌍에 대응하는 Hessian의 $2\times 2$ diagonal 블록에서 교차항은 모두 0이었다.
 $$
 H[\{u_i,v_i\},\{u_i,v_i\}]
 =
@@ -379,6 +384,8 @@ G^\top G
 \end{pmatrix}
 $$
 
+<!-- htmaniml:pcg-pairing -->
+
 Block-Jacobi가 각 지역 변수쌍의 국소 curvature $H[B_i,B_i]$를 개별적으로 역변환하는 반면, Muon은 모든 정점의 gradient를 다 합산한 전역적인 축 간 상관관계를 정규화한다. 
 똑같이 $2\times 2$ 행렬 연산을 수행하더라도 보정하는 대상 자체가 다르다.
 
@@ -386,17 +393,27 @@ Block-Jacobi가 각 지역 변수쌍의 국소 curvature $H[B_i,B_i]$를 개별�
 
 ## 정리하며
 
-수학적으로 깔끔한 알고리즘을 보면 일단 써보고 싶어진다. 이번에도 변수 사이의 결합을 더 많이 반영하는 IC(0)에 꽤 기대를 걸었다. 정수 배정을 고정한 실험에서 2×2 block-Jacobi를 IC(0)로 바꾸니 평균 iteration 수는 142회에서 49회로 줄었다. GPU 실행 시간은 오히려 24배로 늘었다.
+수학적으로 아름답고 엄밀한 알고리즘을 보면 자연스럽게 끌린다.
+명쾌한 가설과 그럴듯한 이론적 근거가 있다면 좋은 결과를 기대하기 마련이다.
+이번에도 IC는 block-Jacobi보다 변수 사이의 결합을 더 많이 반영하니 유리할 것 같았다.
+실제로 iteration은 크게 줄었다.
+그런데 GPU에서 그 보정을 적용하는 비용까지 계산하면, 단순한 2×2 block-Jacobi가 훨씬 빨랐다.
+수렴이 좋아진다는 예상은 맞았지만, 그것이 내가 필요한 속도 개선으로 이어지지는 않았다.
 
-Muon에 넣을 변수를 어떻게 묶을지 고민하다 문득 궁금해졌다. 정작 내가 쓰던 block-Jacobi는 뭘 둘씩 묶고 있었을까?
+Muon도 비슷했다.
+처음에는 Block-Jacobi처럼 행렬의 불균형을 보정하는 방법이라고 생각했고, 실제로 적용했을 때는 느리다는 결과를 얻었다.
+단순히 성능만 비교하고 끝냈다면 그 이유는 여전히 모른 채 넘어갔을 것이다.
+Hessian의 국소 블록과 전역 Gram matrix가 서로 다른 정보를 담는다는 점,
+같은 정점의 UV 쌍이 solver가 고르는 강한 결합 쌍과 다르다는 점까지 보고 나니 처음의 유사성을 어디까지 믿어도 되는지 알 수 있었다.
 
-기존 solver는 Hessian에서 교차항의 절댓값이 큰 변수끼리 묶고 있었다. 그런데 내 눈에 가장 자연스러워 보였던 같은 정점의 $u$와 $v$는 직접 찍어보니 하나같이 교차항이 0이었다.
-
-Muon으로 quad remeshing을 할 수 있을까 싶어 시작한 실험 덕분에 매일 쓰던 solver를 더 잘 이해하게 됐다.
+지난 몇 개월 동안 quad remesher를 개발하고 3D 생성 모델을 학습하면서,
+이론적으로 매력적인 아이디어를 실제 성능 개선으로 연결하는 것은 또 다른 문제라는 사실을 거듭 확인했다.
+좋은 가설도 실제 데이터와 하드웨어 위에서 검증해야 하고, 수렴률뿐 아니라 그 수렴률을 얻기 위해 지불하는 비용까지 살펴봐야 한다.
+IC(0)의 수렴률이 더 좋아도 GPU에서는 훨씬 느릴 수 있고, Muon의 결과가 기존에 쓰던 AdamW보다 안 좋을 수도 있다 (billion-scale image-to-3D 실험에서는 정성적 이득 없이 update만 느렸다).
 
 ---
 
-*추신.* 연말 공개를 목표로 처음부터 직접 학습 중인 billion-scale image-to-3D 모델의 생성 결과를 하나 덧붙인다. 이 모델에서도 Muon을 써봤는데 AdamW에 비해 update만 느려졌고 생성 품질에는 별 차이가 없었다. 지금까지의 [정성 비교](/blogs/posts/3d-generation-metrics-kor/)에서는 우리 모델이 TRELLIS.2보다 안정적으로 형상을 생성했고 특히 입력 이미지와의 정합성이 훨씬 좋았다.
+*추신.* 연말 공개를 목표로 처음부터 직접 학습 중인 billion-scale image-to-3D 모델의 생성 결과를 하나 덧붙인다. 지금까지의 [정성 비교](/blogs/posts/3d-generation-metrics-kor/)에서는 우리 모델이 TRELLIS.2보다 안정적으로 형상을 생성했고 특히 입력 이미지와의 정합성이 훨씬 좋았다.
 
 <figure class="post-media" data-generation-comparison>
     <picture>
