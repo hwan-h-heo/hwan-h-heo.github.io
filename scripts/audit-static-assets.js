@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
+const { collectMotionAssets } = require('../blogs/lib/motion-figures');
 
 const repoRoot = path.join(__dirname, '..');
 const referenceExtensions = /\.(css|html?|js|json|md|txt|xml)$/i;
@@ -87,8 +88,13 @@ function collectAuditedAssets() {
 }
 
 const sourceFiles = listSourceFiles();
+const motionAssets = new Set();
 const sourceText = sourceFiles
-    .map((filePath) => fs.readFileSync(path.join(repoRoot, filePath), 'utf8'))
+    .map((filePath) => {
+        const source = fs.readFileSync(path.join(repoRoot, filePath), 'utf8');
+        collectMotionAssets(filePath, source, motionAssets);
+        return source;
+    })
     .join('\n');
 const errors = [];
 // Turntable frame names are constructed at runtime. Check each declared
@@ -116,7 +122,7 @@ auditedAssets.forEach((filePath) => {
     const fileName = path.basename(filePath);
     const referenced = normalizePath(filePath).includes('/assets/turntable/')
         ? turntableAssets.has(filePath)
-        : sourceText.includes(fileName);
+        : motionAssets.has(filePath) || sourceText.includes(fileName);
     if (!referenced) {
         errors.push(`Unreferenced asset: ${normalizePath(path.relative(repoRoot, filePath))}`);
     }

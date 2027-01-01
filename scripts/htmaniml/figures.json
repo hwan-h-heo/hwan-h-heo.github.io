@@ -1,0 +1,309 @@
+{
+  "flow": {
+    "title": {
+      "en": "Two target velocities at the same point",
+      "ko": "한 지점에 주어진 두 개의 target velocity"
+    },
+    "mode": "interactive",
+    "pose": 1,
+    "captions": [
+      {
+        "en": "Each line joins one training pair. Its arrow shows the target velocity.",
+        "ko": "두 sample pair 를 각각 직선으로 이었다. 화살표는 각 경로의 target velocity 다."
+      },
+      {
+        "en": "Halfway along, both pairs give the network exactly the same position and time.",
+        "ko": "두 경로의 중간 지점에서는 network 에 들어가는 위치와 시간이 같다."
+      },
+      {
+        "en": "Each training pair supplies one target. Suppose A and B are equally likely here.",
+        "ko": "한 쌍을 뽑으면 두 속도 중 하나가 정답이다. 이 지점에서 A와 B가 나올 확률이 같다고 하자."
+      },
+      {
+        "en": "The conditional mean minimizes expected squared error. Here the vertical components cancel.",
+        "ko": "MSE 를 최소화하는 값은 conditional mean 이다. 두 velocity 의 수직 성분이 상쇄된다."
+      },
+      {
+        "en": "If A is three times as likely as B here, the mean tilts toward A.",
+        "ko": "같은 지점에서 A가 나올 확률이 B의 세 배라면 평균 velocity 는 A 쪽으로 기운다."
+      }
+    ]
+  },
+  "flow-action": {
+    "title": {
+      "en": "The action of a detour",
+      "ko": "우회 경로의 action"
+    },
+    "mode": "still",
+    "pose": 2
+  },
+  "flow-condition": {
+    "title": {
+      "en": "A Gaussian on its way to a target",
+      "ko": "목표점으로 모이는 conditional Gaussian"
+    },
+    "mode": "auto",
+    "pose": 1,
+    "steps": 3
+  },
+  "flow-continuous": {
+    "title": {
+      "en": "From small updates to a flow",
+      "ko": "작은 변환들을 이으면"
+    },
+    "mode": "still",
+    "pose": 3
+  },
+  "flow-intro": {
+    "title": {
+      "en": "What does a second run change?",
+      "ko": "같은 입력을 두 번 변환하면?"
+    },
+    "mode": "still",
+    "pose": 3
+  },
+  "flow-mean": {
+    "title": {
+      "en": "Which conditional flow gets more weight?",
+      "ko": "각 conditional flow 의 weight 는 얼마일까?"
+    },
+    "mode": "still",
+    "pose": 3
+  },
+  "flow-potential": {
+    "title": {
+      "en": "From a saddle to its velocity field",
+      "ko": "Saddle potential 과 velocity field"
+    },
+    "mode": "still",
+    "pose": 2
+  },
+  "flow-refraction": {
+    "title": {
+      "en": "Which ray arrives first?",
+      "ko": "어떤 경로로 빛이 가장 빨리 도달할까?"
+    },
+    "mode": "still",
+    "pose": 3
+  },
+  "flow-sampling": {
+    "title": {
+      "en": "One draw, one conditional path",
+      "ko": "하나의 sample 과 conditional path"
+    },
+    "mode": "still",
+    "pose": 2
+  },
+  "flow-training": {
+    "title": {
+      "en": "One training pair",
+      "ko": "한 쌍의 training sample"
+    },
+    "mode": "still",
+    "pose": 3
+  },
+  "flow-transport": {
+    "title": {
+      "en": "Two ways to move the same soil",
+      "ko": "같은 흙을 옮기는 두 가지 방법"
+    },
+    "mode": "auto",
+    "pose": 1,
+    "steps": 3
+  },
+  "flow-velocity": {
+    "title": {
+      "en": "Two velocity fields, one density",
+      "ko": "Velocity field 가 달라도 같은 분포를 만들 수 있을까?"
+    },
+    "mode": "auto",
+    "pose": 1,
+    "steps": 3
+  },
+  "gwn": {
+    "title": {
+      "en": "Winding number through a hole in a cube",
+      "ko": "정육면체의 구멍을 지날 때의 winding number"
+    },
+    "mode": "interactive",
+    "pose": 1,
+    "captions": [
+      {
+        "en": "At the center of a closed cube, each face covers one sixth of the sphere.",
+        "ko": "정육면체의 중심에서 보면 여섯 면이 구의 표면을 각각 1/6씩 덮는다."
+      },
+      {
+        "en": "Cut out a quarter of the top face. The hole uncovers just 6.4% of the sphere.",
+        "ko": "윗면의 1/4을 도려내도 구의 표면에서 비는 부분은 약 6.4%에 불과하다."
+      },
+      {
+        "en": "Remove the whole top face. The other five still cover 5/6 of the sphere.",
+        "ko": "윗면을 모두 떼어내도 나머지 다섯 면이 구의 표면을 5/6만큼 덮는다."
+      },
+      {
+        "en": "At the center of the opening, the five faces cover exactly the lower hemisphere.",
+        "ko": "구멍의 중심에 이르면 다섯 면이 정확히 아래쪽 반구만 덮는다."
+      },
+      {
+        "en": "Half an edge length above the opening, only rays through the hole count. They cover 1/6 of the sphere.",
+        "ko": "구멍에서 모서리 길이의 절반만큼 더 올라가면 구멍을 통해 보이는 1/6만 남는다."
+      }
+    ]
+  },
+  "gwn-argument": {
+    "title": {
+      "en": "Following the argument around the unit circle",
+      "ko": "Unit circle 을 따라 변하는 argument"
+    },
+    "mode": "auto",
+    "pose": 1,
+    "steps": 4
+  },
+  "gwn-repair": {
+    "title": {
+      "en": "Classifying a gap in a mesh",
+      "ko": "구멍이 난 mesh 의 내부와 외부"
+    },
+    "mode": "still",
+    "pose": 3
+  },
+  "gwn-sdf": {
+    "title": {
+      "en": "Signed distance across a boundary",
+      "ko": "경계를 지날 때의 signed distance"
+    },
+    "mode": "still",
+    "pose": 4
+  },
+  "gwn-solid-angle": {
+    "title": {
+      "en": "The solid angle of a cone",
+      "ko": "Cone 의 solid angle"
+    },
+    "mode": "still",
+    "pose": 2
+  },
+  "gwn-turns": {
+    "title": {
+      "en": "Counting signed turns",
+      "ko": "방향에 따라 달라지는 winding number"
+    },
+    "mode": "still",
+    "pose": 1
+  },
+  "gwn-voxels": {
+    "title": {
+      "en": "From polygon meshes to voxel grids",
+      "ko": "Polygon mesh 에서 voxel grid 로"
+    },
+    "mode": "still",
+    "pose": 1
+  },
+  "splats": {
+    "title": {
+      "en": "Blending three Gaussians at one pixel",
+      "ko": "한 pixel 에서 세 Gaussian 을 합성하는 과정"
+    },
+    "mode": "interactive",
+    "pose": 1,
+    "captions": [
+      {
+        "en": "Three splats overlap at the outlined pixel. Each has an effective opacity of 0.5 there.",
+        "ko": "흰 테두리로 표시한 pixel 에서 세 Gaussian 의 density 와 opacity 를 곱한 값은 모두 0.5이다."
+      },
+      {
+        "en": "The closest splat is on the left. The gray bar starts at 100% transmittance.",
+        "ko": "왼쪽이 camera 에 가장 가까운 Gaussian 이다. 회색 막대로 표시한 transmittance 는 처음에는 100%이다."
+      },
+      {
+        "en": "The first splat takes half the weight. Half remains for everything behind it.",
+        "ko": "첫 번째 Gaussian 의 weight 는 0.5이다. 그 뒤로는 절반만 투과된다."
+      },
+      {
+        "en": "The second splat takes half of the remaining 50%, so its weight is 25%.",
+        "ko": "두 번째 Gaussian 의 weight 는 남은 50%의 절반인 25%이다."
+      },
+      {
+        "en": "The third splat gets 12.5%. The last 12.5% reaches the black background.",
+        "ko": "세 번째 Gaussian 의 weight 는 12.5%이다. 남은 12.5%는 검은 배경의 몫이다."
+      },
+      {
+        "en": "At the same pixel, the nearest splat contributes four times the weight of the farthest.",
+        "ko": "같은 pixel 에서 가장 가까운 Gaussian 의 weight 는 가장 먼 Gaussian 의 네 배이다."
+      }
+    ]
+  },
+  "splats-conic": {
+    "title": {
+      "en": "Why the inverse covariance is called a conic",
+      "ko": "Inverse covariance 와 conic"
+    },
+    "mode": "still",
+    "pose": 2
+  },
+  "splats-culling": {
+    "title": {
+      "en": "Culling against a view frustum",
+      "ko": "시야 범위 밖의 Gaussian 제거"
+    },
+    "mode": "still",
+    "pose": 2
+  },
+  "splats-kernels": {
+    "title": {
+      "en": "Ray samples and Gaussian primitives",
+      "ko": "Ray 샘플과 Gaussian primitive"
+    },
+    "mode": "still",
+    "pose": 1
+  },
+  "splats-panorama": {
+    "title": {
+      "en": "One panorama, two representations",
+      "ko": "같은 시점의 파노라마와 Gaussian 렌더링"
+    },
+    "mode": "still",
+    "pose": 3
+  },
+  "splats-pinhole": {
+    "title": {
+      "en": "One coordinate of the pinhole projection",
+      "ko": "Pinhole camera 의 한 좌표"
+    },
+    "mode": "still",
+    "pose": 1
+  },
+  "splats-presort": {
+    "title": {
+      "en": "Three pixels read one sorted list",
+      "ko": "같은 sorted list 를 읽는 세 pixel"
+    },
+    "mode": "still",
+    "pose": 4
+  },
+  "splats-projection": {
+    "title": {
+      "en": "Projecting the Gaussian footprint",
+      "ko": "Gaussian 의 투영"
+    },
+    "mode": "auto",
+    "pose": 1,
+    "steps": 3
+  },
+  "splats-raster": {
+    "title": {
+      "en": "From footprints to tile lists",
+      "ko": "투영된 Gaussian 에서 tile 목록까지"
+    },
+    "mode": "still",
+    "pose": 3
+  },
+  "splats-rays": {
+    "title": {
+      "en": "What changes between queries?",
+      "ko": "각 단계에서 달라지는 좌표"
+    },
+    "mode": "still",
+    "pose": 2
+  }
+}

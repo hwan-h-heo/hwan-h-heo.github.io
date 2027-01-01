@@ -244,6 +244,23 @@ Rules:
   and load on demand. Articles may opt into muted playback while a video is in
   view; pause it offscreen, in hidden tabs, and inside closed disclosures.
   Honor manual pauses and keep playback manual under reduced-motion preferences.
+- Keep original animated GIFs as native images with their source timing,
+  aspect ratio and existing credits. A new diagram can replace one when it
+  reveals an underlying mechanism, as with the conditional Gaussian in Flow
+  Matching. Keep the original accessible in that case.
+- HTManimL figures sit beside the question or equation they explain. Choose
+  a single frame for a comparison. Play a change once in view when its timing
+  matters. Reserve the timeline and step controls for mechanisms that reward
+  pausing or reversing. Keep the first frame available without JavaScript.
+  Stop playback offscreen and in hidden tabs. Respect explicit pauses,
+  reduced motion, and data saving.
+- Preserve the article’s existing figure titles, numbering and source credits.
+  Leave uncaptioned diagrams unnumbered. Use English technical terms within
+  diagrams in both languages. Keep step descriptions available to assistive
+  technology and in the standalone player. Group links to uncaptioned sources
+  in a collapsed list at the end of the article.
+- Match the page’s paper color in posters and live diagrams. Preserve the
+  original colors of photographic subjects.
 
 The core editorial quality comes from scale, weight, alignment, and rhythm. It
 does not depend on serif type beyond the contained About standfirst accent.

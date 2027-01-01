@@ -5,10 +5,11 @@ author: Hwan Heo
 
 ## <span id="intro"></span>Introduction
 
-<figure>
-    <img src="./240805_gs/assets/teaser.gif" alt="Gaussian Splatting Teaser by Luma AI" width="100%">
-    <figcaption style="text-align: center; font-size: 15px;"><strong>Figure 1.</strong> 3D GS by Luma AI</figcaption>
+<figure id="figure-splats-teaser">
+    <img src="./240805_gs/assets/teaser.gif" alt="Gaussian Splatting Teaser by Luma AI" width="800" height="537" data-reading-surface="original">
+    <figcaption>3D GS by Luma AI</figcaption>
 </figure>
+
 <p class="lang kor" >
     3D Gaussian Splatting 의 최대 장점은 그 무엇보다도 100fps 이상의 렌더링 '속도' 이다.
     그 어떤 NeRF-based method 보다도 빠른 이 속도는 잘 설계된 tile-based rasterization 덕분인데, 
@@ -17,10 +18,8 @@ author: Hwan Heo
 
 ## <span id="sec1"></span>1. 3D Gaussian as Primitive Kernel
 
-<figure>
-    <img src="./240805_gs/assets/gs.jpg" alt="3D Gaussian as Primitive Kernel" width="100%">
-    <figcaption style="text-align: center; font-size: 15px;"><strong>Figure 2.</strong> NeRF vs 3D GS, source: <span style="text-decoration: underline;"><a href="https://towardsdatascience.com/a-comprehensive-overview-of-gaussian-splatting-e7d570081362">Kate's medium</a></span></figcaption>
-</figure>
+<!-- htmaniml:splats-kernels gs.jpg -->
+
 <p class="lang kor" >
     3D Gaussian Splatting 의 기본 idea 는, implicit 한 NeRF 와 다르게 explicit 하고 학습 가능한 primitives 
     로 scene 을 표현하자는 것이다. (explicit 한 표현으로 갖는 여러가지 장점이 있는데, 
@@ -154,10 +153,7 @@ cov3D[5] = Sigma[2][2];
 
 ### <span id="sec2.1"></span>2.1. Projection
 
-<figure>
-    <img src="./240805_gs/assets/splatting.jpg" alt="Splatting of primitives" style="width:55%">
-    <figcaption style="text-align: center; font-size: 15px;"><strong>Figure 3.</strong> Projection of 3D Gaussian, <br/> source: <span style="text-decoration: underline;"><a href="https://dl.acm.org/doi/10.1145/3355089.3356513"><em>Differentiable Surface Splatting for Point-based Geometry Processing </em></a></span> </figcaption>
-</figure> 
+<!-- htmaniml:splats-projection splatting.jpg -->
 
 
 <p class="lang kor" >
@@ -210,12 +206,11 @@ cov3D[5] = Sigma[2][2];
     <li>
         <p> 
             the image space pixel $(u,v)$ in a pinhole camera model,
-            <figure>
-                <img src="./240805_gs/assets/pinhole.jpg" width="60%" height="50%">
-                <figcaption style="text-align: center; font-size: 15px;"><strong>Figure 4.</strong> Pinhole camera model, by Fusion of Imaging and Inertial Sensors for Navigation</figcaption>
-            </figure>
         </p>
-    </li>
+
+<!-- htmaniml:splats-pinhole pinhole.jpg -->
+
+</li>
     <li>
         <p class="lang kor" >
             image space 에서 필요한 covariance matrix 는 2x2 형태이기 때문에 projection 된 covariance 의 3rd row (z-axis) 는 실제로 사용되지 않으므로
@@ -351,8 +346,10 @@ float3 conic = { cov.z * det_inv, -cov.y * det_inv, cov.x * det_inv };
         <p class="lang kor" >
             또한 cov 의 inverse 를 conic 이라고 명명하고 있는데, 이는 아마 ellipsoid 등이 <a href="https://en.wikipedia.org/wiki/Conic_section">conic section</a> 으로 정의되기 때문인 것 같다.
         </p>
-        <img src="./240805_gs/assets/conic.jpg" width="60%">
-    </li>
+
+<!-- htmaniml:splats-conic conic.jpg -->
+
+</li>
 </ul>
 <br/>
 
@@ -409,10 +406,7 @@ float my_radius = ceil(3.f * sqrt(max(lambda1, lambda2)));
     </p>
 </div>
 
-<figure>
-    <img src="./240805_gs/assets/rasterization.jpg" width="100%">
-    <figcaption style="text-align: center; font-size: 15px;"><strong>Figure 5.</strong> An illustration of the forward process of 3D GS, <br/> source: <span style="text-decoration: underline;"><a href="https://arxiv.org/abs/2401.03890"><em>A Survey on 3D Gaussian Splatting </em></a></span> </figcaption>
-</figure>
+<!-- htmaniml:splats-raster rasterization.jpg -->
 
 <ol>
     <li>
@@ -425,8 +419,10 @@ float my_radius = ceil(3.f * sqrt(max(lambda1, lambda2)));
         <p class="lang kor" >
             Frustum culling 으로 valid gaussian 만 남긴다. (See fig.)
         </p>
-        <img src="./240805_gs/assets/culling.jpg" width="50%" height="40%" alt="Frustum Culling">
-    </li>
+
+<!-- htmaniml:splats-culling culling.jpg -->
+
+</li>
     <br/>
     <li>
         <p class="lang kor" >
@@ -459,11 +455,10 @@ float my_radius = ceil(3.f * sqrt(max(lambda1, lambda2)));
                 정렬된 Gaussian 을 따라서 opacity, color 를 accumulate 하여 최종 color 값을 계산한다.
             </li>
         </ul>
-        <figure>
-            <img class="post-media" src="./240805_gs/assets/presort.jpg" width="70%" height="60%" alt="Gaussian Accumulation">
-            <figcaption style="text-align: center; font-size: 15px;"><strong>Figure 6.</strong>  An illustration of the tile based parallel rendering, <br/> source: <span style="text-decoration: underline;"><a href="https://arxiv.org/abs/2401.03890"><em>A Survey on 3D Gaussian Splatting </em></a></span> </figcaption>
-        </figure>
-    </li>
+
+<!-- htmaniml:splats-presort presort.jpg -->
+
+</li>
 </ol>
 
 <p class="lang kor" > 
@@ -488,6 +483,13 @@ __shared__ float4 collected_conic_opacity[BLOCK_SIZE];</code></pre>
 </div>
 
 <p class="lang kor" >
+    하나의 pixel $x$ 에 세 개의 Gaussian 이 겹쳐 있고, 셋 다 $g_i^{2D}(x)\alpha_i = 0.5$ 라고 하자.
+    그렇다면 이 pixel 의 color 에 기여하는 정도도 같을까? 배경을 검은색으로 두고 앞에서부터 $T_i$ 가 어떻게 변하는지 살펴보자.
+</p>
+
+<!-- htmaniml:splats -->
+
+<p class="lang kor" >
     여기서도 NeRF 와의 차이점을 볼 수 있다.
 </p>
 
@@ -503,10 +505,8 @@ __shared__ float4 collected_conic_opacity[BLOCK_SIZE];</code></pre>
         </p>
     </li>
 </ul>
-<figure>
-    <img class="post-media" src="./240805_gs/assets/nerf_vs_gs.jpg" width="70%">
-    <figcaption style="text-align: center; font-size: 15px;"><strong>Figure 7.</strong> NeRF vs 3D GS, source: <span style="text-decoration: underline;"><a href="https://arxiv.org/abs/2401.03890"><em>A Survey on 3D Gaussian Splatting </em></a></span> </figcaption>
-</figure>
+
+<!-- htmaniml:splats-rays nerf_vs_gs.jpg -->
 
 <p class="lang kor" >
     즉 NeRF 에서는 ray 를 sampling 하기 때문에 $r(t)$ 로 sampling 된 각각 다른 point 를 MLP 에 query 하지만, 3D GS 는 모두 똑같은 점 $x$ 를 query 하는 것을 볼 수 있다.
@@ -535,16 +535,8 @@ glm::mat3 J = glm::mat3(
 <p class="lang kor" >
     이를 통해 다음의 360 image 를 3D GS 를 통해 training / rendering 이 가능하다.
 </p>
-<table>
-    <tr>
-        <th> 360 Image </th>
-        <th> Rasterization </th>
-    </tr>
-    <tr>
-        <td><img src="./240805_gs/assets/360img.jpg" alt="360 image" width="100%"></td>
-        <td><img src="./240805_gs/assets/360ptc.jpg" alt="360 ptc" width="100%"></td>
-    </tr>
-</table>
+
+<!-- htmaniml:splats-panorama 360img.jpg 360ptc.jpg -->
 
 <div class="lang kor" >
     <p>
@@ -569,13 +561,13 @@ glm::mat3 J = glm::mat3(
 </div>
 
 <table>
-    <tr>
+    <tr id="figure-splats-bicycle">
         <th>Scene #1</th>
-        <td><img class="post-media" src="./240805_gs/assets/bicycle.gif" alt="Scene 1"></td>
+        <td><img class="post-media" src="./240805_gs/assets/bicycle.gif" width="800" height="399" alt="Bicycle" data-reading-surface="original"></td>
     </tr>
-    <tr>
+    <tr id="figure-splats-garden">
         <th>Scene #2</th>
-        <td><img class="post-media" src="./240805_gs/assets/garden.gif" alt="Scene 2"></td>
+        <td><img class="post-media" src="./240805_gs/assets/garden.gif" width="800" height="399" alt="Garden" data-reading-surface="original"></td>
     </tr>
 </table>
 

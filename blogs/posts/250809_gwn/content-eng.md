@@ -12,10 +12,7 @@ Let's explore the definition of Winding Number and how its 3D extension, General
 Calculating the Signed Distance Field (SDF) in graphics is essential for animation, collision detection, physical simulation, and more. 
 As its name suggests, SDF is a 'signed distance function,' which outputs the *closest distance from a point to an object*, with a positive value if the point is outside the object and a negative value if it is inside. 
 
-<figure id="figure-2" >
-  <img src='./250809_gwn/assets/image-3.png' alt='img alt' width='70%'>
-  <figcaption style='text-align: center; font-size: 15px;'><strong>Figure: </strong> Signed Distance Field</figcaption>
-</figure>
+<!-- htmaniml:gwn-sdf image-3.png -->
 
 This can be accurately obtained by solving a non-trivial PDE problem called the 'Eikonal Equation,' but since accurately finding the solution to this equation for all space is computationally very difficult, we usually first calculate the easily obtainable 'distance' and then determine the 'inside vs. outside' distinction to assign the sign. 
 
@@ -26,10 +23,7 @@ In this post, we will explore the ***Generalized Winding Number***, which define
 
 ## What is Winding Number?
 
-<figure id="figure-1" >
-  <img src='./250809_gwn/assets/image.png' alt='img alt' style="width:70%;">
-  <figcaption style='text-align: center; font-size: 15px;'><strong>Figure: </strong> Winding Number</figcaption>
-</figure>
+<!-- htmaniml:gwn-turns image.png -->
 
 Winding Number is an integer value that indicates ***how many times a closed curve is wrapped*** around a specific point. This concept is important in various mathematical fields, such as complex analysis and algebraic topology, as well as in computer graphics. 
 
@@ -69,7 +63,7 @@ $$
 $$
     Here, $\arg(w)$ is the argument of the complex number $w$, meaning the angle from the origin. 
 
-    ![image.png](./250809_gwn/assets/image-2.png)
+    <!-- htmaniml:gwn-argument image-2.png -->
 
     Therefore, the expression $$\oint_\gamma \frac{1}{z-a} dz$$ is equivalent to finding the change in $\log(z-a)$ along the path $\gamma$. Since the path is closed, the starting and ending values of the $ \ln|z-a| $ part are the same, so they do not affect the integral value ([Cauchy’s Integral Theorem](https://en.wikipedia.org/wiki/Cauchy%27s_integral_theorem)). 
 
@@ -112,7 +106,7 @@ Here, $\theta_i$ is the signed angle formed by two consecutive vertices $c_i, c_
 Winding Number can be immediately generalized to 3D. In this case, the **angle** in 2D space is replaced by the **solid angle, ($\Omega$)** in 3D. 
 The solid angle is a measure of how much space a surface occupies when viewed from a point.
 
-<img src='./assets/remote-74dfc1934801.png' width=40%>
+<!-- htmaniml:gwn-solid-angle remote-74dfc1934801.png -->
 
 The winding number of a closed surface $S$ with respect to point $p$ is defined as the total solid angle subtended by $S$ at $p$, divided by the solid angle of the entire sphere, $4\pi$.
 
@@ -171,6 +165,10 @@ $$
 
 Here, $\Omega(p, T)$ denotes the solid angle subtended by triangle $T$ at point $p$.
 
+Now let's cut a hole in the top of a cube and move $p$ from the center through the opening. The shaded part of the unit sphere shows what remains after adding up the signed projections of the faces.
+
+<!-- htmaniml:gwn -->
+
 <aside>
 💡 <strong id="strong-2" > Summary </strong> : Although defined mathematically by the Cauchy integral formula, one can think of it as calculating the ratio of the projected surface area of all mesh faces onto a unit sphere centered at point $p$. Just as the winding number in 2D calculates the counter-clockwise wrap as positive, GWN is calculated based on the principle that the front side of the surface (Normal direction) is seen as positive, and the back side is seen as negative, which are then summed up. That is, on the mesh surface this value will be close to 0.5, inside the mesh it will be close to 1, and outside the mesh it will be close to 0. 
 </aside>
@@ -183,10 +181,7 @@ Here, $\Omega(p, T)$ denotes the solid angle subtended by triangle $T$ at point 
 
 The biggest advantage of GWN is **Robustness**. While traditional methods require the mesh to be "clean" (e.g., no holes, no self-intersections, normal-consistent, watertight manifold), GWN can calculate meaningful values even on **Broken Meshes** where these assumptions are violated.
 
-<figure id="figure-2" >
-  <img src='./250809_gwn/assets/image-5.png' alt='img alt' width='70%'>
-  <figcaption style='text-align: center; font-size: 15px;'><strong>Figure: </strong> GWN + UDF from Polygonal Mesh </figcaption>
-</figure>
+<!-- htmaniml:gwn-voxels image-5.png -->
 
 As we saw earlier, $w(p)$ is 0.5 on the mesh surface, so the isosurface of the implicit function $f$ defined as $$ f(p) = \omega(p) - 0.5$$ is the mesh surface defined through GWN. By applying this, even for a *broken mesh* where it is difficult to determine the inside/outside, a *repaired mesh* with a well-defined SDF can be calculated. 
 
@@ -220,10 +215,7 @@ GWN's greatest strength is its **Robustness**. It calculates meaningful values e
     - **Why is this important?**: This property makes GWN a very reliable "confidence measure" for determining whether a point is inside or outside.
 
 
-<figure id="figure-2" >
-  <img src='./250809_gwn/assets/image-4.png' alt='img alt' width='70%'>
-  <figcaption style='text-align: center; font-size: 15px;'><strong>Figure: </strong> Mesh Repair with GWN</figcaption>
-</figure>
+<!-- htmaniml:gwn-repair image-4.png -->
     
     
 These characteristics make GWN very effective for determining the inside/outside of an incomplete mesh and for repairing the mesh based on this using energy minimization techniques like **Graphcut**. 

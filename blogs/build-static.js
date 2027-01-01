@@ -14,6 +14,7 @@ const { loadRawSiteData, loadSiteData } = require('./lib/site-data');
 const { SITE_URL } = require('./lib/site-config');
 const { stampDeploymentVersion } = require('./lib/deployment-version');
 const { versionStaticAssetReferences } = require('./lib/static-asset-versioning');
+const { renderMotionFigures } = require('./lib/motion-figures');
 const { renderPostPage } = require('./lib/render-post-page');
 const { renderStaticBlogIndex } = require('./lib/render-blog-index');
 const { renderArchivePage } = require('./lib/render-archive-page');
@@ -891,6 +892,7 @@ function normalizePostContent(post, content, htmlContent, lang) {
     updatedHtmlContent = normalizeContentImageAccessibility(updatedHtmlContent, {
         title: postTitle
     });
+    updatedHtmlContent = renderMotionFigures(updatedHtmlContent, post.id, lang);
     updatedHtmlContent = normalizeEditorialFigures(updatedHtmlContent);
     updatedHtmlContent = normalizeEditorialCodeBlocks(updatedHtmlContent);
     return updatedHtmlContent;

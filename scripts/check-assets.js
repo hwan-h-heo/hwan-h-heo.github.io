@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 
 const { loadSiteData } = require('../blogs/lib/site-data');
+const { collectMotionAssets } = require('../blogs/lib/motion-figures');
 
 const repoRoot = path.join(__dirname, '..');
 const siteData = loadSiteData();
@@ -67,7 +68,9 @@ function stripNonRenderedSource(text) {
 }
 
 function collectReferences(filePath) {
-    const text = stripNonRenderedSource(fs.readFileSync(filePath, 'utf8'));
+    const source = fs.readFileSync(filePath, 'utf8');
+    collectMotionAssets(filePath, source, referencedFiles);
+    const text = stripNonRenderedSource(source);
     const refs = [];
     const patterns = [
         { kind: 'image', pattern: /!\[[^\]]*]\(([^)\s]+)(?:\s+["'][^"']*["'])?\)/g },

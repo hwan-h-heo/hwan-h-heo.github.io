@@ -15,15 +15,17 @@ The recent landscape of generative models can be broadly divided into two main a
 
 One is the **Diffusion Model**, which gradually generates an image from noise. The other is the **Flow**-based model, which directly connects noise and the image.
 
-<img style='width:100%' src='./assets/remote-37fd8aba8f3c.png'>
+<!-- htmaniml:flow-intro remote-37fd8aba8f3c.png -->
 
 Diffusion Models, in particular, are based on a complex **Stochastic Differential Equation (SDE)**. This method generates samples through a winding, unpredictable path, much like '[Brownian Motion](https://en.wikipedia.org/wiki/Brownian_motion),' where a particle moves about, buffeted by random forces. While this has shown outstanding performance, it inherently suffers from the drawback of slow generation speed due to the numerous steps required.
 
 Against this backdrop, frameworks based on **Ordinary Differential Equations (ODE)** began to attract attention as an answer to the question, "Is there a faster, more efficient generation method?" Unlike SDEs, ODEs follow a **deterministic path** devoid of stochasticity. That is, once a starting point and an endpoint are determined, the path between them is uniquely and clearly defined.
 
-<img style='width:100%' src='./250810_flow/assets/img.gif'>
+<figure id="figure-flow-paths">
+    <img src="./250810_flow/assets/img.gif" alt="Diffusion and Flow Matching on the same five images" width="640" height="384" style="width:100%" data-reading-surface="original">
+    <figcaption>Diffusion (top) and Flow Matching (middle and bottom)</figcaption>
+</figure>
 
-- <strong>Top</strong>: Diffusion <-> <strong>Middle & Bottom</strong>: Flow-Matching. The difference between stochastic and deterministic paths is clearly visible.
 
 _**Rectified Flow**_, built on this simple and powerful idea, has established itself as one of the most prominent state-of-the-art generative frameworks since its emergence. Rectified Flow assumes the simplest possible ODE path between noise $z_0$ and a target $z_1$: a **straight line**. This assumption stabilizes training and dramatically increases sampling speed.
 
@@ -100,7 +102,7 @@ This means modeling the transformation process as a **_continuous trajectory_** 
 
 On this trajectory, the sample $x_0$ is the position at time $t=0$, and the desired data $x_1$ is the final position at time $t=1$.
 
-<img style='width:100%' src='./assets/remote-f8c5025b3c67.png'>
+<!-- htmaniml:flow-continuous remote-f8c5025b3c67.png -->
 
 That is, the transformation $\phi$ is expressed as a composition of multiple functions,
 $$
@@ -332,7 +334,7 @@ We can set the boundary conditions such that at time $t=0$, it is a standard nor
 -   **$t=0$:** $\mu_0(x_1) = 0, \sigma_0(x_1) = 1$
 -   **$t=1$:** $\mu_1(x_1) = x_1, \sigma_1(x_1) = \sigma_{min} \approx 0$
 
-<img style='width:100%' src='./assets/remote-58cb161215e2.gif'>
+<!-- htmaniml:flow-condition remote-58cb161215e2.gif -->
 
 This has the exact same conceptual structure as the **Forward Process $q(x_t|x_0)$** in diffusion. While DDPM defined a path from $x_0$ to noise, CFM can be interpreted as fixing the target $x_1$ and defining a virtual path towards it.
 
@@ -350,9 +352,7 @@ $$
 
 _Remember that there are infinitely many conditional vector fields that satisfy a given conditional probability._
 
-| path 1 | path 2 |
-| --- | --- |
-| <img style='width:100%' src='./assets/remote-921b9ad95d66.png'> | <img style='width:100%' src='./assets/remote-c74959385540.png'>|
+<!-- htmaniml:flow-velocity remote-921b9ad95d66.png remote-c74959385540.png -->
 
 ---
 
@@ -408,7 +408,7 @@ $$
 
 This means we can perfectly replace the regression problem for the unknown $u_t$ with a regression problem for $u_t(\cdot|x_1)$, which we have designed and for which we know the answer.
 
-<img style='width:100%' src='./assets/remote-63e35c0aefb1.png'>
+<!-- htmaniml:flow-mean remote-63e35c0aefb1.png -->
 
 ---
 
@@ -424,7 +424,7 @@ $$
 
 This is a ***function that deterministically maps a noise sample $x_0$ from a standard normal distribution (base distribution, $p_0$) to a point $x_t$ on the target distribution $p_t(x|x_1)$ at time $t$***.
 
-<img style='width:100%' src='./assets/remote-d2c5fec78d21.png'>
+<!-- htmaniml:flow-sampling remote-d2c5fec78d21.png -->
 
 Thanks to this, we can generate the necessary training data $x_t$ with simple addition and multiplication, without needing to sample from complex distributions.
 
@@ -432,7 +432,7 @@ Thanks to this, we can generate the necessary training data $x_t$ with simple ad
 
 ### 3.2. Final Training Algorithm
 
-<img style='width:100%' src='./assets/remote-eb0c00175b28.png'>
+<!-- htmaniml:flow-training remote-eb0c00175b28.png -->
 
 Combining all these processes, the final training algorithm becomes remarkably simple.
 
@@ -449,7 +449,7 @@ In conclusion, Flow Matching completely eliminates the need to solve ODEs during
 
 This idea of a **_'deterministic path connecting two points'_** aligns with the core insight of DDIM, and Flow Matching incorporates this into the learning paradigm itself, dramatically increasing the training efficiency of generative models.
 
-<img style='width:100%' src='./assets/remote-50de32e5117c.png'>
+<img id="figure-flow-checkerboard" src="./assets/remote-50de32e5117c.png" style="width:100%" width="2411" height="693" alt="Checkerboard samples from Score Matching and Flow Matching at different NFE values">
 
 ---
 
@@ -477,10 +477,15 @@ $$
 
 The neural network learns to solve a _**very simple regression problem**_: given an intermediate point $x_t$, predict the direction vector from the start point to the destination ($x_1 - x_0$). This simplicity brings about dramatic improvements in training speed and stability.
 
+But what if two training pairs pass through the same $x_t$ at the same time $t$? With only $(x_t,t)$ as input, which velocity should the network predict?
+
+<!-- htmaniml:flow -->
+
 Finally, Rectified Flow has another advantage.
 
 The coupling $(Z_0, Z_1)$ obtained from a single training run is already in a much more ordered (less entangled) state than the initial independent coupling $(X_0, X_1)$. What if we use this $(Z_0, Z_1)$ as new 'data' and train a Rectified Flow again? The Rectified Flow researchers showed that repeating this _**'Reflow'**_ process makes the travel paths of the samples exponentially closer to straight lines.
-<img style='width:100%' src='./assets/remote-8c73a4d78896.png'>
+
+<img id="figure-flow-reflow" src="./assets/remote-8c73a4d78896.png" style="width:100%" width="1270" height="849" alt="Trajectories after the first, second and third rounds of Rectified Flow">
 
 This means that a nearly perfect straight-line path can be learned with just a few iterations, which revolutionizes the number of ODE steps required during the generation process (even down to a single step), enabling very fast sampling.
 
@@ -504,7 +509,7 @@ This is deeply related to the problem of Dynamic Optimal Transport, which minimi
 
 First, let's intuitively understand [optimal transport](https://en.wikipedia.org/wiki/Transportation_theory_(mathematics)). Imagine there's a hill of soil ($X$, the source distribution), and you need to dig up all this soil to fill a pit somewhere else ($Y$, the target distribution).
 
-<img style='width:100%' src="./assets/remote-526387c8d0ca.png" width="100%">
+<!-- htmaniml:flow-transport remote-526387c8d0ca.png -->
 
 How should you move the soil to be "most efficient"?
 
@@ -538,9 +543,9 @@ $$
 
 The YouTube channel Veritasium has an excellent video explaining action, which I highly recommend: [video link](https://www.youtube.com/watch?v=Q10_srZ-pbs&t=1658s)
 
-<img style='width:100%' src='./assets/remote-914bee69f2e3.png'>
+<!-- htmaniml:flow-refraction remote-914bee69f2e3.png -->
 
-- The phenomenon of light refraction, known as [Fermat's Principle](https://en.wikipedia.org/wiki/Fermat%27s_principle) (minimizing time, not distance), is also an example of the Least Action Principle.
+The phenomenon of light refraction, known as [Fermat's Principle](https://en.wikipedia.org/wiki/Fermat%27s_principle) (minimizing time, not distance), is also an example of the Least Action Principle.
 
 Now, let's consider the simplest case: a **single particle moving in free space** where no forces (like gravity or friction) are acting upon it. In this case, the potential energy is $V=0$, and the Lagrangian is purely kinetic energy.
 
@@ -690,8 +695,7 @@ $$
 {v_t(x) = -\nabla \phi(x, t)}
 $$
 
-<img style='width:100%' src='./assets/remote-2bbef7285be8.png'>
-- Vector field (right) and corresponding scalar potential (left).
+<!-- htmaniml:flow-potential remote-2bbef7285be8.png -->
 
 **Functional derivative with respect to Density $p$**
 
@@ -753,7 +757,8 @@ $$
 The **acceleration of all particles** following the optimal flow that minimizes the action and satisfies the continuity equation is **zero**. This mathematically proves that each particle undergoes **uniform linear motion** from its starting point $z_0$ to its destination $z_1$.
 
 This is the strong theoretical background for why Rectified Flow takes the **straight-line path** connecting samples $z_0, z_1$ from two distributions as its learning target. The velocity vector $$v = z_1 - z_0$$ that the model learns corresponds to the velocity field of this optimal path.
-<img style='width:100%' src='./assets/remote-40629d4b233a.png'>
+
+<!-- htmaniml:flow-action remote-40629d4b233a.png -->
 
 Therefore, the 'straight-line path' $z_t = (1-t)z_0 + t z_1$ adopted by Rectified Flow is not an arbitrary choice but can be interpreted as the **most natural and efficient path based on physical laws and mathematical optimization**.
 

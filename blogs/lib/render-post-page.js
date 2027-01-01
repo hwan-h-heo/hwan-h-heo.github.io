@@ -85,6 +85,11 @@ function renderConditionalHeadAssets(runtimeFeatures) {
         assets.push('    <script defer src="/vendor/katex/contrib/auto-render.min.js"></script>');
     }
 
+    if (runtimeFeatures.motionFigure) {
+        assets.push('    <link href="/blogs/css/motion-figure.css" rel="stylesheet">');
+        assets.push('    <script defer src="/blogs/js/motion-figure.js"></script>');
+    }
+
     return assets.join('\n');
 }
 
@@ -117,6 +122,7 @@ function renderPostPage({ post, lang, contentHtml, metaDescription, readingTime,
         three: Boolean(runtimeFeatures.three),
         tween: Boolean(runtimeFeatures.tween),
         simpleModelViewer: Boolean(runtimeFeatures.simpleModelViewer),
+        motionFigure: contentHtml.includes('data-motion-figure='),
         gaussianSplats: Boolean(runtimeFeatures.gaussianSplats)
     };
     const title = getPostTitle(post, lang);
