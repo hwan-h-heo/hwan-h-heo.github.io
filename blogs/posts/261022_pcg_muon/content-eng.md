@@ -96,6 +96,8 @@ $$
 
 For a fixed SPD quadratic in exact arithmetic, CG reaches the exact solution in at most as many iterations as there are variables. In floating-point arithmetic, rounding errors gradually erode orthogonality and conjugacy, so this theoretical finite-step convergence cannot be taken literally.
 
+<!-- htmaniml:pcg-descent -->
+
 From an implementation perspective, CG's appeal is that it uses curvature information through a single sparse matrix-vector multiplication (SpMV), $Hp_k$, per iteration, without ever forming the inverse Hessian. This SpMV was also the main operation I was optimizing in CUDA.
 
 Mixing the previous direction $p_k$ into the current direction may look like momentum in deep learning. The distinction is that ordinary momentum accumulates past gradients with a fixed coefficient, whereas CG recomputes $\beta_k$ at every step specifically to preserve conjugacy with the previous direction.
@@ -119,6 +121,8 @@ $$
 $$
 
 Ideally, if $M=H$, then $\widetilde H=I$, giving equal curvature in every direction. The elongated elliptical geometry that hinders convergence becomes a spherical geometry that is much easier to optimize.
+
+<!-- htmaniml:pcg-condition -->
 
 Computing $H^{-1}$ is too expensive in practice. The goal is therefore to find an $M$ that is inexpensive to apply while sufficiently reducing the curvature imbalance in $\widetilde H$. PCG applies CG to this transformed problem.
 
@@ -215,6 +219,8 @@ B_t=U_r\Sigma_rV_r^\top
 \quad\Longrightarrow\quad
 Q_t=U_rV_r^\top
 $$
+
+<!-- htmaniml:pcg-polar -->
 
 Instead of performing an expensive SVD at every step, practical implementations approximate this transformation with a polynomial using Newton–Schulz iterations. They use only a few iterations and do not guarantee that the result matches the exact polar factor.
 
@@ -352,7 +358,7 @@ The remeshing variables come from a two-dimensional coordinate map, $(u_i,v_i)$,
 
 This physically meaningful UV pairing still performed no better than the original arbitrary width-2 arrangement.
 
-While inspecting the Hessian entries to understand why, I found something interesting. In every $2\times 2$ diagonal Hessian block corresponding to a recovered physical $(u_i,v_i)$ pair, the cross terms were zero:
+For each recovered $(u_i,v_i)$ pair, the corresponding $2\times 2$ diagonal block of the Hessian had zero cross terms.
 
 $$
 H[\{u_i,v_i\},\{u_i,v_i\}]
@@ -388,23 +394,23 @@ G^\top G
 \end{pmatrix}
 $$
 
+<!-- htmaniml:pcg-pairing -->
+
 Block-Jacobi individually inverts the local curvature $H[B_i,B_i]$ for each pair of variables. Muon normalizes global correlations between axes, aggregating gradients over all vertices. Both may involve $2\times 2$ matrix operations, but what they correct is different.
 
 ---
 
 ## Closing Thoughts
 
-When I see a mathematically elegant algorithm, I want to try it. I had high hopes for IC(0) because it captures more of the coupling between variables. With the integer assignments fixed, switching from 2×2 block-Jacobi to IC(0) brought the average iteration count down from 142 to 49. On the GPU, the solve took 24 times as long.
+I am naturally drawn to algorithms that are mathematically elegant and rigorous. IC seemed promising because it captures more coupling between variables than block-Jacobi does. It did substantially reduce the iteration count. Once I accounted for the cost of applying that correction on the GPU, though, the simple 2×2 block-Jacobi method was much faster. My expectation about convergence was right, but it did not translate into the speedup I needed.
 
-While trying to decide how to group the variables for Muon, I got curious. Which variables had my block-Jacobi solver been pairing all along?
+Muon followed a similar pattern. I initially thought of it as correcting a matrix imbalance in much the same way as block-Jacobi, then found that it was slow when I applied it. Had I stopped at the performance comparison, I would still not have understood why. Examining the different information carried by local Hessian blocks and the global Gram matrix, and the distinction between physical UV pairs and the strongly coupled pairs chosen by the solver, helped me understand how far the initial analogy could be trusted.
 
-The solver looked for pairs with large off-diagonal entries in the Hessian. To me, the obvious pair was $u$ and $v$ at the same vertex. When I printed the entries for every such pair I’d recovered, the cross terms were all zero.
-
-I set out to see whether I could use Muon for quad remeshing and ended up understanding the solver I use every day a little better.
+Over the past few months of developing a quad remesher and training 3D generative models, I have repeatedly found that turning a theoretically attractive idea into a practical performance improvement is a separate problem. Even a good hypothesis needs to be tested on real data and hardware. Convergence rates matter, but so does the price paid to achieve them. IC(0) can converge in fewer iterations yet run much more slowly on a GPU, and Muon may deliver worse results than the AdamW I was already using (billion-scale image-to-3D runs showed no qualitative gains and slower updates).
 
 ---
 
-*P.S.* Here’s a sample from the billion-scale image-to-3D model I’m training from scratch for a planned release at the end of the year. I tried Muon here too. Updates were slower than with AdamW, with no visible improvement in the results. In [qualitative comparisons](/blogs/posts/3d-generation-metrics/) so far, our model has generated shapes more consistently than TRELLIS.2 and matched the input image much more closely.
+*P.S.* Here’s a sample from the billion-scale image-to-3D model I’m training from scratch for a planned release at the end of the year. In [qualitative comparisons](/blogs/posts/3d-generation-metrics/) so far, our model has generated shapes more consistently than TRELLIS.2 and matched the input image much more closely.
 
 <figure class="post-media" data-generation-comparison>
     <picture>

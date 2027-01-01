@@ -38,5 +38,10 @@ module.exports = {
     'flow-transport': auto(),
     'flow-refraction': still(3),
     'flow-potential': still(2, 'Scalar potential (left) and corresponding vector field (right)'),
-    'flow-action': still(2)
+    'flow-action': still(2),
+
+    'pcg-descent': auto(),
+    'pcg-condition': auto(),
+    'pcg-polar': auto(),
+    'pcg-pairing': interactive
 };

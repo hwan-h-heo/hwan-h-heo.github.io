@@ -305,5 +305,54 @@
     },
     "mode": "still",
     "pose": 2
+  },
+  "pcg-condition": {
+    "title": {
+      "en": "Preconditioning the same quadratic. Stretching the first coordinate by 1, 5 and 10 changes the condition number from 100 to 4 to 1.",
+      "ko": "같은 이차함수의 첫 좌표를 1배, 5배, 10배로 늘리면 condition number는 100, 4, 1로 줄어든다."
+    },
+    "mode": "auto",
+    "pose": 1,
+    "steps": 3
+  },
+  "pcg-descent": {
+    "title": {
+      "en": "Exact line search on a 100:1 quadratic from (−0.01, −1). GD has 36.8% of the original distance left after 50 steps. CG reaches the minimum in two.",
+      "ko": "곡률비 100∶1인 이차함수에서 (−0.01, −1)로 시작해 exact line search를 썼다. GD는 50회 뒤에도 처음 거리의 36.8%가 남고, CG는 두 번 만에 최소점에 닿는다."
+    },
+    "mode": "auto",
+    "pose": 1,
+    "steps": 3
+  },
+  "pcg-pairing": {
+    "title": {
+      "en": "A local Hessian block and a Gram matrix over all vertices",
+      "ko": "지역 변수쌍의 Hessian block과 모든 정점의 Gram matrix"
+    },
+    "mode": "interactive",
+    "pose": 1,
+    "captions": [
+      {
+        "en": "At vertex 1 the Hessian cross term is zero. The same vertex contributes 2 × 1 to the Gram cross term.",
+        "ko": "정점 1의 두 좌표 사이 Hessian 교차항은 0이다. 이 정점이 Gram matrix의 교차항에 더하는 값은 2 × 1이다."
+      },
+      {
+        "en": "Select the strongest Hessian coupling. The two u coordinates share a cross term of −3. The gradient rows stay fixed.",
+        "ko": "Hessian에서 절댓값이 가장 큰 비대각 원소는 두 u 좌표를 잇는 −3이다. 변수쌍을 바꿔도 gradient의 두 행은 그대로다."
+      },
+      {
+        "en": "Add the second row’s contribution. The dot product of the gradient columns is 4, while the local Hessian entry remains −3.",
+        "ko": "두 번째 행의 기여분을 더하면 gradient 두 열의 내적은 4가 된다. 왼쪽의 국소 Hessian 교차항은 여전히 −3이다."
+      }
+    ]
+  },
+  "pcg-polar": {
+    "title": {
+      "en": "Muon keeps the rotation and sets both singular values to one",
+      "ko": "Muon이 회전은 유지하고 두 singular value를 1로 맞추는 과정"
+    },
+    "mode": "auto",
+    "pose": 1,
+    "steps": 4
   }
 }

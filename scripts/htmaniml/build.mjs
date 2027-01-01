@@ -15,7 +15,7 @@ const skill = resolve(process.env.HTMANIML_SKILL || resolve(root, '../motion-dec
 const load = name => import(pathToFileURL(resolve(skill, 'scripts/lib', name + '.mjs')));
 const { readDeck } = await load('compile');
 const { bundle } = await load('bundle');
-const posts = { splats: '240805_gs', gwn: '250809_gwn', flow: '250810_flow' };
+const posts = { splats: '240805_gs', gwn: '250809_gwn', flow: '250810_flow', pcg: '261022_pcg_muon' };
 const css = await readFile(resolve(root, 'assets/css/site-theme.css'), 'utf8');
 const paper = Array.from(css.matchAll(/--ed-paper:\s*(#[a-f0-9]{6})\b/gi), m => m[1]);
 if (paper.length !== 2) throw Error('Expected a light and a dark --ed-paper in site-theme.css');
